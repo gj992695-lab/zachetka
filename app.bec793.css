@@ -2365,3 +2365,10 @@ html[data-chbg="night"] .ch-h{background:#26282F;color:#F1F1F4;border-color:#3A3
 .ms-li label{flex:1;min-width:0}
 .ms-ac{flex:none}
 .ms-ed{font-size:18px;line-height:1}
+.cat-up{display:flex;align-items:center;gap:18px;background:#fff;border:2px solid #F4C9B0;border-radius:18px;padding:14px 20px;margin:4px 0 18px;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.cat-up:hover{border-color:#EF7E44;box-shadow:0 6px 18px rgba(184,78,26,.12)}
+.cat-up img{width:56px;height:60px;flex:none;image-rendering:pixelated}
+.cat-up-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:15px;line-height:1.4;color:var(--muted,#5B5B60)}
+.cat-up-t b{font-size:17px;color:var(--ink,#313135)}
+.cat-up .btn{flex:none}
+@media (max-width:640px){.cat-up{flex-wrap:wrap;padding:14px}.cat-up .btn{width:100%;justify-content:center}}
