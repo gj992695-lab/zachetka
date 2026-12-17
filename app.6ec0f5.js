@@ -3179,7 +3179,7 @@ function mdConnect(st){const what=[['Курсы и материалы','Файл
 const mdEvTitle=e=>mdTxt(e.activityname||String(e.name||'').replace(/\s*(?:-|—)?\s*(?:срок сдачи|is due|должно быть выполнено|закрывается|opens|closes)\s*$/i,''));
 const mdEvLink=e=>e.modulename==='assign'&&e.course?`/moodle?a=${e.instance}&c=${e.course.id}`:(mdLnk(e.url)||e.url||'#');
 async function mdCourses(fresh){const cs=await mdCall('core_enrol_get_users_courses',{},fresh);return (Array.isArray(cs)?cs:[]).filter(c=>!c.hidden)}
-async function mdEvents(fresh){const j=await mdCall('core_calendar_get_action_events_by_timesort',{timesortfrom:Math.floor(Date.now()/1000)-30*86400,limitnum:60},fresh);return (j&&j.events||[]).sort((a,b)=>a.timesort-b.timesort)}
+async function mdEvents(fresh){const j=await mdCall('core_calendar_get_action_events_by_timesort',{timesortfrom:Math.floor(Date.now()/1000)-30*86400,limitnum:50},fresh);return (j&&j.events||[]).sort((a,b)=>a.timesort-b.timesort)}
 async function mdHome(p,rt){const v=p.v||'';$('#mdH1').textContent='Moodle';
  const [cs,ev]=await Promise.all([mdCourses(p.fresh),mdEvents(p.fresh)]);if(!mdLive(rt))return;
  const soon=ev.filter(e=>e.timesort*1000>Date.now()&&e.timesort*1000-Date.now()<7*864e5).length;
