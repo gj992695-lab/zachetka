@@ -2372,3 +2372,61 @@ html[data-chbg="night"] .ch-h{background:#26282F;color:#F1F1F4;border-color:#3A3
 .cat-up-t b{font-size:17px;color:var(--ink,#313135)}
 .cat-up .btn{flex:none}
 @media (max-width:640px){.cat-up{flex-wrap:wrap;padding:14px}.cat-up .btn{width:100%;justify-content:center}}
+.tf.is-me{background:#FFF8F2}
+.tf-me{position:absolute;left:24px;top:-12px;background:var(--orange);color:#fff;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;z-index:1;letter-spacing:.01em}
+.tgrid{padding-top:12px}
+.mx-th{padding:26px;display:grid;gap:20px}
+.mx-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.mx-cat{height:96px}
+.mx-tag{display:inline-block;background:var(--tag-bg);color:var(--orange-ink);font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px;margin-bottom:8px}
+.mx-h h3{font-size:26px;margin-bottom:6px}
+.mx-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mx-i{display:grid;gap:4px;padding:16px;border-radius:14px;background:var(--soon-bg);text-decoration:none;color:var(--ink);transition:transform .15s}
+.mx-i:hover{transform:translateY(-2px)}
+.mx-i b{font-size:17px}
+@media (max-width:900px){.mx-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.mx-h{grid-template-columns:1fr;justify-items:start}.mx-cat{height:72px}.mx-th{padding:20px}.mx-g{grid-template-columns:1fr}.mx-h h3{font-size:22px}}
+/* v20: мобильная версия — нижнее меню стоит на месте, меню «Ещё» открывается над ним, компактный подвал */
+@media(max-width:1080px){
+ body.bb-hide .bbar{transform:none}
+ .bbar{padding-bottom:max(calc(env(safe-area-inset-bottom,0px) - 10px),4px);box-shadow:0 -4px 18px rgba(60,30,10,.06)}
+ .bbar a,.bbar button{min-height:56px;font-size:12px;gap:2px}
+ .bbar svg{width:44px;height:28px;padding:3px 0;border-radius:14px;transition:background-color .18s}
+ .bbar a[aria-current=page] svg,.bbar button.on svg{background:var(--soon-bg)}
+ .bbar button.on{color:var(--orange-ink)}
+ .mmenu{bottom:calc(56px + max(calc(env(safe-area-inset-bottom,0px) - 10px),4px));padding-bottom:24px}
+ .mm-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mm-i{grid-template-columns:26px minmax(0,1fr) auto;padding:0 12px 0 14px}
+ .mm-g svg{width:22px;height:22px;display:block}
+ .mm-i b{font-size:15px}
+ .mm-i small{background:var(--soon-bg);border-radius:100px;padding:2px 8px;font-size:12px}
+ .ftr{margin-top:40px;margin-bottom:calc(-58px - env(safe-area-inset-bottom,0px));padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+ .ftr .wrap.top{grid-template-columns:minmax(0,1fr) auto!important;gap:12px;padding-block:24px 14px;align-items:start}
+ .ftr .wrap.top>div{grid-column:auto!important}
+ .ftr .wrap.top>div:nth-child(2),.ftr .wrap.top>div:nth-child(3){display:none}
+ .ftr .wrap.top>div:last-child h3{display:none}
+ .ftr .low{font-size:12.5px;padding-block:12px 16px}
+ .mp-hact{gap:6px!important}
+ .mp-hb{font-size:12.5px!important;padding:6px 11px!important;min-height:32px!important}
+}
+/* планшет: военка — коты не налезают на текст */
+@media (min-width:721px) and (max-width:1100px){
+ .vk-ht h1{font-size:38px}
+ .vk-cats img{height:178px!important}
+ .vk-cats figure:last-child img{height:200px!important}
+ .vk-cats .bub{max-width:150px;font-size:13px}
+ .vk-hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+
+@media(max-width:1080px){
+ .wk-fab{writing-mode:horizontal-tb;width:54px;height:54px;padding:0!important;border-radius:50%!important;justify-content:center;bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;right:14px!important;box-shadow:0 6px 18px rgba(184,77,26,.35)}
+ .wk-fab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .wk-fab svg{width:22px;height:22px}
+ body.bb-hide .wk-fab{transform:none}
+}
+@media(max-width:760px){
+ .cb-h>[data-out]{min-height:36px!important;padding:6px 14px!important;font-size:14px!important;border-width:1.5px}
+ .wrap.cb>.mp-hero .mp-ava.lg{--s:112px}
+ .wrap.cb>.mp-hero .mp-ban.big{height:120px}
+}
+@media (min-width:721px) and (max-width:1180px){.vk-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
