@@ -1281,27 +1281,34 @@ const _RHome2=R.home;R.home=(...a)=>{const v=_RHome2(...a);if(!S.auth||!v.html)r
 const API=store.get('apiBase','')||'https://api.latisha.ru';
 let API_ON=false,API_APPS=null;
 const apiTok=()=>store.get('apiTok',''),apiRole=()=>store.get('apiRole','');
+const ckSet=t=>{try{document.cookie='lt_t='+(t||'')+';path=/;max-age='+(t?7776000:0)+';samesite=lax'+(location.protocol==='https:'?';secure':'')}catch{}};
+const ckGet=()=>{try{return (document.cookie.match(/(?:^|; )lt_t=([0-9a-f]{20,})/)||[])[1]||''}catch{return ''}};
 async function api(p,b,method){const t=apiTok();const r=await fetch(API+p,{method:method||(b?'POST':'GET'),headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(j.error||'Сервер недоступен'),{status:r.status});return j}
 /* если сервер недавно не ответил, не ждём его по 2,5 с на каждой странице */
 const apiDownAt=()=>{try{return +sessionStorage.getItem('apiDown')||0}catch{return 0}};
 const API_READY=(async()=>{try{const c=new AbortController();setTimeout(()=>c.abort(),Date.now()-apiDownAt()<60000?700:2500);const r=await fetch(API+'/api/health',{signal:c.signal});API_ON=r.ok;try{window.API_H=await r.json()}catch{}}catch{API_ON=false}
  try{API_ON?sessionStorage.removeItem('apiDown'):sessionStorage.setItem('apiDown',Date.now())}catch{}
  if(!API_ON)return false;
- if(apiTok()){try{const {user}=await api('/api/me');if(user.role!=='admin'&&S.auth&&S.tier!==(user.tier||0)){S.tier=user.tier||0;store.set('tier',S.tier)}}catch(e){if(e.status===401){store.set('apiTok','');store.set('apiRole','');if(S.adminSess){S.adminSess=false;store.set('adminSess',false);setDemo('guest')}else if(S.auth){setDemo('guest')}}}}
+ {const sp=new URLSearchParams(location.search),qk=sp.get('k');if(qk){sp.delete('k');const pth=location.pathname,go=/account/.test(pth)?'/account':'/';history.replaceState(null,'',pth+(sp.toString()?'?'+sp:''));LOC.cur=location.pathname+location.search;
+  if(/^[0-9a-f]{20,64}$/.test(qk)){try{const r=await api('/api/magic',{k:qk});apiApply(r.token,r.user,go);return API_ON}catch(e){if(!apiTok())setTimeout(()=>toast(e.message||'Ссылка для входа не сработала'),500)}}}}
+ if(!apiTok()&&ckGet()){store.set('apiTok',ckGet());try{const {user}=await api('/api/me');apiApply(apiTok(),user,LOC.hash)}catch(e){store.set('apiTok','');if(e.status===401)ckSet('')}return API_ON}
+ if(apiTok()){try{const {user}=await api('/api/me');ckSet(apiTok());if(user.role!=='admin'&&S.auth&&S.tier!==(user.tier||0)){S.tier=user.tier||0;store.set('tier',S.tier)}}catch(e){if(e.status===401){store.set('apiTok','');store.set('apiRole','');ckSet('');if(S.adminSess){S.adminSess=false;store.set('adminSess',false);setDemo('guest')}else if(S.auth){setDemo('guest')}}}}
  if(['register','login','forgot','admin'].includes((LOC.hash.replace(/^#/,'').split('/')[1]||'').split('?')[0]))rerender();return API_ON})();
 function apiErr(el,msg){if(!el)return toast(msg);el.hidden=false;el.textContent=msg}
 /* вход */
+/* вход держится и в cookie: если браузер (например, встроенный в Telegram) стёр localStorage, восстанавливаем */
+function apiApply(token,user,go){store.set('apiTok',token);store.set('apiRole',user.role);ckSet(token);
+ if(user.role==='admin'){S.adminSess=true;store.set('adminSess',true);store.set('admName',user.login||'');store.set('admOwner',user.owner!==false);setDemo('admin');shell();toast('Вход выполнен: режим администратора');LOC.hash=go||'/';return}
+ S.myLogin=user.login;store.set('myLogin',user.login);S.accs[user.login]={login:user.login,tg:user.tg,tier:user.tier||0,h:''};saveAcc();setDemo(user.tier?String(user.tier):'free');shell();goal('login');toast(`С возвращением, ${user.login}`);LOC.hash=go||'/'}
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='admF'||!API_ON)return;e.preventDefault();e.stopImmediatePropagation();const er=$('#admE'),u=f.u.value.trim(),pw=f.p.value;
  if(!u||!pw)return apiErr(er,'Введи логин и пароль');
- try{const {token,user}=await api('/api/login',{login:u,password:pw});store.set('apiTok',token);store.set('apiRole',user.role);
-  if(user.role==='admin'){S.adminSess=true;store.set('adminSess',true);store.set('admName',user.login||'');store.set('admOwner',user.owner!==false);setDemo('admin');shell();toast('Вход выполнен: режим администратора');LOC.hash='/';return}
-  S.myLogin=user.login;store.set('myLogin',user.login);S.accs[user.login]={login:user.login,tg:user.tg,tier:user.tier||0,h:''};saveAcc();setDemo(user.tier?String(user.tier):'free');shell();goal('login');toast(`С возвращением, ${user.login}`);LOC.hash='/'}
+ try{const {token,user}=await api('/api/login',{login:u,password:pw});apiApply(token,user,'/')}
  catch(x){f.p.value='';apiErr(er,x.message)}},true);
 /* забыл пароль */
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fgF'||!API_ON)return;e.preventDefault();e.stopImmediatePropagation();const er=$('#fgE'),u=f.u.value.trim();if(!u)return apiErr(er,'Введи логин или ник в Telegram');
  try{const r=await api('/api/forgot',{login:u});f.outerHTML=`<div class="card pad fg-ok"><p><b>Готово.</b> ${r.sent?`${HELP} отправила новый пароль в Telegram ${esc(r.tg)}.`:'Пароль сброшен, но Telegram не привязан: напиши в поддержку.'}</p><a class="btn btn-o btn-sm" href="/login">Войти</a></div>`}catch(x){apiErr(er,x.message)}},true);
 /* выход */
-document.addEventListener('click',e=>{if(e.target.closest('#logout,#admOut,#admOut2')&&apiTok()){api('/api/logout',{}).catch(()=>{});store.set('apiTok','');store.set('apiRole','')}},true);
+document.addEventListener('click',e=>{if(e.target.closest('#logout,#admOut,#admOut2')&&apiTok()){api('/api/logout',{}).catch(()=>{});store.set('apiTok','');store.set('apiRole','');ckSet('')}},true);
 /* регистрация: при живом сервере — только настоящий бот */
 const _RReg2=R.register;R.register=p=>{if(!API_ON||S.auth)return _RReg2(p);return{title:`Регистрация через Telegram: ${D.brand}`,html:`<div class="wrap narrow"><div class="phead"><h1 tabindex="-1">Регистрация</h1><p class="d">Через Telegram, бесплатно. Уже есть аккаунт? <a href="/login">Войти по логину и паролю</a></p></div><div class="card reg rg">${spr('lat_wave',LN,'reg-cat')}<ol class="reg-s"><li>Открой бота @${D.bot} и нажми «Старт»</li><li>Придумай логин и пароль: по ним будешь входить на сайт</li><li>Пришли фото студенческого или скрин из lk.msu.ru</li><li>Администратор проверит заявку, бот напишет, когда доступ откроется</li></ol><a class="btn btn-o btn-full cta1" href="https://t.me/${D.bot}?start=register" target="_blank" rel="noopener" data-goal="register_bot">Зарегистрироваться через Telegram</a><p class="small muted">Регистрируясь, ты принимаешь <a href="/rules">правила сервиса</a> и соглашаешься на обработку ника в Telegram и фото студенческого. Фото видит только администратор.</p></div></div>`}};
 /* заявки в админке: с сервера */
