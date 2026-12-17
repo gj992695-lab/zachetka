@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Чаты — Латиша</title>
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="https://telegram.org/js/telegram-web-app.js?57"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff);--bg2:var(--tg-theme-secondary-bg-color,#f4efeb);--tx:var(--tg-theme-text-color,#1f1d22);--hint:var(--tg-theme-hint-color,#8b8590);--link:var(--tg-theme-link-color,#c8642c);--acc:#e0844f;--acc2:#c8642c;--sep:color-mix(in srgb,var(--hint) 22%,transparent);--in:var(--tg-theme-section-bg-color,var(--bg));--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link)}
+#app{height:100%;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--sep);padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:56px}
+.top h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:none;padding:8px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--link)}
+.ib:active{background:var(--bg2)}
+.ib svg{width:22px;height:22px}
+.pill{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+.pill.g{background:var(--bg2);color:var(--tx)}
+.srch{padding:8px 12px 4px}
+.srch input{width:100%;border:0;border-radius:12px;background:var(--bg2);padding:9px 12px;outline:none}
+.chips{display:flex;gap:6px;padding:6px 12px 8px;overflow-x:auto;scrollbar-width:none}
+.chips button{border:0;border-radius:999px;padding:6px 12px;background:var(--bg2);font-size:14px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--acc);color:#fff}
+.list{flex:1;overflow-y:auto}
+.it{display:flex;gap:12px;align-items:center;padding:9px 12px;border:0;background:none;width:100%;text-align:left}
+.it:active{background:var(--bg2)}
+.it .b{flex:1;min-width:0;border-bottom:1px solid var(--sep);padding-bottom:9px;margin-bottom:-9px}
+.it:last-child .b{border-bottom:0}
+.it .r1{display:flex;gap:8px;align-items:baseline}
+.it .t{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .tm{font-size:12px;color:var(--hint);flex:none}
+.it .r2{display:flex;gap:8px;align-items:center;margin-top:2px}
+.it .pv{flex:1;color:var(--hint);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .pv b{color:var(--tx);font-weight:500}
+.badge{flex:none;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;overflow:hidden;background:#d9a27c}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.sm{width:38px;height:38px;font-size:15px}
+.av.pj{border-radius:14px}
+.sec{padding:14px 12px 4px;font-size:13px;color:var(--hint);text-transform:uppercase;letter-spacing:.04em}
+.empty{padding:40px 24px;text-align:center;color:var(--hint)}
+.empty img{width:120px;image-rendering:pixelated;display:block;margin:0 auto 12px}
+.empty b{display:block;color:var(--tx);font-size:17px;margin-bottom:6px}
+.msgs{flex:1;overflow-y:auto;padding:10px 10px 6px;background:var(--bg2);display:flex;flex-direction:column;gap:3px}
+.day{align-self:center;font-size:12px;color:#fff;background:color-mix(in srgb,#000 28%,transparent);border-radius:999px;padding:3px 10px;margin:10px 0 6px}
+.m{max-width:82%;align-self:flex-start;background:var(--in);border-radius:var(--r);border-bottom-left-radius:6px;padding:7px 11px 6px;box-shadow:0 1px 1px rgba(0,0,0,.06);word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-left-radius:var(--r);border-bottom-right-radius:6px}
+.m.me a{color:#fff}
+.m .n{font-size:13px;font-weight:600;color:var(--acc2);margin-bottom:1px}
+.m .tm{font-size:11px;opacity:.6;float:right;margin:6px 0 -3px 10px}
+.m.cont{margin-top:-1px}
+.m img.at{display:block;max-width:100%;max-height:300px;border-radius:12px;margin:2px 0 4px}
+.m .f{display:flex;gap:8px;align-items:center;margin:2px 0 4px;text-decoration:none}
+.m .f span{text-decoration:underline}
+.m.pend{opacity:.6}
+.cmp{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--sep)}
+.cmp textarea{flex:1;resize:none;border:0;outline:none;background:var(--bg2);border-radius:20px;padding:9px 14px;max-height:140px;min-height:40px;line-height:1.35}
+.send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center}
+.send:disabled{opacity:.4}
+.send svg{width:20px;height:20px}
+.note{padding:12px;text-align:center;color:var(--hint);font-size:14px;background:var(--bg);border-top:1px solid var(--sep)}
+.note .row{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.sub{font-size:13px;color:var(--hint);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl{flex:1;min-width:0}
+.ttl h1{font-size:17px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
+.sheet .in{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+.sheet h2{font-size:17px;margin:0 0 10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--sep)}
+.sw input{width:20px;height:20px;accent-color:var(--acc)}
+.mem{display:flex;gap:10px;align-items:center;padding:6px 0}
+.err{color:#d33;padding:8px 12px;font-size:14px}
+.ld{padding:30px;text-align:center;color:var(--hint)}
+.nw textarea{width:100%;border:0;border-radius:12px;background:var(--bg2);padding:10px 12px;min-height:80px;outline:none;resize:vertical}
+.nw .who{display:flex;gap:10px;align-items:center;margin:8px 0 12px}
+</style>
+</head>
+<body>
+<div id="app"><div class="ld">Загружаю…</div></div>
+<script>
+(()=>{
+const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+const LS=k=>{try{const v=localStorage.getItem('latisha_'+k);return v?JSON.parse(v):''}catch{return ''}};
+const API=LS('apiBase')||'https://api.latisha.ru';
+let TOK=sessionStorage.getItem('tgT')||'',ME=null,INBOX=[],FILTER='all',Q='',TH=null,pollT=0,listT=0,busy=false;
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const link=s=>esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)»"])/g,'<a href="$1" data-ext>$1</a>');
+const I={back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.99.99 0 00-1.38.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>',plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>',file:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>'};
+const CLR=['#e0844f','#5aa36b','#5b8bd6','#b06fc9','#d6a03b','#d0607a','#4aa8a8'];
+const clr=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return CLR[h%CLR.length]};
+const ini=s=>String(s||'?').replace(/^@/,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const av=(name,url,pj,sm)=>`<span class="av${pj?' pj':''}${sm?' sm':''}" style="background:${clr(name)}">${url?`<img src="${esc(url)}" alt="" loading="lazy">`:esc(ini(name))}</span>`;
+const pad=n=>String(n).padStart(2,'0'),MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const tmShort=ms=>{if(!ms)return '';const d=new Date(ms),n=new Date();if(d.toDateString()===n.toDateString())return hm(ms);const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'вчера';return d.getDate()+' '+MON[d.getMonth()]};
+const dayL=ms=>{const d=new Date(ms),n=new Date();if(d.toDateString()===n.toDateString())return 'Сегодня';const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'Вчера';return d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==n.getFullYear()?' '+d.getFullYear():'')};
+const hap=t=>{try{TG&&TG.HapticFeedback&&(t==='ok'?TG.HapticFeedback.notificationOccurred('success'):TG.HapticFeedback.impactOccurred('light'))}catch{}};
+const openExt=u=>{if(TG)TG.openLink(u);else window.open(u,'_blank','noopener')};
+async function api(p,body){const r=await fetch(API+p,{method:body?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+TOK},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch{}if(r.status===401){TOK='';sessionStorage.removeItem('tgT')}if(!r.ok)throw Object.assign(new Error(j.error||'Сервер не ответил. Попробуй ещё раз.'),{code:r.status,j});return j}
+
+async function boot(){
+ if(TG){TG.ready();TG.expand();try{TG.setHeaderColor('bg_color');TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch{}TG.BackButton.onClick(back)}
+ if(!TOK&&TG){try{const r=await api('/api/tg/app',{init:TG.initData});TOK=r.token;sessionStorage.setItem('tgT',TOK)}catch(x){return fail(x)}}
+ if(!TOK)TOK=LS('apiTok')||'';
+ if(!TOK)return fail({message:'Открой чаты из бота @BSMSU_bot: кнопка «Чаты» слева от поля ввода.'});
+ window.addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(!document.hidden)route(true)});
+ route();
+}
+function fail(x){app.innerHTML=`<div class="empty"><img src="/img/lat_wave.133342.webp" alt=""><b>${x.j&&x.j.reg?'Сначала регистрация':'Не получилось войти'}</b>${esc(x.message)}${x.j&&x.j.reg&&TG?'<p><button class="pill" id="regB">Зарегистрироваться</button></p>':''}</div>`;const b=$('#regB');if(b)b.onclick=()=>{TG.openTelegramLink('https://t.me/BSMSU_bot?start=register');TG.close()}}
+let DEPTH=0;const go=h=>{if(h){DEPTH++;location.hash=h}else back()};function back(){if(DEPTH>0){DEPTH--;history.back()}else location.replace('#')}
+function route(soft){clearTimeout(pollT);clearTimeout(listT);document.querySelectorAll('.sheet').forEach(x=>x.remove());const h=location.hash.slice(1),m=h.match(/^(p|d)\/([a-f0-9]{10})$/);
+ if(TG){h?TG.BackButton.show():TG.BackButton.hide()}
+ if(m)return openThread(m[1],m[2],soft);if(h==='new')return newChat();TH=null;return showList(soft)}
+
+/* ---------- список ---------- */
+async function showList(soft){
+ if(!soft||!$('.list'))drawList(true);
+ try{const r=await api('/api/inbox');ME=r.me;INBOX=r.items;drawList()}catch(x){if(!INBOX.length)app.innerHTML=`<div class="empty"><b>Не загрузилось</b>${esc(x.message)}<p><button class="pill" onclick="location.reload()">Обновить</button></p></div>`}
+ listT=setTimeout(()=>{if(!location.hash.slice(1)&&!document.hidden)showList(true)},10000);
+}
+function drawList(loading){
+ const keep=$('.srch input'),focus=keep&&document.activeElement===keep;
+ const q=Q.toLowerCase(),it=INBOX.filter(x=>(FILTER==='all'||x.k===FILTER)&&(!q||x.title.toLowerCase().includes(q)||(x.login||'').toLowerCase().includes(q)));
+ const req=it.filter(x=>x.k==='d'&&x.status==='pending'&&!x.mine),rest=it.filter(x=>!req.includes(x)),un=INBOX.reduce((n,x)=>n+(x.unread||0),0);
+ const row=x=>{const last=x.last,who=last&&last.by===(ME&&ME.login)?'Ты':last&&x.k==='p'?(last.name||last.by):'';const pv=x.k==='d'&&x.status==='pending'?(x.mine?'Запрос отправлен, ждём ответа':'Хочет написать тебе'):last?(who?`<b>${esc(who)}:</b> `:'')+esc(last.text||'Вложение'):(x.k==='p'?'Сообщений пока нет':'');
+  return `<button class="it" data-open="${x.k}/${x.id}">${av(x.title,x.av,x.k==='p')}<span class="b"><span class="r1"><span class="t">${esc(x.title)}</span><span class="tm">${tmShort(last?last.at:x.at)}</span></span><span class="r2"><span class="pv">${pv}</span>${x.unread?`<span class="badge">${x.unread>99?'99+':x.unread}</span>`:''}</span></span></button>`};
+ app.innerHTML=`<header class="top"><h1>Чаты${un?` <span class="badge">${un}</span>`:''}</h1><button class="ib" id="toSite" aria-label="Открыть сайт" title="Открыть сайт">${I.web}</button><button class="pill" id="newB">Написать</button></header>
+ <div class="srch"><input type="search" placeholder="Поиск" value="${esc(Q)}" aria-label="Поиск по чатам"></div>
+ <div class="chips">${[['all','Все'],['d','Личные'],['p','Проекты']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${FILTER===k}">${l}</button>`).join('')}</div>
+ <div class="list">${loading&&!INBOX.length?'<div class="ld">Загружаю чаты…</div>':!it.length?`<div class="empty"><img src="/img/lat_d_read.ecd341.webp" alt=""><b>${Q?'Ничего не нашлось':'Пока тихо'}</b>${Q?'Попробуй другое имя.':'Здесь будут переписки с однокурсниками и чаты твоих проектов. Нажми «Написать», чтобы начать.'}</div>`:(req.length?`<div class="sec">Запросы</div>${req.map(row).join('')}<div class="sec">Чаты</div>`:'')+rest.map(row).join('')}</div>`;
+ const s=$('.srch input');s.oninput=()=>{Q=s.value;drawList()};if(focus){s.focus();s.setSelectionRange(s.value.length,s.value.length)}
+ $('#newB').onclick=()=>go('new');$('#toSite').onclick=()=>{location.href='/?tgapp=1'};
+}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){hap();return go(o.dataset.open)}const f=e.target.closest('[data-f]');if(f){FILTER=f.dataset.f;return drawList()}const x=e.target.closest('a[data-ext]');if(x){e.preventDefault();openExt(x.href)}});
+
+/* ---------- переписка ---------- */
+async function openThread(k,id,soft){
+ if(!TH||TH.k!==k||TH.id!==id){TH={k,id,msgs:[],last:0};const pre=INBOX.find(x=>x.k===k&&x.id===id);app.innerHTML=`<header class="top">${TG?'':`<button class="ib" id="bk" aria-label="Назад">${I.back}</button>`}${av(pre?pre.title:'…',pre&&pre.av,k==='p',1)}<div class="ttl"><h1>${esc(pre?pre.title:'Загружаю…')}</h1><div class="sub"></div></div></header><div class="msgs" id="ms"><div class="ld">Загружаю сообщения…</div></div><div id="cmpW"></div>`;const b=$('#bk');if(b)b.onclick=()=>go('')}
+ try{const r=await api(`/api/chat/${k}/${id}`);TH={...TH,...r,msgs:r.msgs,last:r.msgs.length?r.msgs[r.msgs.length-1].at:0};drawThread(true)}catch(x){$('#ms').innerHTML=`<div class="empty"><b>Не открылось</b>${esc(x.message)}</div>`;return}
+ poll();
+}
+function poll(){clearTimeout(pollT);pollT=setTimeout(async()=>{if(!TH||document.hidden)return;try{const r=await api(`/api/chat/${TH.k}/${TH.id}?after=${TH.last}`);const stChanged=r.status!==TH.status;TH.status=r.status;TH.members=r.members;TH.my=r.my;if(r.msgs.length){mergeMsgs(r.msgs);drawMsgs()}if(stChanged)drawThread()}catch{}poll()},3000)}
+function mergeMsgs(a){const seen=new Set(TH.msgs.map(m=>(m.id||'')+'|'+m.at+'|'+m.by));for(const m of a)if(!seen.has((m.id||'')+'|'+m.at+'|'+m.by))TH.msgs.push(m);TH.msgs=TH.msgs.filter(m=>!m.tmp||!a.some(x=>x.by===m.by&&x.text===m.text));TH.msgs.sort((x,y)=>x.at-y.at);const real=TH.msgs.filter(m=>!m.tmp);TH.last=real.length?real[real.length-1].at:TH.last}
+const nameOf=l=>{const m=(TH.members||[]).find(x=>x.login===l);return m?m.name:l};
+function drawThread(first){
+ const t=TH,sub=t.k==='p'?`${t.members.length} ${t.members.length%10===1&&t.members.length%100!==11?'участник':t.members.length%10>=2&&t.members.length%10<=4&&(t.members.length%100<10||t.members.length%100>=20)?'участника':'участников'}${t.done?' · проект закончен':''}`:'@'+t.login;
+ const top=$('.top');top.innerHTML=`${TG?'':`<button class="ib" id="bk" aria-label="Назад">${I.back}</button>`}${av(t.title,t.av,t.k==='p',1)}<div class="ttl"><h1>${esc(t.title)}</h1><div class="sub">${esc(sub)}</div></div><button class="ib" id="more" aria-label="Подробнее">${I.dots}</button>`;
+ const b=$('#bk');if(b)b.onclick=()=>go('');$('#more').onclick=sheet;
+ const w=$('#cmpW');
+ if(t.k==='d'&&t.status==='pending')w.innerHTML=t.mine?'<div class="note">Запрос отправлен. Писать можно, когда собеседник его примет.</div>':`<div class="note">${esc(t.title)} хочет написать тебе.<div class="row"><button class="pill" data-dm="accept">Принять</button><button class="pill g" data-dm="decline">Отклонить</button></div></div>`;
+ else if(t.k==='d'&&t.status!=='ok')w.innerHTML='<div class="note">Переписка закрыта.</div>';
+ else{if(!$('#tx'))w.innerHTML=`<form class="cmp" id="cf"><textarea id="tx" rows="1" placeholder="Сообщение" maxlength="2000" aria-label="Сообщение"></textarea><button class="send" id="sb" aria-label="Отправить" disabled>${I.send}</button></form>`;wireCmp()}
+ w.querySelectorAll('[data-dm]').forEach(x=>x.onclick=async()=>{try{const r=await api(`/api/chat/d/${t.id}`,{op:x.dataset.dm});if(x.dataset.dm==='decline')return go('');Object.assign(TH,r);hap('ok');drawThread()}catch(e){alert(e.message)}});
+ drawMsgs(first);
+}
+function drawMsgs(first){
+ const box=$('#ms');if(!box)return;const atBottom=first||box.scrollHeight-box.scrollTop-box.clientHeight<80,me=ME&&ME.login;let h='',pd='',pb='',pt=0;
+ if(!TH.msgs.length)h=`<div class="empty"><b>Сообщений пока нет</b>${TH.k==='p'?'Напиши команде первым.':'Поздоровайся первым.'}</div>`;
+ for(const m of TH.msgs){const d=new Date(m.at).toDateString();if(d!==pd){h+=`<div class="day">${dayL(m.at)}</div>`;pd=d;pb=''}
+  const mine=m.by===me,cont=pb===m.by&&m.at-pt<300000,att=(m.att||[]).map(a=>/^image\//.test(a.m)?`<img class="at" src="${esc(API+a.u)}" alt="${esc(a.n)}" loading="lazy" data-img="${esc(API+a.u)}">`:`<a class="f" href="${esc(API+a.u)}" data-ext>${I.file}<span>${esc(a.n)}</span></a>`).join('');
+  h+=`<div class="m${mine?' me':''}${cont?' cont':''}${m.tmp?' pend':''}">${!mine&&TH.k==='p'&&!cont?`<div class="n" style="color:${clr(nameOf(m.by))}">${esc(nameOf(m.by))}</div>`:''}${att}${m.text?link(m.text):''}<span class="tm">${m.tmp?'…':hm(m.at)}</span></div>`;pb=m.by;pt=m.at}
+ box.innerHTML=h;if(atBottom)box.scrollTop=box.scrollHeight;
+ box.querySelectorAll('[data-img]').forEach(i=>{i.onclick=()=>openExt(i.dataset.img);i.onload=()=>{if(atBottom)box.scrollTop=box.scrollHeight}});
+}
+function wireCmp(){const f=$('#cf'),tx=$('#tx'),sb=$('#sb');if(!f||f.dataset.w)return;f.dataset.w=1;
+ const fit=()=>{tx.style.height='auto';tx.style.height=Math.min(140,tx.scrollHeight)+'px';sb.disabled=!tx.value.trim()};tx.oninput=fit;
+ tx.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();f.requestSubmit()}};
+ tx.onfocus=()=>setTimeout(()=>{const b=$('#ms');if(b)b.scrollTop=b.scrollHeight},300);
+ f.onsubmit=async e=>{e.preventDefault();const text=tx.value.trim();if(!text||busy)return;busy=true;const tmp={by:ME.login,text,at:Date.now(),tmp:1};TH.msgs.push(tmp);tx.value='';fit();drawMsgs(true);hap();
+  try{const r=await api(`/api/chat/${TH.k}/${TH.id}`,{text});TH.msgs=TH.msgs.filter(m=>m!==tmp);mergeMsgs(r.msgs.slice(-30));drawMsgs(true)}catch(x){TH.msgs=TH.msgs.filter(m=>m!==tmp);tx.value=text;fit();drawMsgs();alert(x.message)}busy=false;tx.focus()};
+}
+function sheet(){const t=TH,el=document.createElement('div');el.className='sheet';
+ el.innerHTML=`<div class="in"><h2>${esc(t.title)}</h2>${t.k==='p'?`<label class="sw"><span>Уведомлять о сообщениях</span><input type="checkbox" id="sc" ${t.my&&t.my.chat?'checked':''}></label><label class="sw"><span>Напоминать о сроках проекта</span><input type="checkbox" id="so" ${t.my&&t.my.on?'checked':''}></label><div class="sec" style="padding-left:0">Участники</div>${t.members.map(m=>`<div class="mem">${av(m.name,m.av,0,1)}<span>${esc(m.name)}${m.role==='lead'?' · лидер':''}<br><span class="sub">@${esc(m.login)}</span></span></div>`).join('')}`:`<div class="mem">${av(t.title,t.av,0,1)}<span>${esc(t.title)}<br><span class="sub">@${esc(t.login)}</span></span></div>`}
+ <p><button class="pill" id="site" style="width:100%">${t.k==='p'?'Открыть проект на сайте':'Открыть профиль на сайте'}</button></p><p><button class="pill g" id="cl" style="width:100%">Закрыть</button></p></div>`;
+ document.body.append(el);el.onclick=e=>{if(e.target===el)el.remove()};el.querySelector('#cl').onclick=()=>el.remove();
+ el.querySelector('#site').onclick=()=>{location.href=t.k==='p'?`/project/${t.id}?v=chat&tgapp=1`:`/u/${encodeURIComponent(t.login)}?tgapp=1`};
+ const sv=async()=>{try{const r=await api(`/api/chat/p/${t.id}`,{op:'mynotify',on:el.querySelector('#so').checked,chat:el.querySelector('#sc').checked});TH.my=r.my;hap('ok')}catch(x){alert(x.message)}};
+ if(t.k==='p'){el.querySelector('#sc').onchange=sv;el.querySelector('#so').onchange=sv}
+}
+
+/* ---------- новая переписка ---------- */
+function newChat(){TH=null;let pick=null,timer=0;
+ app.innerHTML=`<header class="top">${TG?'':`<button class="ib" id="bk" aria-label="Назад">${I.back}</button>`}<h1>Новое сообщение</h1></header><div class="srch"><input type="search" id="pq" placeholder="Логин или ник в Telegram" autocomplete="off" aria-label="Кому написать"></div><div class="list" id="pl"><div class="empty">Начни вводить имя — покажу однокурсников. Сначала те, с кем ты в проектах.</div></div>`;
+ const b=$('#bk');if(b)b.onclick=()=>go('');const q=$('#pq');q.focus();
+ q.oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const v=q.value.trim();if(!v){$('#pl').innerHTML='<div class="empty">Начни вводить имя.</div>';return}try{const r=await api('/api/people?q='+encodeURIComponent(v));$('#pl').innerHTML=r.people.length?r.people.map(p=>`<button class="it" data-pick="${esc(p.login)}">${av(p.login,'',0)}<span class="b"><span class="r1"><span class="t">${esc(p.login)}</span></span><span class="r2"><span class="pv">${p.near?'вместе в проекте или в переписке':esc(p.badge||'студент')}</span></span></span></button>`).join(''):'<div class="empty">Никого не нашлось.</div>'}catch(x){$('#pl').innerHTML=`<div class="err">${esc(x.message)}</div>`}},250)};
+ $('#pl').onclick=e=>{const p=e.target.closest('[data-pick]');if(!p)return;pick=p.dataset.pick;const ex=INBOX.find(x=>x.k==='d'&&x.login===pick&&x.status==='ok');if(ex)return location.replace('#d/'+ex.id);
+  $('#pl').innerHTML=`<form class="nw" id="nf" style="padding:12px"><div class="who">${av(pick,'',0,1)}<b>${esc(pick)}</b></div><textarea id="nt" maxlength="2000" placeholder="Первое сообщение: его увидят вместе с запросом на переписку" required></textarea><p class="sub">Собеседник получит запрос и сможет его принять или отклонить.</p><p><button class="pill" style="width:100%">Отправить запрос</button></p></form>`;$('#nt').focus();
+  $('#nf').onsubmit=async e=>{e.preventDefault();const text=$('#nt').value.trim();if(!text)return;try{const r=await api('/api/dm',{login:pick,text});hap('ok');location.replace('#d/'+r.id)}catch(x){alert(x.message)}}};
+}
+boot();
+})();
+</script>
+</body>
+</html>
