@@ -3619,7 +3619,7 @@ if(TGA){document.documentElement.classList.add('tgapp');
  document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.href;if(!/^https?:/.test(h)||new URL(h).origin===location.origin&&!a.hasAttribute('download')&&!/\/api\//.test(h))return;e.preventDefault();e.stopImmediatePropagation();try{/^https:\/\/t\.me\//.test(h)?TGA.openTelegramLink(h):TGA.openLink(h)}catch{open(h,'_blank')}},true);
 }
 /* срок из Moodle → сразу в нужное задание: в разделе Moodle на сайте, если Moodle подключён, иначе на edu.mgubs.ru */
-function mdEvHref(e){if(!e)return '';const on=(S.moodle&&S.moodle.ws)||(typeof MD==='object'&&MD&&MD.st&&MD.st.on);
+function mdEvHref(e){if(!e)return '';const on=(S.moodle&&S.moodle.ws)||(()=>{try{return typeof MD==='object'&&MD&&MD.st&&MD.st.on}catch(x){return false}})();
  if(on){if(e.mod==='assign'&&e.inst&&e.cid)return `/moodle?a=${e.inst}&c=${e.cid}`;const m=String(e.link||'').match(/\/mod\/\w+\/view\.php\?(?:[^#]*&)?id=(\d+)/);if(m)return `/moodle?cm=${m[1]}`;if(e.cid)return `/moodle?c=${e.cid}`}
  if(e.link)return e.link;return on?'/moodle?v=dl':'/account?tab=dl'}
 /* при загрузке сайта — свежие сроки по ключу Moodle, чтобы ссылки в «Ближайших сроках» вели прямо в задания */
@@ -3631,3 +3631,5 @@ function chFit(){const mob=innerWidth<=760,pc=mob&&typeof WS==='object'&&WS&&WS.
  b.classList.toggle('kb',kb);b.style.setProperty('--cht',top+'px');b.style.setProperty('--chb',(kb?kbh:bbh)+'px');const t=pc&&$('.ws-tabs');b.style.setProperty('--chtb',(t?Math.round(t.offsetHeight):0)+'px');
  const l=box.querySelector('.ws-chl');if(l&&l.dataset.fit!=='1'){l.dataset.fit='1';l.scrollTop=l.scrollHeight}}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;chFit()})};new MutationObserver(go).observe(document.getElementById('main')||document.body,{childList:true,subtree:true});addEventListener('resize',go);if(window.visualViewport){visualViewport.addEventListener('resize',()=>{go();const l=$('.ch-full .ws-chl');if(l&&document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName))setTimeout(()=>{l.scrollTop=l.scrollHeight},60)});visualViewport.addEventListener('scroll',go)}document.addEventListener('focusin',go);document.addEventListener('focusout',()=>setTimeout(go,120))}
+/* страховка: если первая отрисовка упала до загрузки всех модулей, рисуем страницу ещё раз */
+try{if($('#main .hero-pre'))route()}catch(x){console.error(x)}
