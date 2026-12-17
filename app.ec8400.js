@@ -3621,4 +3621,6 @@ if(TGA){document.documentElement.classList.add('tgapp');
 /* срок из Moodle → сразу в нужное задание: в разделе Moodle на сайте, если Moodle подключён, иначе на edu.mgubs.ru */
 function mdEvHref(e){if(!e)return '';const on=(S.moodle&&S.moodle.ws)||(typeof MD==='object'&&MD&&MD.st&&MD.st.on);
  if(on){if(e.mod==='assign'&&e.inst&&e.cid)return `/moodle?a=${e.inst}&c=${e.cid}`;const m=String(e.link||'').match(/\/mod\/\w+\/view\.php\?(?:[^#]*&)?id=(\d+)/);if(m)return `/moodle?cm=${m[1]}`;if(e.cid)return `/moodle?c=${e.cid}`}
- return e.link||''}
+ if(e.link)return e.link;return on?'/moodle?v=dl':'/account?tab=dl'}
+/* при загрузке сайта — свежие сроки по ключу Moodle, чтобы ссылки в «Ближайших сроках» вели прямо в задания */
+API_READY.then(async ok=>{if(!ok||!apiTok()||!S.auth)return;try{const st=await mdState();if(st&&st.on&&!(S.moodle&&S.moodle.ws&&(S.moodle.events||[]).some(e=>e.cid))&&typeof mdLoad==='function'){await mdLoad();const b=$('#owSoon');if(b&&typeof owSoon==='function')b.outerHTML=owSoon();if(location.pathname==='/'||/tab=dl/.test(location.search))rerender()}}catch{}});
