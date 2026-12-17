@@ -456,7 +456,7 @@ const has=k=>S.tier>=D.access[k];
 const limit=()=>{const t=tierBy(S.tier);return t?t.projects:0};
 
 /* Пиксельные эмблемы карточек */
-const PX={coin:['....####....','..########..','.###....###.','.###.##..##.','####.##..###','####....####','####.#######','###....#####','.###.######.','.###.######.','..########..','....####....'],bars:['..........##','..........##','......##..##','......##..##','......##..##','..##..##..##','..##..##..##','..##..##..##','..##..##..##','############','############','............'],sigma:['############','############','###.......##','.###........','..###.......','...###......','...###......','..###.......','.###........','###.......##','############','############'],flag:['..##........','..########..','..##########','..##########','..########..','..##........','..##........','..##........','..##........','..##........','.####.......','######......'],horn:['..........##','.........###','.......#####','#####.######','############','############','############','#####.######','..##...#####','..##.....###','..###.....##','..###.......'],scale:['.....##.....','############','.#...##...#.','###..##..###','#.#..##..#.#','#.#..##..#.#','###..##..###','.....##.....','.....##.....','.....##.....','...######...','..########..'],talk:['.##########.','############','############','###..##..###','###..##..###','############','############','.##########.','...###......','...##.......','...#........','............'],open:['............','.####..####.','#####..#####','##..#..#..##','#####..#####','##..#..#..##','#####..#####','##..#..#..##','#####..#####','.###.##.###.','...##..##...','............'],case:['............','....####....','....#..#....','############','############','############','#####..#####','############','############','############','............','............']};
+const PX={c_md:['............','.....##.....','...######...','.##########.','############','.##########.','..#.####.#..','..#......#..','..#.####.#..','..##....##..','...######...','............'],coin:['....####....','..########..','.###....###.','.###.##..##.','####.##..###','####....####','####.#######','###....#####','.###.######.','.###.######.','..########..','....####....'],bars:['..........##','..........##','......##..##','......##..##','......##..##','..##..##..##','..##..##..##','..##..##..##','..##..##..##','############','############','............'],sigma:['############','############','###.......##','.###........','..###.......','...###......','...###......','..###.......','.###........','###.......##','############','############'],flag:['..##........','..########..','..##########','..##########','..########..','..##........','..##........','..##........','..##........','..##........','.####.......','######......'],horn:['..........##','.........###','.......#####','#####.######','############','############','############','#####.######','..##...#####','..##.....###','..###.....##','..###.......'],scale:['.....##.....','############','.#...##...#.','###..##..###','#.#..##..#.#','#.#..##..#.#','###..##..###','.....##.....','.....##.....','.....##.....','...######...','..########..'],talk:['.##########.','############','############','###..##..###','###..##..###','############','############','.##########.','...###......','...##.......','...#........','............'],open:['............','.####..####.','#####..#####','##..#..#..##','#####..#####','##..#..#..##','#####..#####','##..#..#..##','#####..#####','.###.##.###.','...##..##...','............'],case:['............','....####....','....#..#....','############','############','############','#####..#####','############','############','############','............','............']};
 const emblem=n=>{let r='';PX[n].forEach((l,y)=>[...l].forEach((c,x)=>{if(c==='#')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`}));return `<svg viewBox="0 0 12 12" fill="#fff" aria-hidden="true">${r}</svg>`};
 const KIND={vuc:['Военная кафедра','vuc','#3F4D22','flag'],fin:['Финансы','blue','#4FA3D6','coin'],econ:['Экономика','teal','#527874','bars'],mgmt:['Менеджмент','orange','#EF7E44','flag'],mkt:['Маркетинг','maroon','#A84D55','horn'],quant:['Цифры и данные','violet','#7C6AAA','sigma'],law:['Право и общество','mustard','#DAA443','scale'],lang:['Языки','blue','#4FA3D6','talk'],hum:['Гуманитарные','mustard','#DAA443','open'],prac:['Практика','teal','#527874','case']};
 const kindOf=s=>{if(s.vuc)return 'vuc';const n=s.name.toLowerCase();return /практик|физическая/.test(n)?'prac':/язык|переписк|коммуникац|речи|этика/.test(n)?'lang':/маркет|бренд|потребител/.test(n)?'mkt':/финанс|банк|налог|денежн|оценка бизнеса|инвест|учёт/.test(n)?'fin':/эконом/.test(n)?'econ':/математ|статист|данн|информат|цифров|информационн|программн|геоинф|эмпирич/.test(n)?'quant':/право|правов|государств|политолог|безопасн/.test(n)?'law':/истори|филос|культур|психолог|критич|межфак/.test(n)?'hum':'mgmt'};
@@ -1286,7 +1286,7 @@ let API_ON=false,API_APPS=null;
 const apiTok=()=>store.get('apiTok',''),apiRole=()=>store.get('apiRole','');
 const ckSet=t=>{try{document.cookie='lt_t='+(t||'')+';path=/;max-age='+(t?7776000:0)+';samesite=lax'+(location.protocol==='https:'?';secure':'')}catch{}};
 const ckGet=()=>{try{return (document.cookie.match(/(?:^|; )lt_t=([0-9a-f]{20,})/)||[])[1]||''}catch{return ''}};
-async function api(p,b,method){const t=apiTok();const r=await fetch(API+p,{method:method||(b?'POST':'GET'),headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(j.error||'Сервер недоступен'),{status:r.status});return j}
+async function api(p,b,method){const t=apiTok();let r;try{r=await fetch(API+p,{method:method||(b?'POST':'GET'),headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined})}catch(e){throw Object.assign(new Error(navigator.onLine===false?'Нет интернета. Проверь подключение и попробуй ещё раз':'Сервер сайта не отвечает. Попробуй через минуту'),{status:0,net:1})}let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(j.error||(r.status>=500?'На сервере сайта ошибка. Попробуй через минуту':r.status===429?'Слишком много запросов подряд. Подожди минуту':'Не получилось выполнить запрос')),{status:r.status});return j}
 /* если сервер недавно не ответил, не ждём его по 2,5 с на каждой странице */
 const apiDownAt=()=>{try{return +sessionStorage.getItem('apiDown')||0}catch{return 0}};
 const API_READY=(async()=>{try{const c=new AbortController();setTimeout(()=>c.abort(),Date.now()-apiDownAt()<60000?700:2500);const r=await fetch(API+'/api/health',{signal:c.signal});API_ON=r.ok;try{window.API_H=await r.json()}catch{}}catch{API_ON=false}
@@ -1651,7 +1651,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-tinfo]');i
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const c=e.target.closest&&e.target.closest('[data-tinfo]');if(!c||c.closest('.ct-prev'))return;e.preventDefault();e.stopImmediatePropagation();LOC.hash='/teacher/'+c.dataset.tinfo},true);
 
 /* ---------- история правок ---------- */
-R.history=p=>{const key=p.page||'';if(!/^(subject|teacher):[a-z0-9_-]+$/.test(key))return{title:'История правок',html:'<div class="wrap"><p>Страница не найдена.</p></div>'};const [kind,id]=key.split(':'),nm=kind==='subject'?(sById(id)||{}).name:tName(id);
+R.history=p=>{const key=p.page||'';if(!/^(subject|teacher):[a-z0-9_-]+$/.test(key))return R.notfound(p);const [kind,id]=key.split(':'),nm=kind==='subject'?(sById(id)||{}).name:tName(id);
  if(!S.adminSess)return R.notfound(p);return{title:`История правок: ${nm} — ${D.brand}`,html:`<div class="wrap narrow"><nav class="crumbs small"><a href="/${kind}/${id}">${esc(nm||key)}</a> / История правок</nav><div class="phead"><h1 tabindex="-1">История правок</h1><p class="d">Видно только администратору. Старые версии можно удалить по одной или все сразу.</p><button type="button" class="btn btn-oo btn-sm" data-hclear="${key}">Удалить все старые версии</button></div><div id="hist" class="card pad"><p class="muted">Загружаю…</p></div><div id="histV"></div></div>`,
  after:async()=>{try{const h=await WB.history(key);$('#hist').innerHTML=(h.pending?`<p class="wk-pend">На проверке: ${plural(h.pending,'правка','правки','правок')}.</p>`:'')+(h.revs.length?h.revs.map((r,i)=>`<div class="hs-r"><div><b>Версия ${r.rev}</b>${i===0?' <span class="tag live">текущая</span>':''}<span class="small muted">${fmtDT(r.at)} · ${esc(r.by)}</span>${r.summary?`<span class="small">${esc(r.summary)}</span>`:''}</div><div class="hs-a"><button class="btn btn-oo btn-sm" data-hview="${key}|${r.rev}">Посмотреть</button>${i>0&&S.adminSess?`<button class="btn btn-oo btn-sm" data-hrev="${key}|${r.rev}">Вернуть эту версию</button>`:''}${i>0&&S.adminSess?`<button class="btn btn-oo btn-sm hs-del" data-hdel="${key}|${r.rev}">Удалить</button>`:''}</div></div>`).join(''):'<p class="muted">Правок ещё не было.</p>')}catch(x){$('#hist').innerHTML=`<p>${esc(x.message)}</p>`}}}};
 document.addEventListener('click',async e=>{let b;if(b=e.target.closest('[data-hview]')){const [key,n]=b.dataset.hview.split('|');try{const r=await WB.rev(key,n),d=r.data||{};$('#histV').innerHTML=`<section class="card pad hs-v"><h2>Версия ${n}</h2>${d.title||d.name?`<h3>${esc(d.title||d.name)}</h3>`:''}${wShow(d.about)||''}${(d.breakdown||[]).length?`<p class="small"><b>Разбалловка:</b> ${d.breakdown.map(x=>`${esc(x.name)} ${x.weight}%`).join(', ')}${d.pass?`, порог ${d.pass}`:''}</p>`:''}${(d.topics||[]).length?`<p class="small"><b>Темы:</b> ${d.topics.map(t=>esc(t.title)).join(' · ')}</p>`:''}${(d.materials||[]).length?`<p class="small"><b>Материалы:</b> ${d.materials.length}</p>`:''}</section>`;$('#histV').scrollIntoView({block:'start'})}catch(x){toast(x.message)}}
@@ -2098,7 +2098,7 @@ const schedEnd=x=>x.end&&tMin(x.end)>tMin(x.time)?x.end:tStr(tMin(x.time)+90);
 const MON_S=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'],WD_X=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 const schedMon=(wk=0)=>{const d=parseD(T0);d.setDate(d.getDate()-((d.getDay()+6)%7)+wk*7);return d};
 const schedDate=(d,wk=0)=>{const m=schedMon(wk);m.setDate(m.getDate()+d-1);return iso(m)};
-const schedOn=ds=>{const wd=parseD(ds).getDay();if(!wd)return [];return [...S.sched.filter(x=>x.date?x.date===ds:x.day===wd&&(!x.from||x.from<=ds)&&(!x.until||ds<=x.until)),...(wd===5?vucFri(ds):[])].sort((a,b)=>a.time<b.time?-1:1)};
+const schedOn=ds=>scItems(ds);
 const schedDay=(d,wk=0)=>schedOn(schedDate(d,wk));
 const dShort=ds=>{const d=parseD(ds);return `${WD_X[d.getDay()]}, ${d.getDate()} ${MON_S[d.getMonth()]}`};
 const dLong=ds=>{const d=parseD(ds);return `${d.getDate()} ${MON_G[d.getMonth()]}`};
@@ -2112,7 +2112,7 @@ const schedRow=(x,ed,live)=>{const s=SUBJECTS.find(k=>norm(k.name)===norm(x.titl
 const schedList=(a,ed,live)=>{let h='',prev=null;for(const x of a){if(prev){const g=tMin(x.time)-tMin(schedEnd(prev));if(g>=30)h+=`<li class="sc-gap">окно ${durTxt(g)}</li>`}h+=schedRow(x,ed,live);prev=x}return `<ul class="sc-l">${h}</ul>`};
 const schedWd=()=>{const wd=new Date().getDay();return wd>=1&&wd<=6?wd:0};
 function homeSched(){const wd=new Date().getDay(),today=schedWd(),ta=today?schedDay(today):[],left=ta.filter(x=>tMin(schedEnd(x))>schedNowMin()),useToday=left.length>0,show=useToday?today:(wd>=6||wd===0?1:wd+1),a=useToday?ta:schedDay(show,!useToday&&(wd>=6||wd===0)?1:0);
- if(!S.sched.length)return `<section class="card pad hp-sc"><div class="pg-h"><h2>Моё расписание</h2></div><p class="muted">Заполни расписание один раз, и здесь будут пары на сегодня и завтра.</p><a class="btn btn-o btn-sm" href="/account?tab=sched">Заполнить расписание</a></section>`;
+ if(!S.sched.length&&!scGrpHas())return `<section class="card pad hp-sc"><div class="pg-h"><h2>Моё расписание</h2></div><p class="muted">${myGrp()?'Староста потока ещё не заполнил расписание. Можно добавить свои пары':'Укажи группу в профиле — и пары потока появятся сами. Или заполни расписание один раз'}, и здесь будут пары на сегодня и завтра.</p><a class="btn btn-o btn-sm" href="/account?tab=sched">Заполнить расписание</a></section>`;
  return `<section class="card pad hp-sc"><div class="pg-h"><h2>${useToday?'Сегодня':show===wd+1?'Завтра':WD_S[show]}<span class="small muted" style="font-weight:400"> · ${a.length?(useToday?'пары до ':'')+(useToday?a.map(schedEnd).sort().pop():schedSpan(a)):WD_S[show].toLowerCase()}</span></h2><a class="link" href="/account?tab=sched">Вся неделя</a></div>${a.length?schedList(a,false,useToday):'<p class="muted">Пар нет.</p>'}</section>`}
 let SCH_ED=null;
 function schedHtml(){const ed=SCH_ED&&S.sched.find(x=>x.id===SCH_ED),today=schedWd(),ta=today?schedDay(today):[],slots=[...new Set(S.sched.map(x=>x.time+'–'+schedEnd(x)))].sort().slice(0,8),tot=[1,2,3,4,5,6].reduce((a,d)=>a+schedDay(d).length,0),any=S.sched.length||vucFri().length;
@@ -2601,8 +2601,8 @@ Object.assign(PX,{
  c_cards:['....########','....########','########.###','########.###','##....##.###','##....##.###','##....##.###','########.###','########.###','########....','########....','............'],
  c_set:['.....##.....','.##.####.##.','.##########.','..###..###..','.###....###.','####....####','####....####','.###....###.','..###..###..','.##########.','.##.####.##.','.....##.....'],
  c_adm:['.##########.','############','############','############','#########.##','########..##','##.####..###','.##..#..###.','.###...####.','..###.####..','...######...','.....##.....']});
-const OW_BG={over:'orange',prof:'violet',subj:'blue',sched:'teal',dl:'maroon',chats:'violet',proj:'mustard',nb:'orange',cards:'blue',contrib:'mustard',set:'teal',adm:'maroon'};
-const OW_PX={over:'c_over',prof:'c_prof',subj:'open',sched:'c_sched',dl:'c_dl',chats:'talk',proj:'c_proj',nb:'c_nb',cards:'c_cards',contrib:'coin',set:'c_set',adm:'c_adm'};
+const OW_BG={md:'orange',over:'orange',prof:'violet',subj:'blue',sched:'teal',dl:'maroon',chats:'violet',proj:'mustard',nb:'orange',cards:'blue',contrib:'mustard',set:'teal',adm:'maroon'};
+const OW_PX={md:'c_md',over:'c_over',prof:'c_prof',subj:'open',sched:'c_sched',dl:'c_dl',chats:'talk',proj:'c_proj',nb:'c_nb',cards:'c_cards',contrib:'coin',set:'c_set',adm:'c_adm'};
 const owIc=(k,cl='')=>`<span class="ow-ic bg-${OW_BG[k]||'orange'} ${cl}" aria-hidden="true">${emblem(OW_PX[k]||'c_over')}</span>`;
 const OW_TABS=[['over','Обзор','/account'],['prof','Профиль','/account?tab=prof'],['subj','Мои предметы','/account?tab=subj'],['sched','Расписание','/account?tab=sched'],['dl','Дедлайны','/account?tab=dl'],['md','Moodle','/moodle'],['chats','Сообщения','/chats'],['proj','Проекты','/projects'],['nb','Блокнот','/account?tab=nb'],['cards','Коллекция','/account?tab=cards'],['contrib','Мой вклад','/contrib'],['set','Настройки','/account?tab=set']];
 /* недавние страницы — хранятся только в браузере */
@@ -2680,7 +2680,7 @@ function owOutline(){if(!NB.api)return '';const hs=NB.api.headings().filter(h=>h
 const owRight=cur=>`<aside class="ow-r" aria-label="Профиль и сроки">${cur==='nb'&&NB.api?`<div id="nbOl">${owOutline()}</div>`:''}${cur!=='over'&&cur!=='prof'?`<div class="ow-p ow-pc">${mpCard(S.prof,{edit:1})}</div>`:''}${owSoon()}</aside>`;
 
 /* ---------- центр «Обзора»: шапка профиля и плитки разделов ---------- */
-const OW_DESC={prof:'Аватар, обложка, статус и цвет',subj:'Предметы, которые ты отметил',sched:'Пары по дням с началом и концом',dl:'Сроки из Moodle и свои',chats:'Переписка со студентами',proj:'Канбан, Гант, заметки команды',nb:'Свои заметки, фото и конспекты',cards:'Карточки предметов и преподавателей',contrib:'Правки, рубли и переводы',set:'Вход, Telegram, уведомления'};
+const OW_DESC={md:'Курсы, файлы, задания и оценки',prof:'Аватар, обложка, статус и цвет',subj:'Предметы, которые ты отметил',sched:'Пары по дням с началом и концом',dl:'Сроки из Moodle и свои',chats:'Переписка со студентами',proj:'Канбан, Гант, заметки команды',nb:'Свои заметки, фото и конспекты',cards:'Карточки предметов и преподавателей',contrib:'Правки, рубли и переводы',set:'Вход, Telegram, уведомления'};
 function owMeta(k){try{if(k==='subj'){const n=myFav().length;return n?`${n} ${pl(n,'предмет','предмета','предметов')}`:''}
  if(k==='sched'){const w=schedWd(),n=w?schedDay(w).length:0;return n?`сегодня ${n} ${pl(n,'пара','пары','пар')}`:''}
  if(k==='dl'){const n=owDl().filter(x=>x.d>=T0).length;return n?`${n} ${pl(n,'срок','срока','сроков')}`:''}
@@ -3408,3 +3408,213 @@ document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest(
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||!MD.ans||!MD.ans.dirty||a.target==='_blank'||a.closest('#mdAns')||!$('#mdAns'))return;if(!confirm('Ответ ещё не сохранён в Moodle. Уйти со страницы?')){e.preventDefault();e.stopImmediatePropagation()}else MD.ans.dirty=false},true);
 window.addEventListener('beforeunload',e=>{if(MD.ans&&MD.ans.dirty&&$('#mdAns')){e.preventDefault();e.returnValue=''}});
 if(location.pathname.startsWith('/moodle'))mdRe();
+;/* ===================== Группы и расписание потока =====================
+   Группа (BA28-1) выбирается в профиле. Расписание потока (BA28) составляет староста, видят все группы потока.
+   У каждого поверх него: выбор курса по выбору, убранные предметы, свои пары, свой цвет и комментарий. */
+['schPick','schHide','schOv'].forEach(k=>PERSONAL.add(k));
+var GRP={ay(){const d=new Date();return d.getMonth()>=8?d.getFullYear():d.getFullYear()-1},
+ list(){const ay=this.ay(),o=[];[['BA',4,'Бакалавриат'],['MA',2,'Магистратура']].forEach(([lv,len,t])=>{for(let c=1;c<=len;c++){const st=lv+String((ay+len-c+1)%100).padStart(2,'0');[1,2].forEach(n=>o.push({id:`${st}-${n}`,st,c,lv,t}))}});return o}};
+function grpOf(id){return GRP?GRP.list().find(g=>g.id===String(id||'').trim().toUpperCase())||null:null}
+function myGrp(){return grpOf(S.prof&&S.prof.grp)}
+const grpLabel=g=>g?`${g.id} · ${g.c} курс${g.lv==='MA'?' магистратуры':''}`:'';
+const semNow=g=>{const m=new Date().getMonth();return g?(m>=8||m===0?g.c*2-1:g.c*2):0};
+const semStart=()=>{const d=new Date(),y=d.getFullYear(),m=d.getMonth();return m>=8?y+'-09-01':m===0?(y-1)+'-09-01':y+'-02-01'};
+function wkPar(ds){const d=parseD(ds),ay=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1,s=new Date(ay,8,1,12);s.setDate(s.getDate()-((s.getDay()+6)%7));return Math.floor((d-s)/(7*864e5))%2===0?'odd':'even'}
+S.star=store.get('myStar','');
+const canStream=st=>S.admin||(S.star&&S.star===st);
+const myStreams=()=>S.admin?[...new Set(GRP.list().map(g=>g.st))]:S.star?[S.star]:[];
+/* кэш расписаний потоков */
+var GS={};
+function gsGet(st){GS=GS||{};return GS[st]||(GS[st]=store.get('gs_'+st,null))}
+async function gsLoad(st,force){if(!st||!API_ON||!apiTok())return gsGet(st);const c=gsGet(st);try{const r=await api(`/api/sched/${st}${c&&!force?'?rev='+c.rev:''}`);if(r.same)return c;GS[st]={stream:st,groups:r.groups,rev:r.rev,at:r.at,by:r.by,items:r.items||[],can:!!r.can,t:Date.now()};store.set('gs_'+st,GS[st]);return GS[st]}catch{return c}}
+function scGrpHas(){const g=myGrp(),d=g&&gsGet(g.st);return !!(d&&d.items&&d.items.length)}
+/* всё, что у человека в этот день: поток + свои пары */
+function scItems(ds){const wd=parseD(ds).getDay();if(!wd)return [];const g=myGrp(),d=g?gsGet(g.st):null,hide=new Set(store.get('schHide',[])),pick=store.get('schPick',{}),ov=store.get('schOv',{}),par=wkPar(ds);
+ const on=x=>x.date?x.date===ds:+x.day===wd&&(!x.from||x.from<=ds)&&(!x.until||ds<=x.until)&&(!x.wk||x.wk===par);
+ const a=d&&d.items?d.items.filter(x=>on(x)&&(!x.groups||!x.groups.length||x.groups.includes(g.id))&&!hide.has(x.title.toLowerCase())&&(!x.el||pick[x.el]===x.title)).map(x=>({...x,...(ov[x.id]||{}),grp:1,ro:1})):[];
+ const b=(S.sched||[]).filter(on).map(x=>({...x,own:1}));
+ return [...a,...b].sort((x,y)=>x.time<y.time?-1:x.time>y.time?1:0)}
+function scElectives(){const g=myGrp(),d=g&&gsGet(g.st);if(!d||!d.items)return [];const m={};d.items.forEach(x=>{if(!x.el||(x.groups&&x.groups.length&&!x.groups.includes(g.id)))return;(m[x.el]=m[x.el]||new Set()).add(x.title)});return Object.entries(m).map(([el,t])=>({el,opts:[...t]}))}
+/* цвета */
+var SC_COLORS=['#EF7E44','#E05A5A','#D6487E','#8E5CC2','#4F7FD9','#3FA2C4','#3C9D6B','#8AA33B','#D9A33A','#8A7F76'];
+function scHash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+const scColor=x=>x.color||(schedVuc(x)?'#5E6B3A':SC_COLORS[scHash(x.title)%(SC_COLORS.length-1)]);
+const SC_KINDS=['Лекция','Семинар','Практика','Английский','Курс по выбору','Консультация','Контрольная','Экзамен','Зачёт','Собрание','Другое'];
+/* ---------- состояние страницы ---------- */
+const SCV={mode:'me',view:store.get('scView','week'),wk:new Date().getDay()===0?1:0,day:Math.max(1,Math.min(6,new Date().getDay()||1)),st:'',dirty:false,saving:0,doc:null,drag:null};
+const scMob=()=>innerWidth<760;
+const scWeekDates=()=>[1,2,3,4,5,6].map(d=>schedDate(d,SCV.wk));
+const scEditItems=()=>SCV.mode==='ed'&&SCV.doc?SCV.doc.items:null;
+function scDayItems(ds){if(SCV.mode!=='ed')return scItems(ds);const wd=parseD(ds).getDay(),par=wkPar(ds);return (SCV.doc?SCV.doc.items:[]).filter(x=>x.date?x.date===ds:+x.day===wd&&(!x.from||x.from<=ds)&&(!x.until||ds<=x.until)&&(!x.wk||x.wk===par)).slice().sort((a,b)=>a.time<b.time?-1:1)}
+const _RAccSC=R.account;R.account=p=>{p=p||{};if(!S.auth||p.tab!=='sched')return _RAccSC(p);
+ if(p.ed&&myStreams().length){SCV.mode='ed';SCV.st=myStreams().includes(String(p.ed).toUpperCase())?String(p.ed).toUpperCase():(SCV.st&&myStreams().includes(SCV.st)?SCV.st:myStreams()[0])}else SCV.mode='me';
+ const g=myGrp();
+ return{title:`Расписание: ${D.brand}`,html:`<div class="wrap cb sc2">${cabNav('sched','')}<div class="phead cb-h"><div><h1 tabindex="-1">Расписание</h1><p class="d">${SCV.mode==='ed'?`Редактор расписания потока <b>${SCV.st}</b>. Его увидят все группы потока.`:g?`${esc(grpLabel(g))}. Пары потока от старосты и твои собственные.`:'Укажи группу — и пары потока появятся сами.'}</p></div>${S.star||S.admin?`<div class="cb-ha"><span class="sc2-star">★ ${S.admin?'Администратор':'Староста '+esc(S.star)}</span></div>`:''}</div>
+ ${myStreams().length?`<nav class="sc2-mode" aria-label="Режим"><a href="/account?tab=sched" ${SCV.mode==='me'?'aria-current="page"':''}>Моё расписание</a>${myStreams().length===1?`<a href="/account?tab=sched&ed=${myStreams()[0]}" ${SCV.mode==='ed'?'aria-current="page"':''}>Редактор потока ${myStreams()[0]}</a>`:`<a href="/account?tab=sched&ed=${SCV.st||(g?g.st:myStreams()[0])}" ${SCV.mode==='ed'?'aria-current="page"':''}>Редактор потоков</a>`}</nav>`:''}
+ <div id="sc2">${scSkel()}</div></div>`,after:()=>{cabCounts();scBoot()}}};
+const scSkel=()=>`<div class="mo-sk"><i></i><i></i></div>`;
+async function scBoot(){const box=$('#sc2');if(!box)return;
+ if(SCV.mode==='ed'){const d=await gsLoad(SCV.st,true);SCV.doc=d?JSON.parse(JSON.stringify({rev:d.rev,items:d.items,groups:d.groups,by:d.by,at:d.at})):{rev:0,items:[],groups:[]};if(!SCV.doc.groups||!SCV.doc.groups.length)SCV.doc.groups=GRP.list().filter(x=>x.st===SCV.st).map(x=>x.id);SCV.dirty=false}
+ else{const g=myGrp();if(g)await gsLoad(g.st)}
+ scvDraw()}
+function scvDraw(){const box=$('#sc2');if(!box)return;const g=myGrp(),ed=SCV.mode==='ed';
+ const dates=scWeekDates(),a0=dates[0],a1=dates[5],rng=parseD(a0).getMonth()===parseD(a1).getMonth()?`${parseD(a0).getDate()}–${dLong(a1)}`:`${dLong(a0)} – ${dLong(a1)}`;
+ const els=ed?[]:scElectives(),pick=store.get('schPick',{}),need=els.filter(e=>!e.opts.includes(pick[e.el]));
+ const hide=store.get('schHide',[]);
+ box.innerHTML=`${!ed&&!g?`<section class="card pad sc2-ban"><div><b>Какая у тебя группа?</b><p class="small muted">По ней подтянется расписание потока. Поменять можно в профиле.</p></div><select id="scGrp" aria-label="Группа"><option value="">Выбрать группу</option>${scGrpOpts('')}</select></section>`:''}
+ ${need.map(e=>`<section class="card pad sc2-ban el"><div><b>Курс по выбору: ${esc(e.el)}</b><p class="small muted">Выбери, какой у тебя, — в расписании останется только он.</p></div><div class="sc2-opts">${e.opts.map(o=>`<button type="button" class="btn btn-oo btn-sm" data-scel="${esc(e.el)}" data-scv="${esc(o)}">${esc(o)}</button>`).join('')}</div></section>`).join('')}
+ ${ed?scEdHead():''}
+ <div class="sc2-bar"><div class="sc2-wn"><button type="button" class="ib" data-scwk="-1" aria-label="Предыдущая неделя">‹</button><b>${SCV.wk===0?'Эта неделя':SCV.wk===1?'Следующая неделя':SCV.wk===-1?'Прошлая неделя':'Неделя'} · ${rng}</b><button type="button" class="ib" data-scwk="1" aria-label="Следующая неделя">›</button>${SCV.wk?'<button type="button" class="link small" data-scwk="0">Сегодня</button>':''}</div>
+ <div class="sc2-vw" role="group" aria-label="Вид"><button type="button" class="${SCV.view==='week'?'on':''}" data-scview="week">Календарь</button><button type="button" class="${SCV.view==='list'?'on':''}" data-scview="list">Список</button></div><button type="button" class="btn btn-o btn-sm" data-scnew>+ ${ed?'Пара потоку':'Своя пара'}</button></div>
+ ${scPalette()}
+ ${SCV.view==='week'?scGrid(dates):scList(dates)}
+ ${!ed&&hide.length?`<section class="sc2-hid"><span class="small muted">Убрано из расписания:</span>${hide.map(t=>`<button type="button" class="mo-ch" data-scunhide="${esc(t)}" title="Вернуть">${esc(t)} ✕</button>`).join('')}</section>`:''}
+ ${!ed&&els.length&&!need.length?`<p class="small muted sc2-elc">Курсы по выбору: ${els.map(e=>`${esc(e.el)} — <b>${esc(pick[e.el])}</b>`).join(', ')}. <button type="button" class="link" data-screpick>Изменить выбор</button></p>`:''}
+ ${!ed?scVucCard():''}`;
+ if(SCV.view==='week')scNowLine()}
+const scGrpOpts=v=>{const L=GRP.list(),out=[];let cur='';L.forEach(g=>{const k=`${g.t} · ${g.c} курс`;if(k!==cur){if(cur)out.push('</optgroup>');out.push(`<optgroup label="${k}">`);cur=k}out.push(`<option value="${g.id}" ${g.id===String(v).toUpperCase()?'selected':''}>${g.id}</option>`)});out.push('</optgroup>');if(v&&!grpOf(v))out.push(`<option value="${esc(v)}" selected>${esc(v)}</option>`);return out.join('')};
+function scEdHead(){const st=SCV.st,d=SCV.doc||{},list=myStreams();return `<section class="card pad sc2-edh"><div class="sc2-edr"><label class="fl">Поток<select id="scSt">${list.map(x=>`<option ${x===st?'selected':''}>${x}</option>`).join('')}</select></label><span class="sc2-save" id="scSave">${SCV.saving?'Сохраняю…':SCV.dirty?'Есть несохранённые изменения':d.rev?`Сохранено${d.at?' · '+new Date(d.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}`:'Пока пусто'}</span><span class="sp"></span><button type="button" class="btn btn-oo btn-sm" data-scnotify ${d.rev?'':'disabled'}>Сообщить группам в Telegram</button></div><p class="small muted">Перетаскивай предметы из панели в календарь, двигай и растягивай пары. Изменения сохраняются сами. Для английского и курсов по выбору открой пару и отметь группы или название выбора.</p></section>`}
+function scPalette(){const ed=SCV.mode==='ed',g=ed?GRP.list().find(x=>x.st===SCV.st):myGrp(),sem=semNow(g);let L;
+ if(ed){L=SUBJECTS.filter(s=>!s.vuc&&g&&(s.sems||[]).includes(sem)).map(s=>({t:s.name,sid:s.id,v:s.req==='v'}))}else{L=myFav().filter(s=>!s.vuc).map(s=>({t:s.name,sid:s.id,v:s.req==='v'}))}
+ const seen=new Set(),uniq=L.filter(x=>!seen.has(x.t)&&seen.add(x.t)).slice(0,40);
+ return `<section class="sc2-pal" aria-label="Предметы"><span class="sc2-pl">${ed?`Предметы ${sem} семестра`:'Мои предметы'}<small>${scMob()?'нажми, чтобы добавить':'перетащи в календарь'}</small></span><div class="sc2-chips">${uniq.map(x=>`<button type="button" class="sc2-chip${x.v?' v':''}" data-scchip="${esc(x.t)}" data-sid="${x.sid||''}" style="--c:${SC_COLORS[scHash(x.t)%(SC_COLORS.length-1)]}">${esc(x.t)}${x.v?'<i>по выбору</i>':''}</button>`).join('')}${!uniq.length?`<span class="small muted">${ed?'Для этого семестра предметов в каталоге нет — добавь пару кнопкой «+ Пара потоку».':'Добавь предметы в «Мои предметы», и они появятся здесь.'}</span>`:''}</div></section>`}
+/* сетка недели */
+const SC_H=52;
+function scRange(dates){let a=9*60,b=18*60;dates.forEach(ds=>scDayItems(ds).forEach(x=>{a=Math.min(a,tMin(x.time));b=Math.max(b,tMin(schedEnd(x)))}));return [Math.max(7*60,Math.floor(a/60)*60),Math.min(23*60,Math.ceil(b/60)*60)]}
+function scLanes(list){const ev=list.map(x=>({x,s:tMin(x.time),e:tMin(schedEnd(x))})).sort((a,b)=>a.s-b.s||b.e-a.e),lanes=[];let grp=[],end=-1;const out=[];
+ const flush=()=>{const n=Math.max(1,...grp.map(o=>o.l+1));grp.forEach(o=>{o.n=n;out.push(o)});grp=[]};
+ for(const o of ev){if(o.s>=end&&grp.length){flush();lanes.length=0}let l=lanes.findIndex(z=>z<=o.s);if(l<0){l=lanes.length;lanes.push(o.e)}else lanes[l]=o.e;o.l=l;grp.push(o);end=Math.max(end,o.e)}if(grp.length)flush();return out}
+function scGrid(dates){const [a,b]=scRange(dates),hrs=[];for(let h=a;h<b;h+=60)hrs.push(h);const ed=SCV.mode==='ed',mob=scMob(),show=mob?dates.filter((ds,i)=>i+1===SCV.day):dates;
+ return `${mob?`<div class="sc2-days" role="tablist">${dates.map((ds,i)=>{const n=scDayItems(ds).length;return `<button type="button" role="tab" class="${i+1===SCV.day?'on':''} ${ds===T0?'td':''}" data-scday="${i+1}" aria-selected="${i+1===SCV.day}"><b>${WD_X[i+1]}</b><span>${parseD(ds).getDate()}</span>${n?'<i></i>':''}</button>`}).join('')}</div>`:''}
+ <div class="card sc2-cal${ed?' ed':''}" style="--h:${SC_H}px;--rows:${hrs.length};--cols:${show.length}" data-a="${a}"><div class="sc2-hd"><span></span>${show.map(ds=>{const d=parseD(ds).getDay(),fri=d===5&&!ed&&vucOn();return `<div class="sc2-dh ${ds===T0?'td':''}"><b>${WD_X[d]}</b><span>${parseD(ds).getDate()} ${MON_S[parseD(ds).getMonth()]}</span>${fri?`<a class="sc2-vq" href="/vuc" title="Военная кафедра: тема и аудитория">🎖 Военка</a>`:''}</div>`}).join('')}</div>
+ <div class="sc2-bd"><div class="sc2-tm">${hrs.map(h=>`<span>${tStr(h)}</span>`).join('')}</div>${show.map(ds=>`<div class="sc2-col ${ds===T0?'td':''} ${ds<T0?'past':''}" data-ds="${ds}">${scLanes(scDayItems(ds)).map(o=>scBlock(o,a,ed)).join('')}</div>`).join('')}</div></div>`}
+function scBlock(o,a,ed){const x=o.x,top=(o.s-a)/60*SC_H,h=Math.max(18,(o.e-o.s)/60*SC_H-2),c=scColor(x),movable=ed||x.own,w=100/o.n;
+ return `<div class="sc2-ev${movable?' mv':''}${x.grp?' grp':''}${h<40?' sm':''}" data-scid="${x.id}" data-own="${x.own?1:0}" style="top:${top}px;height:${h}px;left:calc(${o.l*w}% + 2px);width:calc(${w}% - 4px);--c:${c}" tabindex="0" role="button" aria-label="${esc(x.time+'–'+schedEnd(x)+' '+x.title)}"><b>${esc(x.title)}</b><span>${x.time}–${schedEnd(x)}${x.room?' · '+esc(x.room):''}</span>${x.kind&&h>58?`<span>${esc(x.kind)}${x.groups&&x.groups.length?' · '+x.groups.join(', '):''}${x.el?' · '+esc(x.el):''}</span>`:''}${x.note&&h>74?`<em>${esc(x.note)}</em>`:''}${movable?'<i class="sc2-rs" aria-hidden="true"></i>':''}</div>`}
+function scNowLine(){const col=$(`.sc2-col[data-ds="${T0}"]`),cal=$('.sc2-cal');if(!col||!cal)return;const a=+cal.dataset.a,m=schedNowMin();const t=(m-a)/60*SC_H;if(t<0||t>col.offsetHeight)return;col.insertAdjacentHTML('beforeend',`<i class="sc2-now" style="top:${t}px"></i>`)}
+function scList(dates){const ed=SCV.mode==='ed',days=dates.map(ds=>({ds,a:scDayItems(ds)}));
+ return `<div class="sc2-list">${days.map(({ds,a})=>{const d=parseD(ds).getDay(),fri=d===5&&!ed&&vucOn();return `<section class="card pad ${ds===T0?'today':''}"><div class="sc-dh"><h3>${WD_S[d]}<span class="sc-dd">${dLong(ds)}</span>${ds===T0?' <span class="tag soon">сегодня</span>':''}</h3><button type="button" class="link small" data-scnew="${ds}">+ пара</button></div>${a.length?`<ul class="sc2-ul">${a.map(x=>`<li style="--c:${scColor(x)}" data-scid="${x.id}" data-own="${x.own?1:0}"><span class="sc-t"><b>${x.time}</b><i>${schedEnd(x)}</i></span><span class="sc2-lt"><b>${esc(x.title)}</b><small class="muted">${[x.kind,x.room?'ауд. '+x.room:'',x.who,x.groups&&x.groups.length?x.groups.join(', '):'',x.el?'выбор: '+x.el:'',x.wk==='odd'?'нечётные недели':x.wk==='even'?'чётные недели':'',x.date?'разово':'',x.grp?'поток':x.own&&!ed?'своя':''].filter(Boolean).map(esc).join(' · ')}</small>${x.note?`<small class="sc2-note">${esc(x.note)}</small>`:''}</span><button type="button" class="ib" data-scopen="${x.id}" data-own="${x.own?1:0}" aria-label="Открыть пару">${I.edit||'✎'}</button></li>`).join('')}</ul>`:'<p class="small muted">Пар нет</p>'}${fri?`<a class="sc2-vrow" href="/vuc">🎖 <b>Военная кафедра</b><span>учебный день, построение 8:20 — тема и аудитория</span></a>`:''}</section>`}).join('')}</div>`}
+function scVucCard(){const on=vucOn();return `<section class="card pad sc-vuc"><label class="sc-vt"><input type="checkbox" data-vucon ${on?'checked':''}><span><b>Я учусь на военной кафедре</b><small class="muted">По пятницам в расписании появится отметка «Военка» со ссылкой на тему занятия и аудиторию. В пары она не добавляется.</small></span></label>${on?'<a class="link small" href="/vuc">Расписание пятниц и чек-лист</a>':''}</section>`}
+/* ---------- окно пары ---------- */
+function scFind(id,own){if(SCV.mode==='ed')return SCV.doc.items.find(x=>x.id===id);if(own)return (S.sched||[]).find(x=>x.id===id);const g=myGrp(),d=g&&gsGet(g.st);return d&&d.items.find(x=>x.id===id)}
+function scModal(x,o={}){scvClose();const ed=SCV.mode==='ed',isGrp=!ed&&!o.own&&!o.isNew,ov=store.get('schOv',{})[x.id]||{},sg=ed?GRP.list().filter(g=>g.st===SCV.st):[],one=!!x.date;
+ const w=document.createElement('div');w.className='sc2-ov';w.innerHTML=`<form class="card sc2-dlg" id="scDlg" role="dialog" aria-modal="true" aria-label="Пара" novalidate data-id="${x.id||''}" data-own="${o.own?1:0}" data-new="${o.isNew?1:0}">
+ <div class="sc2-dh2"><h2>${o.isNew?'Новая пара':isGrp?esc(x.title):'Пара'}</h2><button type="button" class="ib" data-scclose aria-label="Закрыть">${I.x}</button></div>
+ ${isGrp?`<p class="sc2-info">${WD_S[+x.day]||''}${x.date?' '+dLong(x.date):''}, <b>${x.time}–${schedEnd(x)}</b>${x.kind?' · '+esc(x.kind):''}${x.room?' · ауд. '+esc(x.room):''}${x.who?'<br>'+esc(x.who):''}${x.wk?'<br>'+(x.wk==='odd'?'По нечётным неделям':'По чётным неделям'):''}${x.note?`<br><i>${esc(x.note)}</i>`:''}</p><p class="small muted">Пару поставил староста потока. Для себя можно выбрать цвет и написать заметку.</p>
+  <label class="fl">Моя заметка<textarea name="mynote" rows="2" maxlength="300" placeholder="Например: взять ноутбук">${esc(ov.note||'')}</textarea></label>${scSw(ov.color||'')}
+  <div class="sc2-btns"><button class="btn btn-o btn-sm">Сохранить</button><button type="button" class="link sc2-del" data-schide="${esc(x.title)}">Убрать «${esc(x.title)}» из моего расписания</button></div>`
+ :`<label class="fl">Предмет<input name="title" list="scSubj" maxlength="100" required value="${esc(x.title||'')}" placeholder="Начни вводить — появится список" autocomplete="off"></label><datalist id="scSubj">${[...new Set(SUBJECTS.filter(s=>!s.vuc).map(s=>s.name))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <div class="sc2-row"><label class="fl">Тип<select name="kind">${SC_KINDS.map(k=>`<option ${x.kind===k?'selected':''}>${k}</option>`).join('')}${x.kind&&!SC_KINDS.includes(x.kind)?`<option selected>${esc(x.kind)}</option>`:''}</select></label><label class="fl">Аудитория<input name="room" maxlength="20" value="${esc(x.room||'')}" placeholder="313"></label></div>
+ <div class="sc2-row"><label class="fl">Повтор<select name="rep"><option value="w" ${!one&&!x.wk?'selected':''}>Каждую неделю</option><option value="odd" ${x.wk==='odd'?'selected':''}>По нечётным неделям</option><option value="even" ${x.wk==='even'?'selected':''}>По чётным неделям</option><option value="1" ${one?'selected':''}>Один раз</option></select></label><label class="fl sc2-wd" ${one?'hidden':''}>День<select name="day">${[1,2,3,4,5,6].map(d=>`<option value="${d}" ${+x.day===d?'selected':''}>${WD_S[d]}</option>`).join('')}</select></label><label class="fl sc2-dt" ${one?'':'hidden'}>Дата<input type="date" name="date" value="${x.date||schedDate(+x.day||1,SCV.wk)}"></label></div>
+ <div class="sc2-row"><label class="fl">Начало<input type="time" name="time" step="300" value="${x.time||'09:00'}"></label><label class="fl">Конец<input type="time" name="end" step="300" value="${x.end||schedEnd(x)||'10:30'}"></label></div>
+ <div class="sc2-row sc2-per" ${one?'hidden':''}><label class="fl">С<input type="date" name="from" value="${x.from||semStart()}"></label><label class="fl">По<input type="date" name="until" value="${x.until||semEnd(T0)}"></label></div>
+ ${ed?`<label class="fl">Преподаватель<input name="who" maxlength="60" value="${esc(x.who||'')}" placeholder="Необязательно"></label>
+ <fieldset class="sc2-gr"><legend>Для каких групп</legend><label><input type="radio" name="gall" value="1" ${!x.groups||!x.groups.length?'checked':''}> Весь поток</label>${sg.map(g=>`<label><input type="checkbox" name="g" value="${g.id}" ${x.groups&&x.groups.includes(g.id)?'checked':''}> ${g.id}</label>`).join('')}<small class="muted">Например, английский: отметь группы, которые идут в этот день.</small></fieldset>
+ <label class="fl">Курс по выбору<input name="el" maxlength="60" value="${esc(x.el||'')}" placeholder="Пусто, если пара для всех" list="scEl"><datalist id="scEl">${[...new Set((SCV.doc.items||[]).map(i=>i.el).filter(Boolean))].map(e=>`<option value="${esc(e)}">`).join('')}</datalist><small class="muted">Пары с одинаковым названием выбора студент выбирает одну — например «Курс по выбору 1».</small></label>`:''}
+ <label class="fl">Комментарий<textarea name="note" rows="2" maxlength="300" placeholder="${ed?'Например: принести распечатку, зал на 3 этаже':'Например: взять ноутбук'}">${esc(x.note||'')}</textarea></label>${scSw(x.color||'')}
+ <div class="sc2-btns"><button class="btn btn-o btn-sm">${o.isNew?'Добавить':'Сохранить'}</button>${o.isNew?'':'<button type="button" class="btn btn-oo btn-sm" data-scdup>Копия</button><button type="button" class="link sc2-del" data-scdel>Удалить</button>'}</div>`}</form>`;
+ document.body.appendChild(w);document.body.classList.add('sc2-lock');const f=$('#scDlg');(f.title||f.mynote||f).focus();SCV.mx=x}
+const scSw=v=>`<div class="fl"><span>Цвет</span><div class="sc2-sw" role="radiogroup" aria-label="Цвет"><label title="Автоматически"><input type="radio" name="color" value="" ${!v?'checked':''}><i class="auto">A</i></label>${SC_COLORS.map(c=>`<label><input type="radio" name="color" value="${c}" ${v===c?'checked':''} aria-label="${c}"><i style="--c:${c}"></i></label>`).join('')}</div></div>`;
+const scvClose=()=>{const o=$('.sc2-ov');if(o)o.remove();document.body.classList.remove('sc2-lock');SCV.mx=null};
+/* сохранение */
+let scT=0;
+function scChanged(){if(SCV.mode==='ed'){SCV.dirty=true;const s=$('#scSave');if(s)s.textContent='Сохраняю…';clearTimeout(scT);scT=setTimeout(scPush,700)}else store.set('sched',S.sched);scvDraw()}
+async function scPush(notify,msg){if(SCV.mode!=='ed'||!SCV.doc)return;SCV.saving=1;try{const r=await api(`/api/sched/${SCV.st}`,{items:SCV.doc.items,rev:SCV.doc.rev,...(notify?{notify:1,msg}:{})});SCV.doc.rev=r.rev;SCV.doc.at=r.at;SCV.doc.items=r.items;GS[SCV.st]={stream:SCV.st,groups:r.groups,rev:r.rev,at:r.at,by:r.by,items:r.items,can:true,t:Date.now()};store.set('gs_'+SCV.st,GS[SCV.st]);SCV.dirty=false;SCV.saving=0;if(notify)toast('Группы получили сообщение в Telegram');const s=$('#scSave');if(s)s.textContent='Сохранено только что'}
+ catch(e){SCV.saving=0;if(e.status===409){toast(e.message);await scBoot()}else{toast(e.message||'Не удалось сохранить');const s=$('#scSave');if(s)s.textContent='Не сохранено — проверь связь'}}}
+function scFromForm(f,x){const rep=f.rep.value,one=rep==='1',t=f.time.value,e=f.end.value;
+ if(!f.title.value.trim()){toast('Напиши предмет');f.title.focus();return null}if(!t||!e||tMin(e)<=tMin(t)){toast('Конец пары должен быть позже начала');f.end.focus();return null}
+ const date=one?f.date.value:'',day=one?parseD(date).getDay():+f.day.value;if(one&&!date){toast('Выбери дату');return null}if(!day){toast('В воскресенье пар нет');return null}
+ const r={id:x.id||wUid(),title:f.title.value.trim(),kind:f.kind.value,room:f.room.value.trim(),day,time:t,end:e,note:f.note.value.trim(),color:(f.querySelector('[name=color]:checked')||{}).value||'',sid:(SUBJECTS.find(s=>norm(s.name)===norm(f.title.value))||{}).id||''};
+ if(one)r.date=date;else{r.from=f.from.value||'';r.until=f.until.value||'';r.wk=rep==='odd'||rep==='even'?rep:''}
+ if(SCV.mode==='ed'){r.who=f.who.value.trim();r.groups=f.querySelector('[name=gall]:checked')?[]:$$('[name=g]:checked',f).map(i=>i.value);r.el=f.el.value.trim()}
+ return r}
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='scDlg')return;e.preventDefault();const x=SCV.mx||{};
+ if(f.mynote){const ov=store.get('schOv',{});const n=f.mynote.value.trim(),c=(f.querySelector('[name=color]:checked')||{}).value||'';if(n||c)ov[x.id]={...(n?{note:n}:{}),...(c?{color:c}:{})};else delete ov[x.id];store.set('schOv',ov);scvClose();scvDraw();toast('Сохранено для тебя');return}
+ const r=scFromForm(f,x);if(!r)return;const list=SCV.mode==='ed'?SCV.doc.items:(S.sched=S.sched||[]);const i=list.findIndex(y=>y.id===r.id);if(i>=0)list[i]=r;else{if(list.length>=(SCV.mode==='ed'?300:120)){toast('Слишком много пар');return}list.push(r)}
+ scvClose();scChanged();toast(i>=0?'Пара сохранена':`Добавлено: ${r.title}, ${WD_S[r.day].toLowerCase()} ${r.time}`)});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.form&&t.form.id==='scDlg'&&t.name==='rep'){const one=t.value==='1',f=t.form;f.querySelector('.sc2-wd').hidden=one;f.querySelector('.sc2-dt').hidden=!one;f.querySelector('.sc2-per').hidden=one;return}
+ if(t.form&&t.form.id==='scDlg'&&t.name==='time'){const f=t.form,x=SCV.mx||{},len=x.time&&x.end?tMin(x.end)-tMin(x.time):90;f.end.value=tStr(tMin(t.value)+(len>0?len:90));return}
+ if(t.form&&t.form.id==='scDlg'&&t.name==='g'){const a=t.form.querySelector('[name=gall]');if(a)a.checked=!$$('[name=g]:checked',t.form).length;return}
+ if(t.form&&t.form.id==='scDlg'&&t.name==='gall'&&t.checked){$$('[name=g]',t.form).forEach(i=>i.checked=false);return}
+ if(t.id==='scGrp'&&t.value){S.prof.grp=t.value;mpSave();toast(`Группа ${t.value} сохранена`);scBoot();return}
+ if(t.id==='scSt'){LOC.hash='/account?tab=sched&ed='+t.value;return}
+ if(t.name==='grp'&&t.closest&&t.closest('#mpF')){const g=grpOf(t.value);if(g)gsLoad(g.st,true)}});
+document.addEventListener('click',async e=>{const t=e.target;let b;
+ if(b=t.closest('[data-scwk]')){const v=+b.dataset.scwk;SCV.wk=v?Math.max(-8,Math.min(30,SCV.wk+v)):0;if(!v)SCV.day=Math.max(1,Math.min(6,new Date().getDay()||1));scvDraw();return}
+ if(b=t.closest('[data-scview]')){SCV.view=b.dataset.scview;store.set('scView',SCV.view);scvDraw();return}
+ if(b=t.closest('[data-scday]')){SCV.day=+b.dataset.scday;scvDraw();return}
+ if(b=t.closest('[data-scnew]')){const ds=b.dataset.scnew||scWeekDates()[(scMob()?SCV.day:Math.max(1,Math.min(6,parseD(T0).getDay()||1)))-1];scModal({day:parseD(ds).getDay()||1,time:'09:00',end:'10:30',kind:SCV.mode==='ed'?'Семинар':'Другое'},{isNew:1,own:SCV.mode!=='ed'});return}
+ if(b=t.closest('[data-scopen]')){const x=scFind(b.dataset.scopen,b.dataset.own==='1');if(x)scModal(x,{own:b.dataset.own==='1'});return}
+ if(t.closest('[data-scclose]')||t.classList.contains('sc2-ov')){scvClose();return}
+ if(t.closest('[data-scdel]')){const x=SCV.mx;if(!x)return;if(SCV.mode==='ed')SCV.doc.items=SCV.doc.items.filter(y=>y.id!==x.id);else S.sched=S.sched.filter(y=>y.id!==x.id);scvClose();scChanged();toast('Пара удалена');return}
+ if(t.closest('[data-scdup]')){const f=$('#scDlg'),r=scFromForm(f,{});if(!r)return;r.id=wUid();(SCV.mode==='ed'?SCV.doc.items:S.sched).push(r);scvClose();scChanged();toast('Копия добавлена — перетащи её на нужный день');return}
+ if(b=t.closest('[data-schide]')){const h=store.get('schHide',[]),k=b.dataset.schide.toLowerCase();if(!h.includes(k))h.push(k);store.set('schHide',h);scvClose();scvDraw();toast(`«${b.dataset.schide}» убран из твоего расписания. Вернуть можно внизу страницы.`);return}
+ if(b=t.closest('[data-scunhide]')){store.set('schHide',store.get('schHide',[]).filter(x=>x!==b.dataset.scunhide));scvDraw();return}
+ if(b=t.closest('[data-scel]')){const p=store.get('schPick',{});p[b.dataset.scel]=b.dataset.scv;store.set('schPick',p);scvDraw();toast(`Выбрано: ${b.dataset.scv}`);return}
+ if(t.closest('[data-screpick]')){store.set('schPick',{});scvDraw();return}
+ if(t.closest('[data-scnotify]')){const m=prompt('Что написать группам? (можно оставить пустым)','');if(m===null)return;await scPush(true,m);return}
+ if(b=t.closest('[data-scchip]')){if(SCV.dragJustEnded)return;const ds=scWeekDates()[(scMob()?SCV.day:Math.max(1,Math.min(6,parseD(T0).getDay()||1)))-1];scModal({title:b.dataset.scchip,day:parseD(ds).getDay()||1,time:'09:00',end:'10:30',kind:b.classList.contains('v')?'Курс по выбору':'Семинар'},{isNew:1,own:SCV.mode!=='ed'});return}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.sc2-ov'))scvClose();const ev=e.target.closest&&e.target.closest('.sc2-ev');if(ev&&(e.key==='Enter'||e.key===' ')){e.preventDefault();scOpenEv(ev)}});
+function scOpenEv(el){const own=el.dataset.own==='1',x=scFind(el.dataset.scid,own);if(x)scModal(x,{own})}
+/* ---------- перетаскивание: пары, растягивание, предметы из панели, создание по клику ---------- */
+const scSnap=m=>Math.round(m/5)*5;
+function scColAt(x,y){const cols=$$('.sc2-col');for(const c of cols){const r=c.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top-30&&y<=r.bottom+30)return c}return null}
+const scMinAt=(col,y)=>{const a=+$('.sc2-cal').dataset.a,r=col.getBoundingClientRect();return a+(y-r.top)/SC_H*60};
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;const ev=e.target.closest('.sc2-ev'),chip=e.target.closest('[data-scchip]'),col=!ev&&e.target.closest('.sc2-col');if(!ev&&!chip&&!col)return;
+ const d={x0:e.clientX,y0:e.clientY,id:e.pointerId,touch:e.pointerType==='touch',on:false,ev,chip,col,rs:!!e.target.closest('.sc2-rs')};
+ if(ev&&!ev.classList.contains('mv'))d.ro=1;
+ if(d.touch){d.tm=setTimeout(()=>{if(SCV.drag===d&&!d.cancel){d.lp=1;scDragStart(d,e.clientX,e.clientY);if(navigator.vibrate)navigator.vibrate(15)}},380)}
+ SCV.drag=d});
+function scDragStart(d,x,y){if(d.ro||d.col){d.on='tap';return}d.on=true;document.body.classList.add('sc2-dragging');
+ if(d.chip){const g=document.createElement('div');g.className='sc2-ghost';g.textContent=d.chip.dataset.scchip;g.style.setProperty('--c',d.chip.style.getPropertyValue('--c'));document.body.appendChild(g);d.ghost=g;scGhost(d,x,y);return}
+ const own=d.ev.dataset.own==='1';d.item=scFind(d.ev.dataset.scid,own);if(!d.item){d.on=false;return}d.s0=tMin(d.item.time);d.e0=tMin(schedEnd(d.item));d.ev.classList.add('drag');d.r0=d.ev.getBoundingClientRect()}
+function scGhost(d,x,y){d.ghost.style.transform=`translate(${x+8}px,${y+8}px)`;$$('.sc2-col.hl').forEach(c=>c.classList.remove('hl'));const c=scColAt(x,y);if(c)c.classList.add('hl')}
+document.addEventListener('pointermove',e=>{const d=SCV.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0,far=Math.abs(dx)+Math.abs(dy)>6;
+ if(!d.on){if(d.touch){if(far&&!d.lp){d.cancel=1;clearTimeout(d.tm);SCV.drag=null}return}if(far)scDragStart(d,e.clientX,e.clientY);else return}
+ if(d.on==='tap'){if(far)d.moved=1;return}
+ if(d.ghost){scGhost(d,e.clientX,e.clientY);return}
+ if(!d.item)return;const el=d.ev,a=+$('.sc2-cal').dataset.a;
+ if(d.rs){const ne=Math.max(d.s0+15,scSnap(d.e0+dy/SC_H*60));el.style.height=((ne-d.s0)/60*SC_H-2)+'px';el.querySelector('span').textContent=`${tStr(d.s0)}–${tStr(ne)}`;d.ne=ne;return}
+ const c=scColAt(e.clientX,e.clientY),len=d.e0-d.s0;let ns=scSnap(d.s0+dy/SC_H*60);ns=Math.max(6*60,Math.min(23*60-len,ns));d.ns=ns;d.nc=c;
+ el.style.transform=`translate(${c?c.getBoundingClientRect().left-d.r0.left:0}px,${(ns-d.s0)/60*SC_H}px)`;el.querySelector('span').textContent=`${tStr(ns)}–${tStr(ns+len)}`},{passive:true});
+document.addEventListener('touchmove',e=>{if(SCV.drag&&SCV.drag.on===true)e.preventDefault()},{passive:false});
+document.addEventListener('pointerup',e=>{const d=SCV.drag;if(!d||e.pointerId!==d.id)return;clearTimeout(d.tm);SCV.drag=null;document.body.classList.remove('sc2-dragging');$$('.sc2-col.hl').forEach(c=>c.classList.remove('hl'));
+ if(!d.on){if(d.ev)scOpenEv(d.ev);else if(d.col)scTapCol(d.col,e.clientY);return}
+ if(d.on==='tap'){if(d.moved)return;if(d.ev)scOpenEv(d.ev);else if(d.col)scTapCol(d.col,e.clientY);return}
+ SCV.dragJustEnded=1;setTimeout(()=>SCV.dragJustEnded=0,250);
+ if(d.ghost){d.ghost.remove();const c=scColAt(e.clientX,e.clientY);if(!c)return;const s=Math.max(7*60,scSnap(scMinAt(c,e.clientY))),ds=c.dataset.ds,t=d.chip.dataset.scchip,ed=SCV.mode==='ed';
+  const r={id:wUid(),title:t,sid:d.chip.dataset.sid||'',kind:d.chip.classList.contains('v')?'Курс по выбору':'Семинар',room:'',day:parseD(ds).getDay(),time:tStr(s),end:tStr(s+90),note:'',color:'',from:semStart(),until:semEnd(ds),wk:'',...(ed?{who:'',groups:[],el:''}:{})};
+  (ed?SCV.doc.items:(S.sched=S.sched||[])).push(r);scChanged();toast(`${t}: ${WD_S[r.day].toLowerCase()} ${r.time}–${r.end}. Нажми на пару, чтобы поправить`);return}
+ if(!d.item)return;const x=d.item;
+ if(d.rs){if(d.ne){x.end=tStr(d.ne);scChanged()}else scvDraw();return}
+ if(d.ns==null){scvDraw();return}const len=d.e0-d.s0;x.time=tStr(d.ns);x.end=tStr(d.ns+len);
+ if(d.nc){const ds=d.nc.dataset.ds,wd=parseD(ds).getDay();if(x.date)x.date=ds;x.day=wd}
+ scChanged()});
+document.addEventListener('pointercancel',()=>{const d=SCV.drag;if(!d)return;clearTimeout(d.tm);if(d.ghost)d.ghost.remove();SCV.drag=null;document.body.classList.remove('sc2-dragging');if(d.on===true)scvDraw()});
+function scTapCol(col,y){const s=Math.max(7*60,Math.floor(scMinAt(col,y)/30)*30),ds=col.dataset.ds;scModal({day:parseD(ds).getDay(),time:tStr(s),end:tStr(s+90),kind:SCV.mode==='ed'?'Семинар':'Другое'},{isNew:1,own:SCV.mode!=='ed'})}
+addEventListener('resize',()=>{if($('#sc2')&&!SCV.drag&&!$('.sc2-ov')){const m=scMob();if(m!==SCV.lastMob){SCV.lastMob=m;scvDraw()}}});
+/* ---------- связи с остальным сайтом ---------- */
+/* при загрузке — подтянуть расписание своего потока и роль старосты */
+API_READY.then(async ok=>{if(!ok||!apiTok()||!S.auth)return;try{const u=(await api('/api/me')).user;S.star=u.star||'';store.set('myStar',S.star)}catch{}const g=myGrp();if(g){const before=JSON.stringify((gsGet(g.st)||{}).rev);await gsLoad(g.st);if(JSON.stringify((gsGet(g.st)||{}).rev)!==before&&(location.pathname==='/'||location.pathname.includes('account')))rerender()}});
+/* главная: пятница — плашка военки */
+{const _hs=homeSched;homeSched=function(){let h=_hs.apply(this,arguments);const wd=new Date().getDay();if(vucOn()&&(wd===5||wd===4)){h=h.replace(/<\/section>\s*$/,`<a class="sc2-vrow" href="/vuc">🎖 <b>${wd===5?'Сегодня':'Завтра'} военная кафедра</b><span>построение 8:20 — тема и аудитория</span></a></section>`)}return h}}
+/* профиль: группа из списка, значок старосты */
+{const _mf=mpForm;mpForm=function(){return _mf.apply(this,arguments).replace(/<label class="mp-lb">Группа или курс<input name="grp"[^>]*><\/label>/,`<label class="mp-lb">Группа<select name="grp"><option value="">Не выбрана</option>${scGrpOpts((S.prof&&S.prof.grp)||'')}</select><small class="muted">От группы зависит расписание. Новые потоки появляются сами каждое 1 сентября.</small></label>`)}}
+{const _mc=mpCard;mpCard=function(p,o){let h=_mc.apply(this,arguments);const pp=p||S.prof,g=grpOf(pp&&pp.grp);if(g)h=h.replace(`${esc(pp.grp)}</p>`,`${esc(grpLabel(g))}</p>`);if((!p||p===S.prof)&&S.star)h=h.replace('<div class="mp-tags">',`<div class="mp-tags"><span class="mp-tag star">★ Староста ${esc(S.star)}</span>`);return h}}
+/* администрирование: назначить старосту потока */
+{const _uc=userCard;userCard=function(u){let h=_uc(u);h=h.replace('<div class="au-tags">',`<div class="au-tags">${u.star?`<span class="mp-tag star">★ Староста ${esc(u.star)}</span>`:''}`);return h.replace('<label class="fl">Тариф<select class="f" data-autier>',`<label class="fl">Староста потока<select class="f" data-austar="${esc(u.login)}"><option value="">нет</option>${[...new Set(GRP.list().map(g=>g.st))].map(st=>`<option ${u.star===st?'selected':''}>${st}</option>`).join('')}</select></label><label class="fl">Тариф<select class="f" data-autier>`)}}
+document.addEventListener('change',async e=>{const s=e.target.closest&&e.target.closest('[data-austar]');if(!s)return;try{await api(`/api/admin/users/${s.dataset.austar}/star`,{stream:s.value});toast(s.value?`${s.dataset.austar} — староста ${s.value}. Ему пришло сообщение в Telegram`:'Роль старосты снята')}catch(x){toast(x.message)}});
+/* страницы, открытые до загрузки этого блока, перерисовываем с новым расписанием и профилем */
+if(/^\/account/.test(location.pathname)||location.pathname==='/')rerender();
+;/* ===================== Telegram Mini App: сайт внутри Telegram =====================
+   Вход без пароля по подписи Telegram, цвета и кнопка «Назад» Telegram, внешние ссылки открываются через Telegram. */
+const TGA=(()=>{try{const w=window.Telegram&&Telegram.WebApp;return w&&w.initData?w:null}catch{return null}})();
+if(TGA){document.documentElement.classList.add('tgapp');
+ try{TGA.ready();TGA.expand();if(TGA.setHeaderColor)TGA.setHeaderColor('#EF7E44');if(TGA.setBackgroundColor)TGA.setBackgroundColor('#FBF6F2');if(TGA.disableVerticalSwipes)TGA.disableVerticalSwipes()}catch{}
+ if(/[?&]tgapp=1/.test(location.search)){const sp=new URLSearchParams(location.search);sp.delete('tgapp');history.replaceState(null,'',location.pathname+(sp.toString()?'?'+sp:''));LOC.cur=location.pathname+location.search}
+ API_READY.then(async ok=>{if(!ok||(apiTok()&&S.auth))return;try{const r=await api('/api/tg/app',{init:TGA.initData});apiApply(r.token,r.user,location.pathname+location.search)}catch(e){toast(e.message||'Не удалось войти через Telegram')}});
+ const back=()=>{try{location.pathname==='/'&&!location.search?TGA.BackButton.hide():TGA.BackButton.show()}catch{}};
+ try{TGA.BackButton.onClick(()=>history.length>1?history.back():(LOC.hash='/'))}catch{}
+ {const _r=route;route=function(){const v=_r.apply(this,arguments);back();return v}}back();
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.href;if(!/^https?:/.test(h)||new URL(h).origin===location.origin&&!a.hasAttribute('download')&&!/\/api\//.test(h))return;e.preventDefault();e.stopImmediatePropagation();try{/^https:\/\/t\.me\//.test(h)?TGA.openTelegramLink(h):TGA.openLink(h)}catch{open(h,'_blank')}},true);
+}
