@@ -113,7 +113,7 @@ async function boot(){
  window.addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(!document.hidden)route(true)});
  route();
 }
-function fail(x){app.innerHTML=`<div class="empty"><img src="/img/lat_wave.133342.webp" alt=""><b>${x.j&&x.j.reg?'Сначала регистрация':'Не получилось войти'}</b>${esc(x.message)}${x.j&&x.j.reg&&TG?'<p><button class="pill" id="regB">Зарегистрироваться</button></p>':''}</div>`;const b=$('#regB');if(b)b.onclick=()=>{TG.openTelegramLink('https://t.me/BSMSU_bot?start=register');TG.close()}}
+function fail(x){app.innerHTML=`<div class="empty"><img src="/img/lat_wave.9a553d.webp" alt=""><b>${x.j&&x.j.reg?'Сначала регистрация':'Не получилось войти'}</b>${esc(x.message)}${x.j&&x.j.reg&&TG?'<p><button class="pill" id="regB">Зарегистрироваться</button></p>':''}</div>`;const b=$('#regB');if(b)b.onclick=()=>{TG.openTelegramLink('https://t.me/BSMSU_bot?start=register');TG.close()}}
 let DEPTH=0;const go=h=>{if(h){DEPTH++;location.hash=h}else back()};function back(){if(DEPTH>0){DEPTH--;history.back()}else location.replace('#')}
 function route(soft){clearTimeout(pollT);clearTimeout(listT);document.querySelectorAll('.sheet').forEach(x=>x.remove());const h=location.hash.slice(1),m=h.match(/^(p|d)\/([a-f0-9]{10})$/);
  if(TG){h?TG.BackButton.show():TG.BackButton.hide()}
@@ -134,7 +134,7 @@ function drawList(loading){
  app.innerHTML=`<header class="top"><h1>Чаты${un?` <span class="badge">${un}</span>`:''}</h1><button class="ib" id="toSite" aria-label="Открыть сайт" title="Открыть сайт">${I.web}</button><button class="pill" id="newB">Написать</button></header>
  <div class="srch"><input type="search" placeholder="Поиск" value="${esc(Q)}" aria-label="Поиск по чатам"></div>
  <div class="chips">${[['all','Все'],['d','Личные'],['p','Проекты']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${FILTER===k}">${l}</button>`).join('')}</div>
- <div class="list">${loading&&!INBOX.length?'<div class="ld">Загружаю чаты…</div>':!it.length?`<div class="empty"><img src="/img/lat_d_read.ecd341.webp" alt=""><b>${Q?'Ничего не нашлось':'Пока тихо'}</b>${Q?'Попробуй другое имя.':'Здесь будут переписки с однокурсниками и чаты твоих проектов. Нажми «Написать», чтобы начать.'}</div>`:(req.length?`<div class="sec">Запросы</div>${req.map(row).join('')}<div class="sec">Чаты</div>`:'')+rest.map(row).join('')}</div>`;
+ <div class="list">${loading&&!INBOX.length?'<div class="ld">Загружаю чаты…</div>':!it.length?`<div class="empty"><img src="/img/lat_d_read.37ef9e.webp" alt=""><b>${Q?'Ничего не нашлось':'Пока тихо'}</b>${Q?'Попробуй другое имя.':'Здесь будут переписки с однокурсниками и чаты твоих проектов. Нажми «Написать», чтобы начать.'}</div>`:(req.length?`<div class="sec">Запросы</div>${req.map(row).join('')}<div class="sec">Чаты</div>`:'')+rest.map(row).join('')}</div>`;
  const s=$('.srch input');s.oninput=()=>{Q=s.value;drawList()};if(focus){s.focus();s.setSelectionRange(s.value.length,s.value.length)}
  $('#newB').onclick=()=>go('new');$('#toSite').onclick=()=>{location.href='/?tgapp=1'};
 }
