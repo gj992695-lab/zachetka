@@ -2761,3 +2761,4 @@ body.nb-drag .nb-tree .nb-fd[data-drop=""]+.nb-fk{display:block}
 @media(max-width:760px){.ap-t{display:block;overflow-x:auto}}
 .au-locked button[disabled],.au-locked input[disabled],.au-locked select[disabled]{opacity:.45;cursor:not-allowed}.au-lockp{margin:6px 0 10px}
 .topbar:not(:has(#demoL:not([hidden]),#admOut:not([hidden]))){display:none}
+.au-del{color:#A81E1E;border-color:#e6b4b4}

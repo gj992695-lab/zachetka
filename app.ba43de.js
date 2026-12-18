@@ -3698,4 +3698,10 @@ function verSoft(){if(VER_STALE)return;VER_STALE=true;
 {const _ucA=userCard;userCard=function(u){let h=_ucA(u);if(!u.admin||admOwner())return h;
  h=h.replace(/<(button|input|select)(?![^>]*data-aunote)(?![^>]*class="au-note)/g,'<$1 disabled').replace('<article class="card pad au ','<article class="card pad au au-locked ');
  return h.replace('<dl class="ap-d au-d">','<p class="small muted au-lockp">Это администратор: тариф, деньги, блокировку и права меняет только главный администратор. Заметку оставить можно.</p><dl class="ap-d au-d">')}}
+/* админка: удаление аккаунта — только главный администратор */
+{const _ucD=userCard;userCard=function(u){const h=_ucD(u);if(!admOwner())return h;return h.replace('<button type="button" class="btn btn-oo btn-sm au-bad" data-aublock',`<button type="button" class="btn btn-oo btn-sm au-del" data-audel="${esc(u.login)}">Удалить аккаунт</button><button type="button" class="btn btn-oo btn-sm au-bad" data-aublock`)}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-audel]');if(!b)return;const L=b.dataset.audel;
+ const v=prompt(`Удалить аккаунт ${L} навсегда?\n\nУдалятся: аккаунт, баланс, личные данные, переписки, подключение Moodle. Из общих проектов человек выйдет, проекты, где он один, удалятся. Вернуть будет нельзя.\n\nЧтобы подтвердить, введи логин: ${L}`);
+ if(v===null)return;if(v.trim().toLowerCase()!==L.toLowerCase()){toast('Логин не совпал, аккаунт не удалён');return}
+ b.disabled=true;try{const r=await api(`/api/admin/users/${encodeURIComponent(L)}/delete`,{confirm:v});ADM_U=(ADM_U||[]).filter(x=>x.login!==L);drawUsers();toast(`Аккаунт ${L} удалён${r.projects?`, проектов удалено: ${r.projects}`:''}`)}catch(x){toast(x.message);b.disabled=false}});
 
