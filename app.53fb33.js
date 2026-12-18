@@ -142,7 +142,7 @@ const FULL = [
   errors:['Включают амортизацию в денежный поток как расход','Дисконтируют номинальные потоки реальной ставкой'],
   tasks:['Рассчитать NPV и IRR проекта','Определить WACC компании'],
   reviews:[['Выпускник','Если плохо помнишь финрынки, начни с повторения дисконтирования.']] },
-{ id:'pm', name:'Управление проектами', courses:[4], req:'o', alias:'PM проекты диаграмма Ганта', control:'Зачёт', formats:['Кейс'], load:3,
+{ id:'pm', name:'Управление проектами', courses:[4], req:'o', alias:'PM проекты проектный менеджмент диаграмма Ганта PMBoK', control:'Зачёт', formats:['Кейс'], load:3,
   about:'Как довести проект до результата в рамках сроков и бюджета.',
   topics:[['Устав и цели проекта','Границы, заинтересованные стороны, критерии успеха.'],['Планирование','WBS, диаграмма Ганта, критический путь.'],['Риски','Реестр рисков, вероятность и влияние.'],['Гибкие подходы','Scrum и Kanban: когда они подходят.']],
   grade:[['Проект в команде',70],['Защита проекта',30]],
@@ -2481,7 +2481,7 @@ hdr();
 
 /* ===================== v15: готовые конспекты для обычных предметов ===================== */
 /* Пока на сервере нет своей версии страницы, предмет показывает конспект из файла. Первая же принятая правка сохраняет его на сервер целиком. */
-const SNOTES={s34:'/data/ooe-notes.7ed9b4.json'},SNOTE={},SNP={};
+const SNOTES={s34:'/data/ooe-notes.7ed9b4.json',pm:'/data/pm-notes.a49777.json'},SNOTE={},SNP={};
 const snLoad=id=>SNP[id]||(SNP[id]=fetch(SNOTES[id]).then(r=>r.json()).then(j=>{SNOTE[id]=j}).catch(()=>{SNOTE[id]={topics:[]}}));
 {const _sd15=subjDefault;subjDefault=function(s){const d=_sd15(s);const n=s&&SNOTE[s.id];if(n){if(!(d.topics||[]).length)d.topics=JSON.parse(JSON.stringify(n.topics));if(!d.about&&n.about)d.about=n.about}return d}}
 {const _nd15=noteData;noteData=async function(s){if(s&&SNOTES[s.id])await snLoad(s.id);return _nd15(s)}}
