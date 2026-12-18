@@ -3695,4 +3695,8 @@ var APP_M=1,VER_STALE=false;
 function verSoft(){if(VER_STALE)return;VER_STALE=true;
  document.addEventListener('click',e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname.startsWith('/api/')||(u.pathname===location.pathname&&u.search===location.search&&u.hash))return;if(document.querySelector('[contenteditable="true"]:focus,textarea:focus'))return;e.preventDefault();e.stopImmediatePropagation();location.assign(u.href)},true);
  addEventListener('popstate',()=>{location.reload()})}
+/* админка: других администраторов меняет только главный, обычный админ видит их карточки без кнопок */
+{const _ucA=userCard;userCard=function(u){let h=_ucA(u);if(!u.admin||admOwner())return h;
+ h=h.replace(/<(button|input|select)(?![^>]*data-aunote)(?![^>]*class="au-note)/g,'<$1 disabled').replace('<article class="card pad au ','<article class="card pad au au-locked ');
+ return h.replace('<dl class="ap-d au-d">','<p class="small muted au-lockp">Это администратор: тариф, деньги, блокировку и права меняет только главный администратор. Заметку оставить можно.</p><dl class="ap-d au-d">')}}
 

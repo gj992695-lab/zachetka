@@ -2759,3 +2759,4 @@ body.nb-drag .nb-tree .nb-fd[data-drop=""]+.nb-fk{display:block}
 .apromo{margin-bottom:20px}.ap-f{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ap-f input,.ap-f select{padding:7px 10px;border:1px solid var(--line,#eadfd8);border-radius:10px;background:#fff;font:inherit}.ap-f input[name=days],.ap-f input[name=max]{width:90px}
 .ap-t{width:100%;border-collapse:collapse;font-size:14px}.ap-t th,.ap-t td{padding:8px;border-bottom:1px solid var(--line,#eadfd8);text-align:left;vertical-align:top}.ap-t tr.off{opacity:.5}.ap-code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.03em}
 @media(max-width:760px){.ap-t{display:block;overflow-x:auto}}
+.au-locked button[disabled],.au-locked input[disabled],.au-locked select[disabled]{opacity:.45;cursor:not-allowed}.au-lockp{margin:6px 0 10px}
