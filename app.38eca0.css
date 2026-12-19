@@ -2790,8 +2790,8 @@ body.sc2-selecting,body.sc2-selecting *{user-select:none;cursor:ns-resize!import
 
 /* новый Степан: чуть крупнее Латиши, картинка в высоком разрешении — без пикселизации при уменьшении */
 img[src*="/ste_d_king."],img[src*="/ste_army."]{image-rendering:auto!important}
-.cats .cat.s img{height:290px}
-.vk-cats figure:last-child img{height:290px!important}
+.cats .cat.s img{height:262px}
+.vk-cats figure:last-child img{height:276px!important}
 @media (min-width:721px) and (max-width:1100px){.vk-cats figure:last-child img{height:200px!important}}
-@media (max-width:760px){.cats .cat.s img{height:138px}}
-@media (max-width:720px){.vk-cats figure:last-child img{height:194px!important}}
+@media (max-width:760px){.cats .cat.s img{height:122px}}
+@media (max-width:720px){.vk-cats figure:last-child img{height:184px!important}}
