@@ -2805,3 +2805,8 @@ img[src*="/ste_d_king."],img[src*="/ste_army."]{image-rendering:auto!important}
 
 .rv-popa{flex-direction:column;gap:8px;padding-top:6px}.rv-popa .btn-g{background:#F4ECE6;color:#313135}
 .rv-pop .mp-card .mp-bio{margin-top:10px}.rv-pop .pf-none{display:flex;gap:14px;align-items:center;border-radius:0;box-shadow:none}
+
+.tsel{position:relative}.tsel label{font-weight:inherit}
+.tsel-l{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:30;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(40,20,10,.18),0 0 0 1px rgba(0,0,0,.05);padding:6px;display:grid;gap:2px;max-height:320px;overflow:auto}
+.tsel-i{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:0;background:none;padding:9px 12px;border-radius:9px;font:inherit;font-size:15px;cursor:pointer;color:#313135}
+.tsel-i b{font-weight:600}.tsel-i.on,.tsel-i:hover{background:#F6EDE7}.tsel-i[disabled]{opacity:.5;cursor:default}.tsel-i small{color:#8a7d76}.tsel-e{padding:8px 12px;margin:0}
