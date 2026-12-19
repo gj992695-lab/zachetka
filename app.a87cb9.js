@@ -3564,21 +3564,23 @@ document.addEventListener('pointerdown',e=>{if(e.button>0)return;const ev=e.targ
  if(ev&&!ev.classList.contains('mv'))d.ro=1;
  if(d.touch){d.tm=setTimeout(()=>{if(SCV.drag===d&&!d.cancel){d.lp=1;scDragStart(d,e.clientX,e.clientY);if(navigator.vibrate)navigator.vibrate(15)}},380)}
  SCV.drag=d});
-function scDragStart(d,x,y){if(d.ro||d.col){d.on='tap';return}d.on=true;document.body.classList.add('sc2-dragging');
+function scDragStart(d,x,y){if(d.col){scSelStart(d);return}if(d.ro){d.on='tap';return}d.on=true;document.body.classList.add('sc2-dragging');
  if(d.chip){const g=document.createElement('div');g.className='sc2-ghost';g.textContent=d.chip.dataset.scchip;g.style.setProperty('--c',d.chip.style.getPropertyValue('--c'));document.body.appendChild(g);d.ghost=g;scGhost(d,x,y);return}
  const own=d.ev.dataset.own==='1';d.item=scFind(d.ev.dataset.scid,own);if(!d.item){d.on=false;return}d.s0=tMin(d.item.time);d.e0=tMin(schedEnd(d.item));d.ev.classList.add('drag');d.r0=d.ev.getBoundingClientRect()}
 function scGhost(d,x,y){d.ghost.style.transform=`translate(${x+8}px,${y+8}px)`;$$('.sc2-col.hl').forEach(c=>c.classList.remove('hl'));const c=scColAt(x,y);if(c)c.classList.add('hl')}
 document.addEventListener('pointermove',e=>{const d=SCV.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0,far=Math.abs(dx)+Math.abs(dy)>6;
  if(!d.on){if(d.touch){if(far&&!d.lp){d.cancel=1;clearTimeout(d.tm);SCV.drag=null}return}if(far)scDragStart(d,e.clientX,e.clientY);else return}
  if(d.on==='tap'){if(far)d.moved=1;return}
+ if(d.on==='sel'){scSelMove(d,e.clientY);return}
  if(d.ghost){scGhost(d,e.clientX,e.clientY);return}
  if(!d.item)return;const el=d.ev,a=+$('.sc2-cal').dataset.a;
  if(d.rs){const ne=Math.max(d.s0+15,scSnap(d.e0+dy/SC_H*60));el.style.height=((ne-d.s0)/60*SC_H-2)+'px';el.querySelector('span').textContent=`${tStr(d.s0)}–${tStr(ne)}`;d.ne=ne;return}
  const c=scColAt(e.clientX,e.clientY),len=d.e0-d.s0;let ns=scSnap(d.s0+dy/SC_H*60);ns=Math.max(6*60,Math.min(23*60-len,ns));d.ns=ns;d.nc=c;
  el.style.transform=`translate(${c?c.getBoundingClientRect().left-d.r0.left:0}px,${(ns-d.s0)/60*SC_H}px)`;el.querySelector('span').textContent=`${tStr(ns)}–${tStr(ns+len)}`},{passive:true});
-document.addEventListener('touchmove',e=>{if(SCV.drag&&SCV.drag.on===true)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(SCV.drag&&(SCV.drag.on===true||SCV.drag.on==='sel'))e.preventDefault()},{passive:false});
 document.addEventListener('pointerup',e=>{const d=SCV.drag;if(!d||e.pointerId!==d.id)return;clearTimeout(d.tm);SCV.drag=null;document.body.classList.remove('sc2-dragging');$$('.sc2-col.hl').forEach(c=>c.classList.remove('hl'));
  if(!d.on){if(d.ev)scOpenEv(d.ev);else if(d.col)scTapCol(d.col,e.clientY);return}
+ if(d.on==='sel'){scSelEnd(d);return}
  if(d.on==='tap'){if(d.moved)return;if(d.ev)scOpenEv(d.ev);else if(d.col)scTapCol(d.col,e.clientY);return}
  SCV.dragJustEnded=1;setTimeout(()=>SCV.dragJustEnded=0,250);
  if(d.ghost){d.ghost.remove();const c=scColAt(e.clientX,e.clientY);if(!c)return;const s=Math.max(7*60,scSnap(scMinAt(c,e.clientY))),ds=c.dataset.ds,t=d.chip.dataset.scchip,ed=SCV.mode==='ed';
@@ -3589,8 +3591,9 @@ document.addEventListener('pointerup',e=>{const d=SCV.drag;if(!d||e.pointerId!==
  if(d.ns==null){scvDraw();return}const len=d.e0-d.s0;x.time=tStr(d.ns);x.end=tStr(d.ns+len);
  if(d.nc){const ds=d.nc.dataset.ds,wd=parseD(ds).getDay();if(x.date)x.date=ds;x.day=wd}
  scChanged()});
-document.addEventListener('pointercancel',()=>{const d=SCV.drag;if(!d)return;clearTimeout(d.tm);if(d.ghost)d.ghost.remove();SCV.drag=null;document.body.classList.remove('sc2-dragging');if(d.on===true)scvDraw()});
-function scTapCol(col,y){const s=Math.max(7*60,Math.floor(scMinAt(col,y)/30)*30),ds=col.dataset.ds;scModal({day:parseD(ds).getDay(),time:tStr(s),end:tStr(s+90),kind:SCV.mode==='ed'?'Семинар':'Другое'},{isNew:1,own:SCV.mode!=='ed'})}
+document.addEventListener('pointercancel',()=>{const d=SCV.drag;if(!d)return;if(d.on==='sel')scQClose();clearTimeout(d.tm);if(d.ghost)d.ghost.remove();SCV.drag=null;document.body.classList.remove('sc2-dragging');if(d.on===true)scvDraw()});
+function scTapCol(col,y){const s=Math.max(7*60,Math.min(22*60,Math.floor(scMinAt(col,y)/30)*30));scQOpen(col,s,s+90);return}
+function scTapColFull(col,y){const s=Math.max(7*60,Math.floor(scMinAt(col,y)/30)*30),ds=col.dataset.ds;scModal({day:parseD(ds).getDay(),time:tStr(s),end:tStr(s+90),kind:SCV.mode==='ed'?'Семинар':'Другое'},{isNew:1,own:SCV.mode!=='ed'})}
 addEventListener('resize',()=>{if($('#sc2')&&!SCV.drag&&!$('.sc2-ov')){const m=scMob();if(m!==SCV.lastMob){SCV.lastMob=m;scvDraw()}}});
 /* ---------- связи с остальным сайтом ---------- */
 /* при загрузке — подтянуть расписание своего потока и роль старосты */
@@ -3705,3 +3708,47 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-aude
  if(v===null)return;if(v.trim().toLowerCase()!==L.toLowerCase()){toast('Логин не совпал, аккаунт не удалён');return}
  b.disabled=true;try{const r=await api(`/api/admin/users/${encodeURIComponent(L)}/delete`,{confirm:v});ADM_U=(ADM_U||[]).filter(x=>x.login!==L);drawUsers();toast(`Аккаунт ${L} удалён${r.projects?`, проектов удалено: ${r.projects}`:''}`)}catch(x){toast(x.message);b.disabled=false}});
 
+
+;/* ===================== расписание: выделение времени мышкой и быстрый выбор пары ===================== */
+const SCQ={};
+const scDur=m=>{const h=Math.floor(m/60),mm=m%60;return (h?h+' ч':'')+(h&&mm?' ':'')+(mm?mm+' мин':'')};
+function scSelBox(col,s,e){let b=col.querySelector('.sc2-sel');if(!b){b=document.createElement('div');b.className='sc2-sel';b.innerHTML='<b></b><span></span>';col.appendChild(b)}const a=+$('.sc2-cal').dataset.a;b.style.top=((s-a)/60*SC_H)+'px';b.style.height=Math.max(14,(e-s)/60*SC_H-2)+'px';b.querySelector('b').textContent=`${tStr(s)}–${tStr(e)}`;b.querySelector('span').textContent=scDur(e-s);return b}
+function scSelStart(d){scQClose();d.on='sel';d.st=Math.max(7*60,Math.min(22*60+45,Math.floor(scMinAt(d.col,d.y0)/15)*15));document.body.classList.add('sc2-selecting');scSelMove(d,d.y0)}
+function scSelMove(d,y){const cur=Math.max(7*60,Math.min(23*60,Math.round(scMinAt(d.col,y)/15)*15));let a=Math.min(d.st,cur),b=Math.max(d.st,cur);if(b===d.st&&cur<=d.st)b=d.st+15;if(b-a<30){if(cur<d.st)a=b-30;else b=a+30}a=Math.max(7*60,a);b=Math.min(23*60,b);d.s=a;d.e=b;scSelBox(d.col,a,b)}
+function scSelEnd(d){document.body.classList.remove('sc2-selecting');SCV.dragJustEnded=1;setTimeout(()=>SCV.dragJustEnded=0,250);scQOpen(d.col,d.s,d.e)}
+function scQList(q){const ed=SCV.mode==='ed',g=ed?GRP.list().find(x=>x.st===SCV.st):myGrp(),sem=semNow(g),seen=new Set(),out=[];
+ const add=(sub,top)=>{if(!sub||sub.vuc||seen.has(sub.name))return;seen.add(sub.name);out.push({t:sub.name,sid:sub.id,v:sub.req==='v',top})};
+ (ed?SUBJECTS.filter(x=>(x.sems||[]).includes(sem)):myFav()).forEach(x=>add(x,1));
+ const n=norm(q||'');if(n)SUBJECTS.forEach(x=>{if(norm(x.name).includes(n))add(x,0)});
+ return (n?out.filter(x=>norm(x.t).includes(n)):out).slice(0,12)}
+function scQDraw(){const box=$('.sc2-qp');if(!box)return;const q=$('#scQs').value.trim(),L=scQList(q);
+ $('#scQl').innerHTML=L.map(x=>`<button type="button" class="sc2-qi" data-scq="${esc(x.t)}" data-sid="${x.sid||''}" style="--c:${SC_COLORS[scHash(x.t)%(SC_COLORS.length-1)]}"><i></i><span>${esc(x.t)}</span>${x.v?'<em>по выбору</em>':''}</button>`).join('')
+  +(q&&!L.some(x=>norm(x.t)===norm(q))?`<button type="button" class="sc2-qi own" data-scq="${esc(q)}" data-sid="" style="--c:${SC_COLORS[scHash(q)%(SC_COLORS.length-1)]}"><i></i><span>+ «${esc(q)}»</span><em>своя пара</em></button>`:'')
+  +(!L.length&&!q?`<p class="small muted">${SCV.mode==='ed'?'Для этого семестра предметов нет — напиши название.':'В «Моих предметах» пусто — начни писать название.'}</p>`:'')}
+function scQOpen(col,s,e){scQClose();const ds=col.dataset.ds,d=parseD(ds),sel=scSelBox(col,s,e);SCQ.col=col;SCQ.ds=ds;
+ const box=document.createElement('div');box.className='sc2-qp';box.setAttribute('role','dialog');box.setAttribute('aria-label','Новая пара');
+ box.innerHTML=`<div class="sc2-qh"><b>${WD_S[d.getDay()]}, ${d.getDate()} ${MON_S[d.getMonth()]}</b><button type="button" class="sc2-qx" data-scqx aria-label="Закрыть">×</button></div>
+ <div class="sc2-qt"><input type="time" id="scQa" value="${tStr(s)}" step="300" aria-label="Начало"><span>—</span><input type="time" id="scQb" value="${tStr(e)}" step="300" aria-label="Конец"></div>
+ <div class="sc2-qk" role="radiogroup" aria-label="Тип">${['Семинар','Лекция','Другое'].map((k,i)=>`<label><input type="radio" name="scqk" value="${k}" ${i===0?'checked':''}><span>${k}</span></label>`).join('')}</div>
+ <div class="sc2-qr"><input id="scQroom" placeholder="Аудитория" maxlength="40" autocomplete="off"><label class="sc2-qw"><input type="checkbox" id="scQrep" checked><span>каждую неделю</span></label></div>
+ <input id="scQs" class="sc2-qs" placeholder="Найти предмет или написать своё" autocomplete="off" maxlength="80">
+ <div class="sc2-ql" id="scQl"></div>
+ <button type="button" class="sc2-qm" data-scqmore>Подробнее: повтор, заметка, цвет →</button>`;
+ document.body.appendChild(box);scQDraw();
+ const mob=scMob();if(!mob){const r=sel.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;let x=r.right+10;if(x+w>innerWidth-10)x=r.left-w-10;if(x<10)x=Math.max(10,innerWidth-w-10);let y=Math.min(Math.max(10,r.top),innerHeight-h-10);box.style.left=x+'px';box.style.top=Math.max(10,y)+'px'}else box.classList.add('mob');
+ const t=()=>{const a=tMin($('#scQa').value),b=tMin($('#scQb').value);if(a&&b&&b>a)scSelBox(col,a,b)};$('#scQa').addEventListener('input',t);$('#scQb').addEventListener('input',t);
+ $('#scQs').addEventListener('input',scQDraw);$('#scQs').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();const f=$('#scQl .sc2-qi');if(f)f.click()}});
+ if(!mob)setTimeout(()=>{const i=$('#scQs');if(i)i.focus({preventScroll:true})},30)}
+function scQClose(){const b=$('.sc2-qp');if(b)b.remove();$$('.sc2-sel').forEach(x=>x.remove());document.body.classList.remove('sc2-selecting')}
+function scQVals(){const a=$('#scQa').value,b=$('#scQb').value;if(!a||!b||tMin(b)<=tMin(a)){toast('Конец пары должен быть позже начала');return null}return{a,b,kind:($('[name=scqk]:checked')||{}).value||'Семинар',room:$('#scQroom').value.trim(),rep:$('#scQrep').checked}}
+document.addEventListener('click',e=>{
+ const it=e.target.closest('[data-scq]');
+ if(it){const v=scQVals();if(!v)return;const ds=SCQ.ds,ed=SCV.mode==='ed',t=it.dataset.scq,kind=it.querySelector('em')&&it.querySelector('em').textContent==='по выбору'?'Курс по выбору':v.kind;
+  const r={id:wUid(),title:t,sid:it.dataset.sid||'',kind,room:v.room,day:parseD(ds).getDay(),time:v.a,end:v.b,note:'',color:'',...(v.rep?{from:semStart(),until:semEnd(ds),wk:''}:{date:ds}),...(ed?{who:'',groups:[],el:''}:{})};
+  (ed?SCV.doc.items:(S.sched=S.sched||[])).push(r);scQClose();scChanged();toast(`${t}: ${v.rep?WD_S[r.day].toLowerCase()+' каждую неделю':parseD(ds).getDate()+' '+MON_S[parseD(ds).getMonth()]}, ${r.time}–${r.end}`);return}
+ if(e.target.closest('[data-scqx]')){scQClose();return}
+ if(e.target.closest('[data-scqmore]')){const v=scQVals();if(!v)return;const ds=SCQ.ds,q=$('#scQs').value.trim();scQClose();
+  scModal({day:parseD(ds).getDay(),time:v.a,end:v.b,kind:SCV.mode==='ed'?v.kind:(v.kind==='Другое'?'Другое':v.kind),title:q,room:v.room,...(v.rep?{}:{date:ds})},{isNew:1,own:SCV.mode!=='ed'});return}
+ const qp=$('.sc2-qp');if(qp&&!qp.contains(e.target)&&!SCV.dragJustEnded&&!e.target.closest('.sc2-col'))scQClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.sc2-qp'))scQClose()});
+{const _d=scvDraw;scvDraw=function(){const b=$('.sc2-qp');if(b)b.remove();return _d.apply(this,arguments)}}
