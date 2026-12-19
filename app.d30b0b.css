@@ -2787,3 +2787,11 @@ body.sc2-selecting,body.sc2-selecting *{user-select:none;cursor:ns-resize!import
 .sc2-qp,.sc2-qp *{box-sizing:border-box}.sc2-qp{width:340px;max-width:calc(100vw - 24px);overflow-x:hidden}
 .sc2-qt input,.sc2-qr input,.sc2-qs{min-width:0;width:100%}.sc2-qk label{min-width:0}.sc2-qr input:not([type]){flex:1 1 auto;width:auto}
 .sc2-qt input{font-size:15px;padding:7px 8px}.sc2-qw{flex:none}
+
+/* новый Степан: чуть крупнее Латиши, картинка в высоком разрешении — без пикселизации при уменьшении */
+img[src*="/ste_d_king."],img[src*="/ste_army."]{image-rendering:auto!important}
+.cats .cat.s img{height:290px}
+.vk-cats figure:last-child img{height:290px!important}
+@media (min-width:721px) and (max-width:1100px){.vk-cats figure:last-child img{height:200px!important}}
+@media (max-width:760px){.cats .cat.s img{height:138px}}
+@media (max-width:720px){.vk-cats figure:last-child img{height:194px!important}}
