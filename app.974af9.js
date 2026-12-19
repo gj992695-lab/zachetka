@@ -3693,7 +3693,7 @@ async function admPromosLoad(){const box=$('#promoList');if(!box)return;try{cons
 document.addEventListener('submit',async e=>{if(e.target.id!=='promoNew')return;e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;try{await api('/api/admin/promos',{tier:+f.tier.value,days:+f.days.value,max:+f.max.value,code:f.code.value,until:f.until.value?Date.parse(f.until.value+'T23:59:59+03:00'):0});f.code.value='';toast('Промокод создан');admPromosLoad()}catch(x){toast(x.message)}b.disabled=false});
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-promocp]');if(c){try{await navigator.clipboard.writeText(c.dataset.promocp);toast('Скопировал: '+c.dataset.promocp)}catch{toast(c.dataset.promocp)}return}const o=e.target.closest('[data-promooff]');if(!o)return;const [code,act]=o.dataset.promooff.split('|');try{await api(`/api/admin/promos/${encodeURIComponent(code)}/${act}`,{});admPromosLoad()}catch(x){toast(x.message)}});
 /* ===== обновления сайта: мелкие подхватываются тихо при следующем переходе, плашка — только для крупных ===== */
-var APP_M=1,VER_STALE=false;
+var APP_M=2,VER_STALE=false;
 function verSoft(){if(VER_STALE)return;VER_STALE=true;
  document.addEventListener('click',e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname.startsWith('/api/')||(u.pathname===location.pathname&&u.search===location.search&&u.hash))return;if(document.querySelector('[contenteditable="true"]:focus,textarea:focus'))return;e.preventDefault();e.stopImmediatePropagation();location.assign(u.href)},true);
  addEventListener('popstate',()=>{location.reload()})}
@@ -3735,8 +3735,8 @@ function scQOpen(col,s,e){scQClose();const ds=col.dataset.ds,d=parseD(ds),sel=sc
  <div class="sc2-ql" id="scQl"></div>
  <button type="button" class="sc2-qm" data-scqmore>Подробнее: повтор, заметка, цвет →</button>`;
  document.body.appendChild(box);scQDraw();
- const mob=scMob();if(!mob){const r=sel.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;let x=r.right+10;if(x+w>innerWidth-10)x=r.left-w-10;if(x<10)x=Math.max(10,innerWidth-w-10);let y=Math.min(Math.max(10,r.top),innerHeight-h-10);box.style.left=x+'px';box.style.top=Math.max(10,y)+'px'}else box.classList.add('mob');
- const t=()=>{const a=tMin($('#scQa').value),b=tMin($('#scQb').value);if(a&&b&&b>a)scSelBox(col,a,b)};$('#scQa').addEventListener('input',t);$('#scQb').addEventListener('input',t);
+ if(scMob())box.classList.add('mob');else scQPos();
+ const t=()=>{const a=tMin($('#scQa').value),b=tMin($('#scQb').value);if(a&&b&&b>a){scSelBox(col,a,b);scQPos()}};$('#scQa').addEventListener('input',t);$('#scQb').addEventListener('input',t);
  $('#scQs').addEventListener('input',scQDraw);$('#scQs').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();const f=$('#scQl .sc2-qi');if(f)f.click()}});
  if(!mob)setTimeout(()=>{const i=$('#scQs');if(i)i.focus({preventScroll:true})},30)}
 function scQClose(){const b=$('.sc2-qp');if(b)b.remove();$$('.sc2-sel').forEach(x=>x.remove());document.body.classList.remove('sc2-selecting')}
@@ -3752,3 +3752,11 @@ document.addEventListener('click',e=>{
  const qp=$('.sc2-qp');if(qp&&!qp.contains(e.target)&&!SCV.dragJustEnded&&!e.target.closest('.sc2-col'))scQClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.sc2-qp'))scQClose()});
 {const _d=scvDraw;scvDraw=function(){const b=$('.sc2-qp');if(b)b.remove();return _d.apply(this,arguments)}}
+
+/* окошко пары держится рядом с выделением: при прокрутке и изменении окна едет вместе с ним */
+function scQPos(){const box=$('.sc2-qp'),sel=$('.sc2-sel');if(!box||!sel||box.classList.contains('mob'))return;
+ const r=sel.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight,m=12;
+ let x=r.right+m,side='r';if(x+w>W-m){x=r.left-w-m;side='l'}if(x<m){x=Math.min(Math.max(m,r.left),W-w-m);side='b'}
+ let y=side==='b'?r.bottom+m:r.top;if(side==='b'&&y+h>H-m)y=r.top-h-m;y=Math.max(m,Math.min(y,H-h-m));
+ box.style.left=Math.round(x)+'px';box.style.top=Math.round(y)+'px';box.dataset.side=side}
+{let raf=0;const f=()=>{if(!$('.sc2-qp'))return;cancelAnimationFrame(raf);raf=requestAnimationFrame(scQPos)};addEventListener('scroll',f,{passive:true,capture:true});addEventListener('resize',f)}

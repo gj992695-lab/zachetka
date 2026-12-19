@@ -2783,3 +2783,7 @@ body.sc2-selecting,body.sc2-selecting *{user-select:none;cursor:ns-resize!import
 .sc2-qi.own{background:#fff;border:1.5px dashed var(--c)}
 .sc2-qm{border:0;background:none;font:inherit;font-size:13px;color:#B84E1A;font-weight:700;cursor:pointer;text-align:left;padding:2px}
 .sc2-col:not(.past):hover{background-color:rgba(239,126,68,.035)}
+
+.sc2-qp,.sc2-qp *{box-sizing:border-box}.sc2-qp{width:340px;max-width:calc(100vw - 24px);overflow-x:hidden}
+.sc2-qt input,.sc2-qr input,.sc2-qs{min-width:0;width:100%}.sc2-qk label{min-width:0}.sc2-qr input:not([type]){flex:1 1 auto;width:auto}
+.sc2-qt input{font-size:15px;padding:7px 8px}.sc2-qw{flex:none}
