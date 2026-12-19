@@ -3767,4 +3767,5 @@ function rvWho(r){if(r.anon)return `<span class="rv-anon"><i aria-hidden="true">
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pfpop]');if(!b)return;e.preventDefault();const l=b.dataset.pfpop;
  if(!S.auth){toast('Войди на сайт, чтобы смотреть профили студентов');return}
  try{await pfFetch([l])}catch{}const p=pfOf(l);
- const o=wsOv(`${p?pfCard(l,p):`<div class="pad"><h3>${esc(l)}</h3><p class="muted">Профиль пока не оформлен.</p></div>`}<div class="rv-popa"><a class="btn btn-o" href="/u/${encodeURIComponent(l)}" data-wsx>Открыть профиль</a></div>`);o.classList.add('rv-pop')});
+ const me=S.myLogin&&l===S.myLogin,card=me?mpCard(S.prof):p?pfCard(l,p):`<div class="card pad pf-none">${mpAva({nick:l})}<div><h3>${esc(l)}</h3><p class="mp-sub">@${esc(l)}</p><p class="muted">Студент ещё не оформил профиль.</p></div></div>`;
+ const o=wsOv(`${card}<div class="rv-popa">${me?`<a class="btn btn-o" href="/account?tab=prof" data-wsx>Оформить мой профиль</a>`:`<a class="btn btn-o" href="/chats?to=${encodeURIComponent(l)}" data-wsx>✉ Написать сообщение</a><a class="btn btn-g" href="/u/${encodeURIComponent(l)}" data-wsx>Открыть профиль</a>`}</div>`);o.classList.add('rv-pop')});
