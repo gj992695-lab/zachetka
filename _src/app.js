@@ -1940,14 +1940,14 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-wsnewx]'))$('#w
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='wsNF')return;e.preventDefault();const name=f.name.value.trim();if(name.length<2){toast('Напиши название проекта');f.name.focus();return}try{const ms=msRows(f);if(ms===null)return;const r=await api('/api/projects',{name,deadline:dtms(f.dl.value),ms});goal('project_new');LOC.hash='/project/'+r.project.id}catch(x){toast(x.message)}});
 /* ---------- страница проекта ---------- */
 const _RPrOld=R.project;
-R.project=(p,id)=>{if(['board','gantt','notes','chat','info'].includes(p.v))WS.tab=p.v;const same=WS.p&&WS.p.id===id;if(!same){WS.p=null;if(!p.v)WS.tab='board'}WS.demo=id==='demo';
+R.project=(p,id)=>{if(['board','gantt','notes','docs','chat','info'].includes(p.v))WS.tab=p.v;const same=WS.p&&WS.p.id===id;if(!same){WS.p=null;if(!p.v)WS.tab='board'}WS.demo=id==='demo';
  return{title:`Проект — ${D.brand}`,html:`<div class="wrap ws" data-ws="${esc(id)}"><div id="wsBody">${same?wsHtml():'<div class="card pad"><p class="muted">Загружаю проект…</p></div>'}</div></div>`,after:async()=>{if(WS.demo){if(!same)WS.p=wsDemo();wsDraw();return}await API_READY;if(!wsOk()){$('#wsBody').innerHTML='<div class="card pad"><p>Проект хранится на сервере, а он сейчас не отвечает. Попробуй позже.</p><a class="btn btn-oo btn-sm" href="/projects">К списку проектов</a></div>';return}try{WS.p=(await api('/api/projects/'+id)).project;wsDraw()}catch(x){$('#wsBody').innerHTML=`<div class="card pad"><p>${esc(x.message)}</p><a class="btn btn-oo btn-sm" href="/projects">К списку проектов</a></div>`}}}};
-function wsDraw(){const b=$('#wsBody');if(!b||!WS.p)return;document.title=`${WS.p.name} — ${D.brand}`;const draft=$('#wsMsg')?$('#wsMsg').value:'';b.innerHTML=wsHtml();if(WS.tab==='chat'){const l=$('#wsChatL');l.scrollTop=l.scrollHeight;const i=$('#wsMsg');if(i&&draft){i.value=draft;i.focus()}}}
+function wsDraw(){const b=$('#wsBody');if(!b||!WS.p)return;document.title=`${WS.p.name} — ${D.brand}`;const draft=$('#wsMsg')?$('#wsMsg').value:'';b.innerHTML=wsHtml();if(WS.tab==='docs')wsDocsLoad();if(WS.tab==='chat'){const l=$('#wsChatL');l.scrollTop=l.scrollHeight;const i=$('#wsMsg');if(i&&draft){i.value=draft;i.focus()}}}
 function wsHtml(){const p=WS.p,lead=wsLead(),dn=p.tasks.filter(t=>t.col==='done').length;
  return `<nav class="crumbs small"><a href="/projects">Проекты</a> / ${esc(p.name)}</nav><header class="ws-h"><div><h1 tabindex="-1">${esc(p.name)}</h1><div class="tags">${p.demo?'<span class="tag soon">Демо: ничего не сохраняется</span>':''}${p.done?'<span class="tag">Проект закончен</span>':''}<span class="tag ${p.deadline&&p.deadline-Date.now()<3*864e5&&!p.done?'bad':''}">${p.deadline?`Срок: ${fmtDT(p.deadline)} · ${leftTxt(p.deadline)}`:'Срок не задан'}</span>${msNextTag(p)}<span class="tag">Готово ${dn} из ${p.tasks.length}</span></div><div class="ws-mem">${p.members.map(m=>`<span class="ws-av ${m.role==='lead'?'lead':''}" title="${m.role==='lead'?'Лидер':'Участник'}">${esc(wsName(m.login))}${m.role==='lead'?' ★':''}</span>`).join('')}</div></div>
  <div class="ws-act">${lead?`<button type="button" class="btn btn-oo btn-sm" data-wsfin="${p.done?0:1}">${p.done?'Открыть снова':'Закончить проект'}</button><button type="button" class="btn btn-oo btn-sm au-bad" data-wsdel>Удалить проект</button>`:`<button type="button" class="btn btn-oo btn-sm au-bad" data-wsleave>Выйти из проекта</button>`}</div></header>
- <div class="ws-tabs" role="tablist">${[['board','Канбан'],['gantt','Гант'],['notes',`Заметки${p.notes.length?` · ${p.notes.length}`:''}`],['chat',`Чат${p.chat.length?` · ${p.chat.length}`:''}`],['info','О проекте']].map(([k,l])=>`<button type="button" class="tab" role="tab" data-wstab="${k}" aria-selected="${WS.tab===k}">${l}</button>`).join('')}</div>
- <div id="wsTab">${{board:wsBoard,gantt:wsGantt,notes:wsNotes,chat:wsChat,info:wsInfo}[WS.tab]()}</div>`}
+ <div class="ws-tabs" role="tablist">${[['board','Канбан'],['gantt','Гант'],['notes',`Заметки${p.notes.length?` · ${p.notes.length}`:''}`],['docs','Документы'],['chat',`Чат${p.chat.length?` · ${p.chat.length}`:''}`],['info','О проекте']].map(([k,l])=>`<button type="button" class="tab" role="tab" data-wstab="${k}" aria-selected="${WS.tab===k}">${l}</button>`).join('')}</div>
+ <div id="wsTab">${({board:wsBoard,gantt:wsGantt,notes:wsNotes,docs:wsDocs,chat:wsChat,info:wsInfo}[WS.tab]||wsBoard)()}</div>`}
 const _RPr5=R.projects;R.projects=(...a)=>{const v=_RPr5(...a);if(S.auth&&v.html){v.html=v.html.replace('<div class="wrap ws">','<div class="wrap ws">'+cabNav('proj',''));const af=v.after;v.after=()=>{af&&af();cabCounts()}}return v};
 /* канбан */
 const wsAuto=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return WS_CLR[h%WS_CLR.length][0]};
@@ -2516,7 +2516,7 @@ const _schedHtmlV=schedHtml;schedHtml=function(){const h=_schedHtmlV.apply(this,
  return h+`<section class="card pad sc-vuc"><label class="sc-vt"><input type="checkbox" data-vucon ${on?'checked':''}><span><b>Я учусь на военной кафедре</b><small class="muted">По пятницам в расписании появится учебный день 8:20–15:30 с темой занятия и аудиторией, а итоговые занятия и нормативы — в сроках.</small></span></label>${on?`<a class="link small" href="/vuc">Расписание пятниц и чек-лист</a>`:''}</section>`};
 document.addEventListener('change',e=>{if(!e.target.matches||!e.target.matches('[data-vucon]'))return;store.set('vucOn',e.target.checked);toast(e.target.checked?'Пятницы военки добавлены в расписание':'Пятницы военки убраны из расписания');rerender()});
 /* ===== Кабинет на компьютере: рабочее пространство в духе Obsidian, в стилистике сайта (пиксельные значки на узорах). На телефоне всё как было ===== */
-const OW_MQ=matchMedia('(min-width:1100px)'),NB_LVL=750,NB_JS='/nb.236e17.js';
+const OW_MQ=matchMedia('(min-width:1100px)'),NB_LVL=750,NB_JS='/nb.0e6228.js';
 /* пиксельные значки разделов 12×12, как эмблемы на карточках предметов */
 Object.assign(PX,{
  c_over:['.....##.....','....####....','...######...','..########..','.##########.','############','.##########.','.##########.','.####..####.','.####..####.','.####..####.','.####..####.'],
@@ -2604,7 +2604,7 @@ const owMe=()=>{const t=owTier();return `<a class="ow-me" href="/account?tab=pro
 /* ---------- правая панель: профиль и ближайшие сроки ---------- */
 function owSoon(){const a=owDl().filter(x=>x.d>=T0).slice(0,6);return `<section class="ow-p" id="owSoon"><div class="ow-ph">${owIc('dl','xs')}<b>Ближайшие сроки</b><span class="sp"></span><a class="ow-ib" href="/account?tab=dl">Все</a></div>${a.length?`<ul class="ow-sl">${a.map(x=>{const h=x.href,ext=h&&/^https?:/.test(h),inn=`<b>${esc(x.t)}</b><small>${esc(x.s.name)} · ${fmtD(x.d)}${x.tm?', '+x.tm:''} · ${dlWhen(x.d)}</small>`;return `<li class="${dDiff(T0,x.d)<=2?'hot':''}${h?' lk':''}">${h?`<a href="${esc(h)}"${ext?' target="_blank" rel="noopener"':''} title="Открыть в Moodle">${inn}</a>`:inn}</li>`}).join('')}</ul>`:`<p class="ow-empty">${S.moodle&&S.moodle.on?'Ближайших сроков в Moodle нет.':'Сроков нет. Подключи Moodle во вкладке «Дедлайны», и они появятся здесь.'}</p>`}</section>`}
 function owOutline(){if(!NB.api)return '';const hs=NB.api.headings().filter(h=>h.text.trim()),cl=!!store.get('nb_olc',false);return `<section class="ow-p ow-olp ${cl?'cl':''}"><div class="ow-ph"><b>Оглавление</b><span class="sp"></span><button type="button" class="ow-ib" data-olt aria-expanded="${!cl}" title="${cl?'Показать':'Скрыть'} оглавление">${cl?'Показать':'Скрыть'}</button></div>${cl?'':hs.length?`<div class="ow-ol">${hs.map(h=>`<button type="button" class="l${h.level}" data-nbgo="${h.pos}">${esc(h.text)}</button>`).join('')}</div>`:'<p class="ow-empty">Заголовки заметки появятся здесь.</p>'}</section>`}
-const owRight=cur=>`<aside class="ow-r" aria-label="Профиль и сроки">${cur==='nb'&&NB.api?`<div id="nbOl">${owOutline()}</div>`:''}${cur!=='over'&&cur!=='prof'?`<div class="ow-p ow-pc">${mpCard(S.prof,{edit:1})}</div>`:''}${owSoon()}</aside>`;
+const owRight=cur=>cur==='nb'?`<aside class="ow-r nb-rail" aria-label="Заметка: оглавление, связи и теги"><div id="nbRail">${nbRail()}</div></aside>`:`<aside class="ow-r" aria-label="Профиль и сроки">${cur!=='over'&&cur!=='prof'?`<div class="ow-p ow-pc">${mpCard(S.prof,{edit:1})}</div>`:''}${owSoon()}</aside>`;
 
 /* ---------- центр «Обзора»: шапка профиля и плитки разделов ---------- */
 const OW_DESC={md:'Курсы, файлы, задания и оценки',prof:'Аватар, обложка, статус и цвет',subj:'Предметы, которые ты отметил',sched:'Пары по дням с началом и концом',dl:'Сроки из Moodle и свои',chats:'Переписка со студентами',proj:'Канбан, Гант, заметки команды',nb:'Свои заметки, фото и конспекты',cards:'Карточки предметов и преподавателей',contrib:'Правки, рубли и переводы',set:'Вход, Telegram, уведомления'};
@@ -2619,12 +2619,12 @@ function owHero(){const t=owTier();return `<div class="mp-hero" style="--acc:${m
 
 /* ---------- сборка страницы ---------- */
 function owCur(){const a=$('#main .cabnav [aria-current="page"]');if(a){const h=a.getAttribute('href');const m=OW_TABS.find(t=>t[2]===h);if(m)return m[0]}const p=LOC.hash||'';if(p.startsWith('/admin'))return 'adm';if(p.startsWith('/project'))return 'proj';return ''}
-function owApply(){document.body.classList.remove('ow-on');if(NB.api&&!$('#nbBox')){try{NB.api.destroy()}catch{}NB.api=null}
+function owApply(){document.body.classList.remove('ow-on');if(!$('#nbBox')&&!$('#nbGraph')){nbUnmount();NB.docMeta=null}
  mpHeader();
  const n0=$('#main .cabnav')||$('#main .cn-grid'),w=n0&&n0.parentElement;if(!w||!w.matches('#main > .wrap')||!S.auth)return;
  if(!OW_MQ.matches){/* телефон и планшет: только шапка профиля на «Обзоре» */const ph=$('.phead',w);if(ph&&/^\/account\/?$/.test(location.pathname)&&!new URLSearchParams(location.search).get('tab')){ph.insertAdjacentHTML('beforebegin',owHero());ph.classList.add('ow-ttl','mp-m');const h=$('h1',ph);if(h)h.textContent=mpName();const d=$('p.d',ph);if(d&&S.prof.st)d.insertAdjacentHTML('afterbegin',`<span class="mp-st2">${esc(S.prof.st)}</span> `)}return}
  const tab=/^\/account\/?$/.test(location.pathname)?new URLSearchParams(location.search).get('tab'):null;
- const cur=tab==='nb'||tab==='prof'?tab:owCur();
+ const cur=tab==='nb'||tab==='prof'?tab:location.pathname.startsWith('/doc/')?'nb':owCur();
  document.body.classList.add('ow-on');w.classList.add('cb','ow');
  const c=document.createElement('div');c.className='ow-c';while(w.firstChild)c.appendChild(w.firstChild);
  const crumb=(OW_TABS.find(t=>t[0]===cur)||[0,cur==='adm'?'Модерация':'Раздел'])[1];
@@ -2705,13 +2705,14 @@ const nbFName=k=>!k?'Без папки':nbDir(k)?nbDir(k).name:(byId(k)||{name:'
 const nbMatch=(n,q)=>!q||norm((n.title||'')+' '+(n.txt||'')).includes(q);
 function nbTreeKids(){const q=norm(NB.q.trim()),fc=nbFC();
  const hit=f=>NB.list.some(n=>nbNK(n)===f&&nbMatch(n,q))||(nbDir(f)&&nbSub(f).some(d=>hit(d.id)));
- const note=(n,dep)=>`<a class="ow-k nb-k ${n.id===NB.cur?'on':''}" href="/account?tab=nb&n=${n.id}" data-nid="${n.id}" draggable="true" style="--d:${dep}"><span>${esc(n.title||'Без названия')}</span></a>`;
+ const note=(n,dep)=>`<a class="ow-k nb-k ${n.id===NB.cur?'on':''} ${n.kind==='canvas'?'nb-km':''}" href="/account?tab=nb&n=${n.id}" data-nid="${n.id}" draggable="true" style="--d:${dep}">${n.kind==='canvas'?'<i class="nb-ki" aria-hidden="true">◫</i>':''}<span>${esc(n.title||(n.kind==='canvas'?'Холст без названия':'Без названия'))}</span>${n.sid?'<i class="nb-ks" title="Общая: правят вместе" aria-label="общая">👥</i>':''}</a>`;
  const fold=(f,dep)=>{const own=!!nbDir(f);if(q&&!hit(f))return '';const ns=NB.list.filter(n=>nbNK(n)===f&&nbMatch(n,q)),sub=own?nbSub(f):[],cl=!q&&fc.includes(f),dot=f&&byId(f)?(KIND[kindOf(byId(f))]||[])[1]||'orange':'orange';
   return `<p class="nb-fd" data-drop="${esc(f)}" ${own?'draggable="true" data-dragd="'+f+'"':''} style="--d:${dep}"><button type="button" class="nb-tg" data-nbfc="${esc(f)}" aria-expanded="${!cl}" aria-label="${cl?'Развернуть':'Свернуть'} папку">${cl?'▸':'▾'}</button><i class="ow-dot bg-${dot}"></i><span class="nb-fn" title="${esc(own?nbPath(f):nbFName(f))}">${esc(nbFName(f))}</span>${own?`<button type="button" class="nb-fadd nb-fmb" data-nbfm="${f}" title="Действия с папкой" aria-label="Действия с папкой ${esc(nbFName(f))}">⋯</button>`:''}<button type="button" class="nb-fadd" data-nbnew="${esc(f)}" title="Новая заметка в папке" aria-label="Новая заметка: ${esc(nbFName(f))}">+</button></p>`+(cl?'':`<div class="nb-fk">${sub.map(d=>fold(d.id,dep+1)).join('')}${ns.map(n=>note(n,dep+1)).join('')}${!ns.length&&!sub.length?`<p class="nb-none nb-fe" data-drop="${esc(f)}" style="--d:${dep}">${f?'Перетащи сюда заметку':'Перетащи сюда, чтобы убрать из папки'}</p>`:''}</div>`)};
  const subj=[...new Set(NB.list.map(nbNK).filter(f=>f&&!nbDir(f)))].sort((a,b)=>nbFName(a).localeCompare(nbFName(b),'ru'));
  const loose=NB.list.some(n=>!nbNK(n));
  const rows=[...nbSub('').map(d=>fold(d.id,0)),...subj.map(f=>fold(f,0)),(loose||NB.dirs.length)?fold('',0):''].join('');
- return `<label class="nb-q"><input type="search" id="nbQ" placeholder="Поиск по заметкам" value="${esc(NB.q)}" aria-label="Поиск по заметкам"></label><div class="nb-tree">${rows||`<p class="nb-none">${q?'Ничего не нашлось':'Заметок пока нет'}</p>`}</div><div class="nb-acts"><button type="button" class="ow-k ow-new" data-nbnew><i class="ow-plus">+</i><span>Заметка</span></button><button type="button" class="ow-k ow-new" data-nbdnew title="Заметки и папки можно перетаскивать мышью"><i class="ow-plus">+</i><span>Папка</span></button></div>${NB.list.length>1||NB.dirs.length?'<p class="nb-hint small muted">Заметки и папки можно перетаскивать мышью</p>':''}`}
+ const shd=(NB.shared||[]).filter(d=>!NB.list.some(x=>x.sid===d.id)&&(!q||norm(d.title||'').includes(q)));
+ return `<label class="nb-q"><input type="search" id="nbQ" placeholder="Поиск по заметкам и #тегам" value="${esc(NB.q)}" aria-label="Поиск по заметкам"></label><div class="nb-tree">${rows||`<p class="nb-none">${q?'Ничего не нашлось':'Заметок пока нет'}</p>`}${shd.length?`<p class="nb-fd nb-fsh" style="--d:0"><i class="ow-dot bg-violet"></i><span class="nb-fn">Общие со мной</span></p><div class="nb-fk">${shd.map(d=>`<a class="ow-k nb-k ${NB.cur==='doc:'+d.id?'on':''}" href="/doc/${d.id}" style="--d:1">${d.kind==='canvas'?'<i class="nb-ki">◫</i>':''}<span>${esc(d.title||'Без названия')}</span><i class="nb-ks" title="От ${esc(d.ownerName||d.owner)}">👥</i></a>`).join('')}</div>`:''}</div><div class="nb-acts"><button type="button" class="ow-k ow-new" data-nbnew><i class="ow-plus">+</i><span>Заметка</span></button><button type="button" class="ow-k ow-new" data-nbdnew title="Заметки и папки можно перетаскивать мышью"><i class="ow-plus">+</i><span>Папка</span></button></div>${NB.list.length>1||NB.dirs.length?'<p class="nb-hint small muted">Заметки и папки можно перетаскивать мышью</p>':''}`}
 function nbLoad(){if(window.LatNB)return Promise.resolve();if(NB.loading)return NB.loading;return NB.loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=NB_JS;s.onload=ok;s.onerror=()=>{NB.loading=null;no(new Error('Редактор не загрузился'))};document.head.appendChild(s)})}
 /* фото из заметки: на сервер, если он доступен; иначе остаётся внутри заметки */
 async function nbUpload(dataUrl){if(!(await useApi())||!apiTok())return dataUrl;const b=await (await fetch(dataUrl)).blob();const f=new File([b],'photo.'+(b.type.split('/')[1]||'webp'),{type:b.type});const r=await WB.upload(f);return r&&r.url||dataUrl}
@@ -2723,31 +2724,239 @@ function nbPromo(){const t=S.tier||0,ok=t>=NB_LVL;
  <div class="nb-cta"><a class="btn btn-o cta1" href="/pricing">Подключить «Максимум»</a><span class="small muted">Блокнот входит в тариф без доплаты</span></div></section>`}
 
 const nbSelHtml=n=>{const fav=myFav(),cur=n.f||'';const o=([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`;const subj=[...fav.map(s=>[s.id,s.name]),...(cur&&!nbDir(cur)&&!fav.some(s=>s.id===cur)&&byId(cur)?[[cur,byId(cur).name]]:[])];return `<label class="nb-fsel"><span class="small muted">Папка</span><select id="nbF">${o(['','Без папки'])}${NB.dirs.length?`<optgroup label="Мои папки">${nbDirFlat().map(({d,dep})=>o([d.id,'\u00a0\u00a0'.repeat(dep)+(dep?'└ ':'')+d.name])).join('')}</optgroup>`:''}${subj.length?`<optgroup label="Предметы">${subj.map(o).join('')}</optgroup>`:''}<option value="__new">＋ Новая папка…</option></select></label>`};
-const _RAccNB=R.account;R.account=p=>{p=p||{};if(!S.auth||p.tab!=='nb')return _RAccNB(p);
- if(!nbOpen())return{title:`Блокнот: ${D.brand}`,html:`<div class="wrap cb">${cabNav('nb','')}<div class="phead cb-h"><div><h1 tabindex="-1">Блокнот</h1><p class="d">Заметки, фото и конспекты в одном месте</p></div></div>${nbPromo()}</div>`,after:cabCounts};
- let n=NB.list.find(x=>x.id===p.n)||NB.list[0];if(!n)n=nbNew();NB.cur=n.id;
+/* ================= Блокнот 2.0: заметки, карты мыслей, граф, совместная правка =================
+   Личная заметка живёт в личных данных (ключ nb). Кнопка «Поделиться» переносит её в общий документ на сервере
+   (n.sid): дальше правки идут через Yjs в реальном времени, а в n.doc остаётся свежая копия для поиска и связей.
+   Холст — заметка с kind:'canvas' (n.cv, формат как у Obsidian Canvas). Документы проектов и открытые по ссылке живут на /doc/<id>. */
+const NBX_JS='/nbx.ea68e5.js';
+const nbKind=n=>n&&n.kind==='canvas'?'canvas':'note';
+const NB_CLR=['#EF7E44','#4FA3D6','#3BA55C','#C99A1E','#7C5CC4','#D24E8C','#527874','#A84D55'];
+const nbMe=()=>{const l=S.myLogin||store.get('admName','')||'я';let h=0;for(const c of String(l))h=(h*31+c.charCodeAt(0))>>>0;return{name:(S.prof&&S.prof.nick)||l,login:l,color:NB_CLR[h%NB_CLR.length]}};
+const nbWsUrl=()=>API.replace(/^http/,'ws')+'/api/rt';
+const nbDocsOn=()=>API_ON&&apiTok()&&window.API_H&&API_H.docs;
+const nbHref=n=>'/account?tab=nb&n='+n.id;
+NB.shared=[];NB.view='note';NB.prov=null;NB.ydoc=null;NB.mm=null;NB.gr=null;
+function nbLoadX(){if(window.LatNBX)return Promise.resolve();if(NB.xl)return NB.xl;return NB.xl=new Promise((ok,no)=>{const s=document.createElement('script');s.src=NBX_JS;s.onload=ok;s.onerror=()=>{NB.xl=null;no(new Error('Не загрузился модуль экспорта. Проверь интернет'))};document.head.appendChild(s)})}
+async function nbExport(kind,json,title){const t=toast(kind==='pdf'?'Готовим PDF…':'Готовим файл Word…');try{await nbLoadX();await (kind==='pdf'?LatNBX.exportPdf:LatNBX.exportDocx)(JSON.parse(JSON.stringify(json)),title||'Заметка')}catch(e){console.error(e);toast('Не получилось: '+(e.message||'ошибка'))}}
+/* ссылки между заметками и общие документы */
+function nbLinkList(curId){const own=NB.list.filter(x=>x.id!==curId).map(x=>({id:x.id,title:x.title||'Без названия',kind:nbKind(x),href:nbHref(x)}));
+ const sh=NB.shared.filter(d=>!NB.list.some(x=>x.sid===d.id)&&'doc:'+d.id!==curId).map(d=>({id:'doc:'+d.id,title:d.title||'Без названия',kind:d.kind,href:'/doc/'+d.id,hint:'общий'}));return [...own,...sh]}
+function nbRefTitle(ref){if(!ref)return null;if(ref.startsWith('doc:')){const id=ref.slice(4),n=NB.list.find(x=>x.sid===id);if(n)return n.title||null;const d=NB.shared.find(x=>x.id===id);return d?d.title:null}const n=NB.list.find(x=>x.id===ref);return n?(n.title||'Без названия'):null}
+const nbRefOf=h=>window.LatNB?LatNB.noteRef(h):null;
+function nbLinksOf(n){if(!n)return[];if(nbKind(n)==='canvas')return [...new Set(((n.cv&&n.cv.nodes)||[]).filter(x=>x.type==='file'&&x.file).map(x=>x.file))];return n.doc&&typeof n.doc==='object'&&window.LatNB?LatNB.docLinks(n.doc):[]}
+const nbRefIs=(ref,n)=>ref===n.id||(n.sid&&ref==='doc:'+n.sid);
+const nbBack=n=>NB.list.filter(x=>x.id!==n.id&&nbLinksOf(x).some(r=>nbRefIs(r,n)));
+const NB_TAG=/(^|[\s(«"„])#([\p{L}\p{N}_][\p{L}\p{N}_\-/]{0,40})/gu;
+const nbTagsOf=n=>{const s=new Set();for(const m of String(n.txt||'').matchAll(NB_TAG))s.add(m[2].toLowerCase());return [...s]};
+function nbTagsAll(){const c={};NB.list.forEach(n=>nbTagsOf(n).forEach(t=>c[t]=(c[t]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ru'))}
+/* новая заметка или карта, не уходя со страницы (для «[[Создать…]]») */
+function nbCreate(title,o={}){const cur=NB.list.find(x=>x.id===NB.cur);const n=nbNew({title,f:o.f!==undefined?o.f:(cur&&cur.f)||'',doc:o.doc||{type:'doc',content:[{type:'heading',attrs:{level:1},content:title?[{type:'text',text:title}]:[]}]}});if(o.kind==='canvas'){n.kind='canvas';n.cv=o.cv||(o.tpl&&window.LatNB?LatNB.canvasTemplate(o.tpl):{nodes:[],edges:[]});n.doc=null;n.txt=window.LatNB?LatNB.canvasText(n.cv).slice(0,4000):'';nbSave()}nbTreeRedraw();return n}
+async function nbCanvasFromNote(api){const t=api.title()||'Заметка';const cv=LatNB.canvasFromDoc(api.getJSON(),t);const n=nbCreate(t+' — холст',{kind:'canvas',cv});toast('Холст собран из заголовков и списков заметки');LOC.hash=nbHref(n)}
+const nbWikiHref=name=>{const x=NB.list.find(n=>norm(n.title||'')===norm(name));return x?nbHref(x):null};
+const NB_PV=new Map();
+function nbPreview(ref,node){if(!ref)return null;const lost=node&&node.label?{title:node.label,html:'<p class="cv-ph">Эта заметка есть только у того, кто её добавил</p>'}:null;
+ if(ref.startsWith('doc:')){const id=ref.slice(4),m=NB.list.find(x=>x.sid===id);if(m)return nbPreview(m.id,node);const d=(NB.shared||[]).find(x=>x.id===id);return d?{title:d.title||'Без названия',html:d.txt?`<p>${esc(d.txt)}</p>`:''}:lost}
+ const n=NB.list.find(x=>x.id===ref);if(!n)return lost;const k=n.id+':'+(n.at||0)+':'+(n.title||'');let v=NB_PV.get(k);if(v)return v;let html='';
+ try{if(nbKind(n)==='canvas')html=`<p>◫ Холст: ${esc((n.txt||'').slice(0,500))}</p>`;else if(n.doc&&typeof n.doc==='object')html=LatNB.mdToHtml(LatNB.toMd(n.doc).replace(/^#\s+.*\n+/,'').slice(0,5000));else if(typeof n.doc==='string')html=n.doc.slice(0,10000)}catch{html=`<p>${esc((n.txt||'').slice(0,600))}</p>`}
+ v={title:n.title||'Без названия',html};if(NB_PV.size>300)NB_PV.clear();NB_PV.set(k,v);return v}
+function nbNoteMd(ref){const n=NB.list.find(x=>x.id===ref||(ref&&ref.startsWith('doc:')&&x.sid===ref.slice(4)));if(!n)return '';if(nbKind(n)==='canvas')return LatNB.canvasToMd(n.cv||{nodes:[],edges:[]},n.title);if(n.doc&&typeof n.doc==='object')return LatNB.toMd(n.doc);return `# ${n.title||''}\n\n${n.txt||''}\n`}
+const nbCvOpts=()=>({toast,shrink:(f,m,q)=>LatNB.shrink(f,m,q),notePreview:nbPreview,link:nbWikiHref,noteMd:nbNoteMd,
+ openNote:ref=>{if(!ref)return;LOC.hash=ref.startsWith('doc:')?'/doc/'+ref.slice(4):'/account?tab=nb&n='+ref},openHref:h=>{LOC.hash=h},
+ pickNote:cb=>nbPickNote('Заметка на холст',r=>cb(r&&nbRefOf(r.href)),{noOff:true}),
+ textToNote:nbOpen()?t=>{const first=((t||'').split('\n').find(l=>l.trim())||'Заметка').replace(/^#+\s*/,'').slice(0,80);const html=LatNB.mdToHtml(t||'',{link:nbWikiHref});const x=nbNew({title:first,doc:(/^\s*#\s/.test(t||'')?'':`<h1>${esc(first)}</h1>`)+html,f:(NB.list.find(y=>y.id===NB.cur)||{}).f||''});x.txt=nbText(x.doc);nbSave();nbTreeRedraw();return x.id}:null,
+ resolveFile:p=>{const t=String(p||'').split('/').pop().replace(/\.md$/i,'');const x=NB.list.find(n=>norm(n.title||'')===norm(t));return x?x.id:null},
+ exportZip:async(files,name)=>{await nbLoadX();LatNBX.exportZip(files,name)}});
+/* холст: название над доской живёт в Y.Doc (карта cvm), чтобы соавторы видели переименование сразу */
+function nbCvMount(box,o){box.innerHTML=`<div class="cv-head"><input class="cv-tt" maxlength="120" placeholder="Название холста" aria-label="Название холста" ${o.ro?'readonly':''}></div><div class="cv-host"></div>`;
+ const M=o.ydoc.getMap('cvm'),inp=box.querySelector('.cv-tt'),cur=()=>M.get('t')||'';
+ if(!o.prov&&!cur()&&o.title)M.set('t',o.title);inp.value=cur()||o.title||'';
+ if(o.prov)o.prov.on('synced',()=>{if(!cur()&&o.title&&!inp.readOnly)M.set('t',o.title);else if(cur()&&document.activeElement!==inp){inp.value=cur();o.onTitle(cur())}});
+ let t=0;inp.addEventListener('input',()=>{const v=inp.value.trim();o.onTitle(v);clearTimeout(t);t=setTimeout(()=>M.set('t',v),250)});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();const v=box.querySelector('.cv-view');v&&v.focus()}});
+ const obs=()=>{const v=cur();if(document.activeElement!==inp&&v!==inp.value.trim()){inp.value=v;o.onTitle(v)}};M.observe(obs);
+ const api=LatNB.mountCanvas(box.querySelector('.cv-host'),{...nbCvOpts(),ydoc:o.ydoc,provider:o.prov,user:nbMe(),readOnly:o.ro,title:()=>inp.value.trim()||'Холст',onChange:o.onChange});
+ const d=api.destroy,sro=api.setReadOnly;api.destroy=()=>{M.unobserve(obs);d()};api.setReadOnly=v=>{inp.readOnly=v;sro(v)};return api}
+async function nbSharedLoad(){if(!nbDocsOn())return;try{const r=await api('/api/docs');NB.shared=(r.docs||[]).filter(d=>!d.pid);nbTreeRedraw()}catch{}}
 
- return{title:`${n.title||'Блокнот'}: ${D.brand}`,html:`<div class="wrap cb">${cabNav('nb','')}${API_ON&&apiTok()?'':'<p class="nb-off small">Сервер сейчас не отвечает: заметки сохраняются на этом устройстве и уйдут на сервер, когда он ответит.</p>'}
- <div class="nb-top"><details class="nb-mlist"><summary><span>☰ Мои заметки</span><b>${NB.list.length}</b></summary><div class="nb-mk"><p class="nb-mkh">Мои заметки</p>${nbTreeKids()}</div></details><button type="button" class="nb-newm" data-nbnew="${esc(n.f||'')}" aria-label="Новая заметка">＋</button></div><div class="nb-bar">${nbSelHtml(n)}${n.src?`<a class="small link nb-src" href="/subject/${esc(n.src.s)}">Конспект с сайта: ${esc((byId(n.src.s)||{name:''}).name)}</a>`:''}<span class="sp"></span><span class="nb-st" id="nbSt" aria-live="polite" title="Заметка сохраняется сама после каждой правки. Ctrl+S — сохранить сразу">✓ Сохраняется автоматически</span><button type="button" class="btn btn-o btn-sm nb-newd" data-nbnew="${esc(n.f||'')}">＋ Новая заметка</button><button type="button" class="link nb-delb" data-nbdel="${n.id}">Удалить</button></div><div class="nb-wrap" id="nbBox"><p class="muted">Загружаем редактор…</p></div><p class="nb-delm"><button type="button" class="link nb-delb" data-nbdel="${n.id}">Удалить заметку</button></p></div>`,
-  after:()=>{cabCounts();nbMount(n)}}};
-async function nbMount(n){const box=$('#nbBox');if(!box)return;if(NB.api){try{NB.api.destroy()}catch{}NB.api=null}
+/* ---------- правая панель блокнота: оглавление, связи, теги ---------- */
+function nbRail(){const n=NB.list.find(x=>x.id===NB.cur);if(!n&&!NB.docMeta)return '';
+ const back=n?nbBack(n):[],out=n?[...new Set(nbLinksOf(n))].map(r=>({r,t:nbRefTitle(r)})).filter(x=>x.t):[],tags=nbTagsAll(),mine=n?nbTagsOf(n):[];
+ const link=r=>r.startsWith('doc:')?'/doc/'+r.slice(4):'/account?tab=nb&n='+r;
+ return `${NB.view==='note'&&NB.api&&nbKind(n)!=='canvas'?`<div id="nbOl">${owOutline()}</div>`:''}
+ ${n?`<section class="ow-p nb-rp"><div class="ow-ph"><b>Связи</b></div>${back.length||out.length?`${back.length?`<p class="nb-rc">Ссылаются сюда · ${back.length}</p>${back.map(x=>`<a class="nb-rl" href="${nbHref(x)}">${nbKind(x)==='canvas'?'◫':'↩'} ${esc(x.title||'Без названия')}</a>`).join('')}`:''}${out.length?`<p class="nb-rc">Ссылки отсюда · ${out.length}</p>${out.map(x=>`<a class="nb-rl" href="${link(x.r)}">→ ${esc(x.t)}</a>`).join('')}`:''}`:'<p class="ow-empty">Набери «[[» в тексте, чтобы сослаться на другую заметку. Связи появятся здесь и на графе.</p>'}<a class="nb-rg" href="/account?tab=nb&v=graph">◎ Граф заметок</a></section>`:''}
+ ${tags.length?`<section class="ow-p nb-rp"><div class="ow-ph"><b>Теги</b></div><div class="nb-tgs">${tags.slice(0,30).map(([t,c])=>`<button type="button" class="nb-tgc ${mine.includes(t)?'on':''}" data-nbtag="${esc(t)}">#${esc(t)} <small>${c}</small></button>`).join('')}</div></section>`:''}`}
+function nbRailDraw(){const r=$('.ow-r');if(!r)return;let s=$('#nbRail');if(!s){r.insertAdjacentHTML('afterbegin','<div id="nbRail"></div>');s=$('#nbRail')}s.innerHTML=nbRail()}
+let nbRailT=0;const nbRailSoon=()=>{clearTimeout(nbRailT);nbRailT=setTimeout(nbRailDraw,400)};
+
+/* ---------- страница блокнота ---------- */
+const nbNewMenu=f=>`<span class="nb-dd2"><button type="button" class="btn btn-o btn-sm nb-newd" data-nbdd="new" aria-haspopup="true" aria-expanded="false">＋ Создать</button><span class="nb-ddm2" data-nbddm="new" hidden><button type="button" data-nbnew="${esc(f||'')}"><span>📄</span>Заметка</button><button type="button" data-nbnewmap="${esc(f||'')}" data-tpl="blank"><span>◫</span>Холст</button><button type="button" data-nbnewmap="${esc(f||'')}" data-tpl="kanban"><span>▥</span>Канбан-доска</button><button type="button" data-nbnewmap="${esc(f||'')}" data-tpl="mind"><span>✳</span>Карта идей</button><hr><button type="button" data-nbimport><span>⤒</span>Импорт .md и .canvas</button></span></span>`;
+const nbMoreMenu=n=>`<span class="nb-dd2"><button type="button" class="ow-ib nb-more" data-nbdd="more" aria-haspopup="true" aria-expanded="false" title="Ещё" aria-label="Ещё действия">⋯</button><span class="nb-ddm2 nb-ddr" data-nbddm="more" hidden><a href="/account?tab=nb&v=graph"><span>◎</span>Граф заметок</a><button type="button" data-nbswitch><span>⌕</span>Быстрый переход <kbd>Ctrl+O</kbd></button><button type="button" data-nbzip><span>⤓</span>Скачать весь блокнот (.zip)</button>${n?`<hr><button type="button" class="nb-delb" data-nbdel="${n.id}"><span>🗑</span>${n.sid&&!nbOwns(n)?'Убрать из моего блокнота':'Удалить'}</button>`:''}</span></span>`;
+const nbOwns=n=>!n.sid||!n.so||n.so===S.myLogin;
+function nbStatusHtml(n){if(!n.sid)return `<span class="nb-st" id="nbSt" aria-live="polite" title="Заметка сохраняется сама после каждой правки. Ctrl+S — сохранить сразу">✓ Сохраняется автоматически</span>`;return `<span class="nb-st nb-live" id="nbSt" aria-live="polite">Подключаемся…</span>`}
+const _RAccNB2=R.account;R.account=p=>{p=p||{};if(!S.auth||p.tab!=='nb')return _RAccNB2(p);
+ if(!nbOpen())return{title:`Блокнот: ${D.brand}`,html:`<div class="wrap cb">${cabNav('nb','')}<div class="phead cb-h"><div><h1 tabindex="-1">Блокнот</h1><p class="d">Заметки, холсты, канбан-доски, фото и конспекты в одном месте</p></div></div>${nbPromo()}</div>`,after:cabCounts};
+ if(p.v==='graph'){NB.view='graph';NB.cur=null;return{title:`Граф заметок: ${D.brand}`,html:`<div class="wrap cb">${cabNav('nb','')}<div class="nb-bar"><h1 class="nb-h1" tabindex="-1">Граф заметок</h1><span class="sp"></span>${nbNewMenu('')}${nbMoreMenu(null)}</div><div class="nb-wrap nb-grw" id="nbGraph"><p class="muted">Загружаем граф…</p></div></div>`,after:()=>{cabCounts();nbGraphMount()}}}
+ NB.view='note';let n=NB.list.find(x=>x.id===p.n)||NB.list[0];if(!n)n=nbNew();NB.cur=n.id;
+ return{title:`${n.title||(nbKind(n)==='canvas'?'Холст':'Блокнот')}: ${D.brand}`,html:`<div class="wrap cb">${cabNav('nb','')}${API_ON&&apiTok()?'':'<p class="nb-off small">Сервер сейчас не отвечает: заметки сохраняются на этом устройстве и уйдут на сервер, когда он ответит.</p>'}
+ <div class="nb-top"><details class="nb-mlist"><summary><span>☰ Мои заметки</span><b>${NB.list.length}</b></summary><div class="nb-mk"><p class="nb-mkh">Мои заметки</p>${nbTreeKids()}</div></details><button type="button" class="nb-newm" data-nbnew="${esc(n.f||'')}" aria-label="Новая заметка">＋</button></div>
+ <div class="nb-bar">${nbSelHtml(n)}${n.src?`<a class="small link nb-src" href="/subject/${esc(n.src.s)}">Конспект с сайта: ${esc((byId(n.src.s)||{name:''}).name)}</a>`:''}<span class="sp"></span>${nbStatusHtml(n)}<span class="nb-ppl" id="nbPpl"></span>${nbDocsOn()?`<button type="button" class="btn btn-oo btn-sm nb-shb" data-nbshare="${n.id}" title="Пригласить по ссылке и править вместе">${n.sid?'👥 Доступ':'🔗 Поделиться'}</button>`:''}${nbNewMenu(n.f)}${nbMoreMenu(n)}</div>
+ <div class="nb-wrap ${nbKind(n)==='canvas'?'nb-cvw':''}" id="nbBox"><p class="muted">Загружаем редактор…</p></div></div>`,
+  after:()=>{cabCounts();nbMount(n);if(nbDocsOn()&&!NB.sharedAt){NB.sharedAt=1;nbSharedLoad()}}}};
+function nbUnmount(){if(NB.api){try{NB.api.destroy()}catch{}NB.api=null}if(NB.mm){try{NB.mm.destroy()}catch{}NB.mm=null}if(NB.prov){try{NB.prov.destroy()}catch{}NB.prov=null}if(NB.ydoc){try{NB.ydoc.destroy()}catch{}NB.ydoc=null}if(NB.gr){try{NB.gr.destroy()}catch{}NB.gr=null}clearTimeout(NB.metaT)}
+function nbSt(t,cls){const st=$('#nbSt');if(st){st.textContent=t;st.className='nb-st'+(cls?' '+cls:'')}}
+const NB_STAT={online:['● Вместе: правки видят все сразу','on'],connecting:['Подключаемся…',''],reconnecting:['Переподключаемся… правки сохраняются','warn'],offline:['Нет связи: правки сохранятся и уйдут, когда сеть вернётся','warn']};
+function nbPeople(list){const b=$('#nbPpl');if(!b)return;b.innerHTML=list.slice(0,6).map(u=>`<i style="--c:${esc(u.color)}" title="${esc(u.name)} — сейчас здесь">${esc((u.name||'?').slice(0,1).toUpperCase())}</i>`).join('')+(list.length?`<small>${list.length===1?esc(list[0].name)+' здесь':'ещё '+list.length+' здесь'}</small>`:'')}
+/* общий документ: подключение к серверу */
+function nbConnect(docId,share,cb={}){const ydoc=new LatNB.Y.Doc();const prov=new LatNB.DocProvider(ydoc,{api,ws:nbWsUrl(),token:apiTok(),docId,share:share||'',user:nbMe(),
+  onStatus:s=>{const v=NB_STAT[s]||NB_STAT.connecting;nbSt(v[0],v[1]);cb.status&&cb.status(s)},onRole:r=>cb.role&&cb.role(r),onMeta:m=>cb.meta&&cb.meta(m),onError:(e,code)=>{nbSt(e,'bad');cb.error&&cb.error(e,code)}});
+ return{ydoc,prov}}
+async function nbMount(n){const box=$('#nbBox');if(!box)return;nbUnmount();
  try{await nbLoad()}catch(e){box.innerHTML=`<p class="muted">${esc(e.message)}. Обнови страницу.</p>`;return}
  if(!$('#nbBox')||NB.cur!==n.id)return;
- NB.api=window.LatNB.mount(box,{doc:n.doc,upload:nbUpload,notes:()=>NB.list.filter(x=>x.id!==n.id),openNote:h=>{LOC.hash=h},siteImport:nbSiteImport,appendTo:(id,nodes,html,move)=>nbAppend(n,id,nodes,html,move),onSave:()=>{clearTimeout(NB.t);nbSave();const st=$('#nbSt');if(st)st.textContent='✓ Сохранено';toast('Заметка сохранена')},onChange:(doc,title)=>{n.doc=doc;n.at=Date.now();n.txt=nbText(doc);const ch=n.title!==title;n.title=title;clearTimeout(NB.t);NB.t=setTimeout(()=>{nbSave();const st=$('#nbSt');if(st)st.textContent='✓ Сохранено'},500);const st=$('#nbSt');if(st)st.textContent='Сохраняем…';
-  if(ch)$$(`a[data-nid="${n.id}"] span`).forEach(a=>a.textContent=title||'Без названия');const ol=$('#nbOl');if(ol)ol.innerHTML=owOutline()}});
- if(typeof n.doc==='string'){n.doc=NB.api.editor.getJSON();n.txt=nbText(n.doc);nbSave()}
- const ol=$('#nbOl');if(ol)ol.innerHTML=owOutline();else{const r=$('.ow-r');if(r)r.insertAdjacentHTML('afterbegin',`<div id="nbOl">${owOutline()}</div>`)}
- if(!n.title)NB.api.editor.commands.focus('start')}
+ if(typeof n.doc==='string'&&!n.sid){/* старый формат (HTML) переводим в документ редактора */}
+ const shared=!!n.sid&&nbDocsOn();
+ if(n.sid&&!nbDocsOn())nbSt('Общая заметка: сервер не отвечает, показываем сохранённую копию','warn');
+ let conn=null;if(shared){conn=nbConnect(n.sid,'',{error:(e,code)=>{if(code===404||code===403){toast(e);}},meta:m=>{if(m&&m.title&&m.title!==n.title){}},role:r=>{if(NB.api&&NB.api.setReadOnly)NB.api.setReadOnly(r==='view');if(NB.mm)NB.mm.setReadOnly(r==='view')}});NB.prov=conn.prov;NB.ydoc=conn.ydoc}
+ const saveLocal=()=>{clearTimeout(NB.t);NB.t=setTimeout(()=>{nbSave();if(!shared)nbSt('✓ Сохранено')},500);if(!shared)nbSt('Сохраняем…')};
+ const pushMeta=()=>{if(!shared)return;clearTimeout(NB.metaT);NB.metaT=setTimeout(()=>{api('/api/docs/'+n.sid+'/meta',{title:n.title||'',txt:(n.txt||'').slice(0,400),links:nbLinksOf(n),tags:nbTagsOf(n)}).catch(()=>{})},2500)};
+ if(nbKind(n)==='canvas'){
+  let ydoc=conn&&conn.ydoc;if(!ydoc){ydoc=new LatNB.Y.Doc();LatNB.canvasToY(ydoc,n.cv||{nodes:[],edges:[]});NB.ydoc=ydoc}
+  else if(n.shareInit)conn.prov.on('synced',()=>{if(!n.shareInit)return;if(!ydoc.getMap('cvn').size&&n.cv&&(n.cv.nodes||[]).length)LatNB.canvasToY(ydoc,n.cv);delete n.shareInit;nbSave()});
+  NB.mm=nbCvMount(box,{ydoc,prov:conn&&conn.prov,ro:false,title:n.title||'',
+   onTitle:t=>{if(n.title===t)return;n.title=t;n.at=Date.now();saveLocal();pushMeta();$$(`a[data-nid="${n.id}"] span`).forEach(a=>a.textContent=t||'Холст без названия');document.title=(t||'Холст')+': '+D.brand},
+   onChange:cv=>{n.cv=cv;n.at=Date.now();n.txt=LatNB.canvasText(cv).slice(0,4000);saveLocal();pushMeta();nbRailSoon()}});
+  nbRailDraw();return}
+ const opts={upload:nbUpload,notes:()=>nbLinkList(n.id),openNote:h=>{LOC.hash=h},siteImport:nbSiteImport,toast,importMd:true,refTitle:nbRefTitle,
+  createNote:async t=>{const x=nbCreate(t);toast('Заметка «'+t+'» создана');return{title:t,href:nbHref(x)}},
+  canvasFromNote:nbCanvasFromNote,exportDoc:(k,a)=>nbExport(k,a.getJSON(),a.title()||'Заметка'),onPeople:nbPeople,
+  onTag:t=>{NB.q='#'+t;nbTreeRedraw();toast('Показаны заметки с тегом #'+t)},
+  appendTo:(id,nodes,html,move)=>nbAppend(n,id,nodes,html,move),
+  onSave:()=>{clearTimeout(NB.t);nbSave();if(!shared){nbSt('✓ Сохранено');toast('Заметка сохранена')}else toast('Общая заметка сохраняется сама, как в Google Docs')},
+  onChange:(doc,title)=>{n.doc=doc;n.at=Date.now();n.txt=nbText(doc);const ch=n.title!==title;n.title=title;saveLocal();pushMeta();
+   if(ch)$$(`a[data-nid="${n.id}"] span`).forEach(a=>a.textContent=title||'Без названия');const ol=$('#nbOl');if(ol)ol.innerHTML=owOutline();nbRailSoon()}};
+ if(shared){opts.collab={ydoc:conn.ydoc,provider:conn.prov,user:nbMe(),initDoc:n.shareInit?(n.doc||null):null};if(n.shareInit)conn.prov.on('synced',()=>{delete n.shareInit;nbSave()})}else opts.doc=n.doc;
+ NB.api=window.LatNB.mount(box,opts);
+ if(typeof n.doc==='string'&&!shared){n.doc=NB.api.editor.getJSON();n.txt=nbText(n.doc);nbSave()}
+ nbRailDraw();
+ if(!n.title&&!shared)NB.api.editor.commands.focus('start')}
+/* граф */
+async function nbGraphMount(){const box=$('#nbGraph');if(!box)return;nbUnmount();try{await nbLoad()}catch(e){box.innerHTML=`<p class="muted">${esc(e.message)}</p>`;return}if(!$('#nbGraph'))return;
+ const notes=NB.list.map(n=>({id:n.id,title:n.title,kind:nbKind(n),links:nbLinksOf(n).map(r=>r.startsWith('doc:')?(NB.list.find(x=>x.sid===r.slice(4))||{}).id:r).filter(Boolean),tags:nbTagsOf(n)}));
+ if(!notes.length){box.innerHTML='<p class="muted">Заметок пока нет.</p>';return}
+ NB.gr=LatNB.mountGraph(box,{notes,current:null,onOpen:id=>{LOC.hash='/account?tab=nb&n='+id},onTag:t=>{NB.q='#'+t;LOC.hash='/account?tab=nb'}})}
+/* выбор заметки (для карты мыслей) */
+function nbPickNote(title,cb,po={}){const list=nbLinkList(NB.cur);const bg=document.createElement('div');bg.className='nbs-bg';bg.id='nbPk';
+ bg.innerHTML=`<div class="nbs" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="nbs-h"><h2>${esc(title)}</h2><button type="button" class="nbs-x" data-pkx aria-label="Закрыть">×</button></div><input type="search" class="nbs-q" placeholder="Найти заметку" aria-label="Найти заметку"><div class="nbs-b"></div>${po.noOff?'':'<button type="button" class="link small" data-pkoff>Убрать связь</button>'}</div>`;
+ document.body.append(bg);const q=bg.querySelector('input'),b=bg.querySelector('.nbs-b');const draw=()=>{const s=norm(q.value.trim());b.innerHTML=list.filter(x=>!s||norm(x.title).includes(s)).slice(0,40).map(x=>`<button type="button" class="nbs-i" data-pkh="${esc(x.href)}"><span>${x.kind==='canvas'?'◫':'📄'} ${esc(x.title)}</span></button>`).join('')||'<p class="muted">Ничего не нашлось</p>'};draw();q.focus();
+ const close=()=>bg.remove();q.addEventListener('input',draw);
+ bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-pkx]'))return close();const x=e.target.closest('[data-pkh]');if(x){close();cb({href:x.dataset.pkh})}if(e.target.closest('[data-pkoff]')){close();cb(null)}});
+ bg.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'){const x=b.querySelector('[data-pkh]');x&&x.click()}})}
+/* быстрый переход Ctrl+O, как в Obsidian */
+function nbSwitcher(){if($('#nbSw'))return;const bg=document.createElement('div');bg.className='nbs-bg';bg.id='nbSw';
+ bg.innerHTML=`<div class="nbs nb-sw" role="dialog" aria-modal="true" aria-label="Быстрый переход"><input type="search" class="nbs-q" placeholder="Название заметки или карты… Enter — открыть, нет такой — создать" aria-label="Найти заметку"><div class="nbs-b"></div><p class="small muted nb-swh">↑↓ — выбрать · Enter — открыть · Esc — закрыть</p></div>`;
+ document.body.append(bg);const q=bg.querySelector('input'),b=bg.querySelector('.nbs-b');let i=0,rows=[];
+ const draw=()=>{const s=norm(q.value.trim());rows=[...NB.list].sort((a,b)=>(b.at||0)-(a.at||0)).filter(x=>!s||norm((x.title||'')+' '+(x.txt||'').slice(0,300)).includes(s)).slice(0,30).map(x=>({h:nbHref(x),t:x.title||'Без названия',k:nbKind(x),f:nbFName(nbNK(x))}));if(s&&!NB.list.some(x=>norm(x.title||'')===s))rows.push({create:q.value.trim(),t:'＋ Создать заметку «'+q.value.trim()+'»'});i=Math.min(i,Math.max(0,rows.length-1));
+  b.innerHTML=rows.map((r,k)=>`<button type="button" class="nbs-i ${k===i?'on':''}" data-sw="${k}"><span>${r.create?'':r.k==='canvas'?'◫ ':'📄 '}${esc(r.t)}</span>${r.f?`<small>${esc(r.f)}</small>`:''}</button>`).join('')||'<p class="muted">Заметок нет</p>'};
+ const go=k=>{const r=rows[k];if(!r)return;bg.remove();if(r.create){const n=nbCreate(r.create);LOC.hash=nbHref(n)}else LOC.hash=r.h};
+ draw();q.focus();q.addEventListener('input',()=>{i=0;draw()});
+ bg.addEventListener('click',e=>{if(e.target===bg)return bg.remove();const x=e.target.closest('[data-sw]');if(x)go(+x.dataset.sw)});
+ bg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();bg.remove()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();i=(i+(e.key==='ArrowDown'?1:-1)+rows.length)%Math.max(1,rows.length);draw();const on=b.querySelector('.on');on&&on.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();go(i)}})}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='o'&&S.auth&&nbOpen()&&(/tab=nb/.test(location.search)||location.pathname.startsWith('/doc/'))){e.preventDefault();nbSwitcher()}});
+/* импорт .md и архив всего блокнота */
+function nbImport(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.md,.markdown,.txt,.canvas,text/markdown,text/plain,application/json';i.onchange=async()=>{const fs=[...i.files];if(!fs.length)return;try{await nbLoad()}catch(e){toast(e.message);return}let last=null;
+  for(const f of fs.slice(0,200)){const t=await f.text();if(/\.canvas$/i.test(f.name)){let j;try{j=JSON.parse(t)}catch{toast(f.name+': не похоже на .canvas');continue}const cv=LatNB.fromJsonCanvas(j,{resolveFile:p=>{const tt=String(p||'').split('/').pop().replace(/\.md$/i,'');const x=NB.list.find(n=>norm(n.title||'')===norm(tt));return x?x.id:null}});last=nbCreate(f.name.replace(/\.canvas$/i,''),{kind:'canvas',cv,f:''});continue}const title=f.name.replace(/\.(md|markdown|txt)$/i,'');const html=LatNB.mdToHtml(t,{link:name=>{const x=NB.list.find(n=>norm(n.title||'')===norm(name));return x?nbHref(x):null}});const hasH1=/^\s*#\s/.test(t);last=nbNew({title,doc:(hasH1?'':`<h1>${esc(title)}</h1>`)+html,f:''})}
+  toast(fs.length===1?'Заметка импортирована':'Импортировано заметок: '+Math.min(fs.length,200));if(last)LOC.hash=nbHref(last)};i.click()}
+async function nbZip(){try{await nbLoad();await nbLoadX()}catch(e){toast(e.message);return}const files=[];
+ const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;width:800px';document.body.appendChild(host);
+ for(const n of NB.list){const dir=nbNK(n)?(nbDir(n.f)?nbPath(n.f):nbFName(n.f)).split(' / ').map(s=>LatNB.safeName(s)).join('/')+'/':'';const name=LatNB.safeName(n.title||'Без названия');
+  if(nbKind(n)==='canvas'){const cv=n.cv||{nodes:[],edges:[]};files.push({path:dir+name+'.canvas',text:JSON.stringify(LatNB.toJsonCanvas(cv,{fileTitle:r=>nbRefTitle(r)||'Заметка'}),null,'\t')});files.push({path:dir+name+' (текстом).md',text:LatNB.canvasToMd(cv,n.title)});continue}
+  let doc=n.doc;if(typeof doc==='string'){const a=LatNB.mount(host,{doc,readOnly:true});doc=a.getJSON();a.destroy()}
+  files.push({path:dir+name+'.md',text:doc?LatNB.toMd(doc,{title:nbRefTitle}):''})}
+ host.remove();LatNBX.exportZip(files,'Блокнот latisha');toast('Архив готов: '+files.length+' файлов .md — открывается в Obsidian как хранилище')}
+
+/* ---------- «Поделиться»: заметка становится общим документом ---------- */
+async function nbShare(id){const n=NB.list.find(x=>x.id===id);if(!n)return;if(!nbDocsOn()){toast('Совместная правка работает, когда сервер сайта на связи');return}
+ if(!n.sid){if(!confirm('Сделать заметку общей? Ты получишь ссылку: кто откроет её, сможет читать или править вместе с тобой в реальном времени. Заметка останется в твоём блокноте.'))return;
+  try{const r=await api('/api/docs',{title:n.title||'',kind:nbKind(n)});n.sid=r.doc.id;n.so=S.myLogin;n.shareInit=true;nbSave();await api('/api/docs/'+n.sid+'/share',{mode:'edit'});NB.shared=NB.shared.filter(d=>d.id!==n.sid);nbTreeRedraw();nbMount(n);const b=$(`[data-nbshare="${n.id}"]`);if(b)b.textContent='👥 Доступ'}catch(e){toast(e.message);return}}
+ nbShareDlg(n.sid,n.title)}
+async function nbShareDlg(sid,title){let d;try{d=(await api('/api/docs/'+sid)).doc}catch(e){toast(e.message);return}
+ const bg=document.createElement('div');bg.className='nbs-bg';bg.id='nbShD';document.body.append(bg);
+ const draw=()=>{const url=d.share&&d.share.t?`${location.origin}/doc/${sid}?share=${d.share.t}`:'';const mode=d.share&&d.share.mode||'off',owner=d.owner===S.myLogin||S.admin;
+  bg.innerHTML=`<div class="nbs nb-shd" role="dialog" aria-modal="true" aria-labelledby="nbShH"><div class="nbs-h"><h2 id="nbShH">Совместный доступ</h2><button type="button" class="nbs-x" data-shx aria-label="Закрыть">×</button></div>
+  <p class="muted small">«${esc(d.title||title||'Без названия')}» — правки видны всем сразу, у каждого свой цветной курсор с именем. Открыть могут только студенты, вошедшие на сайт.</p>
+  <label class="fl">Кто открывает по ссылке<select class="f" data-shmode><option value="edit" ${mode==='edit'?'selected':''}>Может редактировать</option><option value="view" ${mode==='view'?'selected':''}>Может только читать</option><option value="off" ${mode==='off'?'selected':''}>Ссылка выключена</option></select></label>
+  ${url&&mode!=='off'?`<div class="nb-shl"><input class="f" readonly value="${esc(url)}" aria-label="Ссылка на документ"><button type="button" class="btn btn-o btn-sm" data-shcopy>Скопировать</button></div><p class="small muted">Можно отправить в Telegram или в чат проекта. <button type="button" class="link small" data-shregen>Сделать новую ссылку</button> — старая перестанет работать.</p>`:'<p class="small muted">Ссылка выключена: открыть могут только те, кто уже есть в списке.</p>'}
+  <p class="nb-rc">Доступ есть · ${1+d.members.length}</p><div class="nb-shm"><div><b>${esc(d.ownerName||d.owner)}</b><small>автор</small></div>${d.members.map(m=>`<div><b>${esc(m.name)}</b><small>${m.role==='edit'?'редактирует':'читает'}${d.online.includes(m.login)?' · сейчас здесь':''}</small>${owner?`<button type="button" class="link small au-bad" data-shkick="${esc(m.login)}">Убрать</button>`:''}</div>`).join('')}</div></div>`};
+ draw();const close=()=>bg.remove();
+ bg.addEventListener('click',async e=>{if(e.target===bg||e.target.closest('[data-shx]'))return close();
+  if(e.target.closest('[data-shcopy]')){const i=bg.querySelector('.nb-shl input');try{await navigator.clipboard.writeText(i.value);toast('Ссылка скопирована')}catch{i.select();document.execCommand('copy');toast('Ссылка скопирована')}return}
+  if(e.target.closest('[data-shregen]')){if(!confirm('Сделать новую ссылку? По старой больше никто не войдёт (кто уже вошёл — останется).'))return;try{d=(await api('/api/docs/'+sid+'/share',{mode:d.share&&d.share.mode||'edit',regen:1})).doc;draw();toast('Новая ссылка готова')}catch(x){toast(x.message)}return}
+  const k=e.target.closest('[data-shkick]');if(k){if(!confirm('Убрать доступ?'))return;try{d=(await api('/api/docs/'+sid+'/kick',{login:k.dataset.shkick})).doc;draw()}catch(x){toast(x.message)}}});
+ bg.addEventListener('change',async e=>{if(!e.target.matches('[data-shmode]'))return;try{d=(await api('/api/docs/'+sid+'/share',{mode:e.target.value})).doc;draw();toast(e.target.value==='off'?'Ссылка выключена':e.target.value==='view'?'По ссылке — только чтение':'По ссылке можно править')}catch(x){toast(x.message)}});
+ bg.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
+
+/* ---------- меню «＋ Создать» и «⋯», события ---------- */
+document.addEventListener('click',e=>{let b;
+ if(b=e.target.closest('[data-nbdd]')){e.preventDefault();const m=document.querySelector(`[data-nbddm="${b.dataset.nbdd}"]`),open=m.hidden;$$('[data-nbddm]').forEach(x=>x.hidden=true);$$('[data-nbdd]').forEach(x=>x.setAttribute('aria-expanded','false'));m.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
+ if(!e.target.closest('.nb-dd2'))$$('[data-nbddm]').forEach(x=>x.hidden=true);
+ if(b=e.target.closest('[data-nbnewmap]')){e.preventDefault();if(!nbOpen())return;const tpl=b.dataset.tpl||'blank';const n=nbCreate({kanban:'Канбан-доска',mind:'Карта идей'}[tpl]||'',{kind:'canvas',tpl:tpl==='blank'?'':tpl,f:b.dataset.nbnewmap||''});LOC.hash=nbHref(n);return}
+ if(e.target.closest('[data-nbimport]')){e.preventDefault();$$('[data-nbddm]').forEach(x=>x.hidden=true);nbImport();return}
+ if(e.target.closest('[data-nbzip]')){e.preventDefault();$$('[data-nbddm]').forEach(x=>x.hidden=true);nbZip();return}
+ if(e.target.closest('[data-nbswitch]')){e.preventDefault();$$('[data-nbddm]').forEach(x=>x.hidden=true);nbSwitcher();return}
+ if(b=e.target.closest('[data-nbshare]')){e.preventDefault();nbShare(b.dataset.nbshare);return}
+ if(b=e.target.closest('[data-nbtag]')){e.preventDefault();NB.q='#'+b.dataset.nbtag;nbTreeRedraw();const i=$$('#nbQ').find(x=>x.closest('.ow-l'))||$('#nbQ');if(i){i.focus()}return}});
+
+/* ---------- /doc/<id>: общий документ (проекта или по ссылке) ---------- */
+R.doc=(p,id)=>{NB.view='note';NB.cur='doc:'+id;NB.docMeta={id};
+ return{title:`Документ: ${D.brand}`,html:`<div class="wrap cb">${cabNav('nb','')}<div class="nb-bar"><a class="small link nb-back" id="docBack" href="/account?tab=nb">← Блокнот</a><span class="sp"></span><span class="nb-st" id="nbSt" aria-live="polite">Открываем…</span><span class="nb-ppl" id="nbPpl"></span><span class="nb-dact" id="docAct"></span></div><div class="nb-wrap" id="nbBox"><p class="muted">Открываем документ…</p></div></div>`,after:()=>{cabCounts();docMount(id,p.share||'')}}};
+async function docMount(id,share){const box=$('#nbBox');if(!box)return;nbUnmount();await API_READY;
+ if(!nbDocsOn()){box.innerHTML='<div class="card pad"><p>Общие документы хранятся на сервере сайта, а он сейчас не отвечает. Попробуй через пару минут.</p></div>';nbSt('Сервер не отвечает','bad');return}
+ let meta;try{meta=(await api('/api/docs/'+id+(share?'?share='+encodeURIComponent(share):''))).doc}catch(e){box.innerHTML=`<div class="card pad nb-deny"><h2>${e.status===403?'Нет доступа':'Документ не открылся'}</h2><p>${esc(e.message)}</p><a class="btn btn-oo btn-sm" href="/account?tab=nb">В блокнот</a></div>`;nbSt('');return}
+ if(share)history.replaceState(null,'',location.pathname);
+ NB.docMeta=meta;try{await nbLoad()}catch(e){box.innerHTML=`<p class="muted">${esc(e.message)}</p>`;return}if(!$('#nbBox')||NB.cur!=='doc:'+id)return;
+ const pr=meta.pid&&(S.projects||[]).find(x=>x.id===meta.pid),back=$('#docBack');
+ if(back){if(meta.pid){back.href='/project/'+meta.pid+'?v=docs';back.textContent='← Документы проекта'}else{const own=NB.list.find(x=>x.sid===id);if(own){back.href=nbHref(own);back.textContent='← В моём блокноте'}}}
+ const mine=NB.list.find(x=>x.sid===id),act=$('#docAct');
+ const drawAct=()=>{if(!act)return;act.innerHTML=`${meta.role==='edit'?`<button type="button" class="btn btn-oo btn-sm" data-docshare="${id}">👥 Доступ</button>`:'<span class="tag">Только чтение</span>'}${!meta.pid&&!NB.list.find(x=>x.sid===id)&&nbOpen()?`<button type="button" class="btn btn-oo btn-sm" data-docadd="${id}" title="Документ появится в дереве заметок, на графе и в поиске">＋ В мой блокнот</button>`:''}${meta.owner===S.myLogin||S.admin?`<button type="button" class="link small au-bad" data-docdel="${id}">Удалить</button>`:''}`};drawAct();
+ const conn=nbConnect(id,share,{role:r=>{meta.role=r;if(NB.api&&NB.api.setReadOnly)NB.api.setReadOnly(r==='view');if(NB.mm)NB.mm.setReadOnly(r==='view');drawAct()},error:(e,code)=>{if(code===404||code===403)box.insertAdjacentHTML('afterbegin',`<p class="nb-off">${esc(e)}</p>`)}});NB.prov=conn.prov;NB.ydoc=conn.ydoc;
+ const setTitle=t=>{document.title=(t||'Без названия')+' — '+D.brand;meta.title=t;const m=NB.list.find(x=>x.sid===id);if(m&&m.title!==t){m.title=t;nbSave();$$(`a[data-nid="${m.id}"] span`).forEach(a=>a.textContent=t||'Без названия')}};
+ setTitle(meta.title);
+ const push=(t,txt,links,tags)=>{if(meta.role!=='edit')return;clearTimeout(NB.metaT);NB.metaT=setTimeout(()=>api('/api/docs/'+id+'/meta',{title:t,txt:(txt||'').slice(0,400),links,tags}).catch(()=>{}),2500)};
+ if(meta.kind==='canvas'){let tpl=null;try{tpl=sessionStorage.getItem('latisha_cvtpl_'+id)}catch{}if(tpl&&meta.role==='edit')conn.prov.on('synced',()=>{try{sessionStorage.removeItem('latisha_cvtpl_'+id)}catch{}if(!conn.ydoc.getMap('cvn').size)LatNB.canvasToY(conn.ydoc,LatNB.canvasTemplate(tpl))});NB.mm=nbCvMount(box,{ydoc:conn.ydoc,prov:conn.prov,ro:meta.role==='view',title:meta.title||'',
+   onTitle:t=>{if(t!==meta.title){setTitle(t);push(t,meta._txt||'',meta._links||[],[])}},
+   onChange:cv=>{const m=NB.list.find(x=>x.sid===id);if(m){m.cv=cv;m.at=Date.now();nbSave()}meta._txt=LatNB.canvasText(cv);meta._links=[...new Set(cv.nodes.filter(x=>x.type==='file'&&x.file).map(x=>x.file))];push(meta.title,meta._txt,meta._links,[])}});nbRailDraw();return}
+ NB.api=LatNB.mount(box,{collab:{ydoc:conn.ydoc,provider:conn.prov,user:nbMe()},readOnly:meta.role==='view',upload:nbUpload,toast,notes:()=>nbLinkList('doc:'+id),openNote:h=>{LOC.hash=h},refTitle:nbRefTitle,importMd:true,titlePh:'Название документа',
+  exportDoc:(k,a)=>nbExport(k,a.getJSON(),a.title()||meta.title||'Документ'),onPeople:nbPeople,canvasFromNote:nbOpen()?nbCanvasFromNote:null,
+  createNote:nbOpen()?async t=>{const x=nbCreate(t);toast('Заметка «'+t+'» создана в твоём блокноте');return{title:t,href:nbHref(x)}}:null,
+  onChange:(doc,t)=>{if(t!==meta.title)setTitle(t);const txt=nbText(doc),m=NB.list.find(x=>x.sid===id);if(m){m.doc=doc;m.txt=txt;m.at=Date.now();nbSave()}push(t,txt,LatNB.docLinks(doc),nbTagsOf({txt}));const ol=$('#nbOl');if(ol)ol.innerHTML=owOutline()}});
+ nbRailDraw()}
+document.addEventListener('click',async e=>{let b;
+ if(b=e.target.closest('[data-docshare]')){e.preventDefault();nbShareDlg(b.dataset.docshare,NB.docMeta&&NB.docMeta.title);return}
+ if(b=e.target.closest('[data-docadd]')){e.preventDefault();const id=b.dataset.docadd,m=NB.docMeta||{};const n=nbNew({title:m.title||'',doc:null,f:''});n.sid=id;n.so=m.owner;if(m.kind==='canvas'){n.kind='canvas';n.cv=NB.mm?NB.mm.getJSON():{nodes:[],edges:[]}}else if(NB.api){n.doc=NB.api.getJSON();n.txt=nbText(n.doc)}nbSave();nbTreeRedraw();b.remove();toast('Документ добавлен в твой блокнот: он в дереве заметок, на графе и в поиске');return}
+ if(b=e.target.closest('[data-docdel]')){e.preventDefault();if(!confirm('Удалить документ для всех? Его больше никто не откроет.'))return;try{await api('/api/docs/'+b.dataset.docdel+'/delete',{});const id=b.dataset.docdel;NB.list=NB.list.filter(x=>x.sid!==id);nbSave();toast('Документ удалён');const pid=NB.docMeta&&NB.docMeta.pid;LOC.hash=pid?'/project/'+pid+'?v=docs':'/account?tab=nb'}catch(x){toast(x.message)}}});
+
+/* ---------- вкладка «Документы» в проекте ---------- */
+function wsDocs(){if(WS.demo)return '<div class="card pad"><p class="muted">В демо-проекте документов нет. Создай свой проект — и пишите документы и рисуйте холсты вместе с командой.</p></div>';
+ return `<div class="ws-nb ws-dnb"><button type="button" class="btn btn-o btn-sm" data-wsdocnew="note">＋ Документ</button><button type="button" class="btn btn-oo btn-sm" data-wsdocnew="canvas">＋ Холст</button><button type="button" class="btn btn-oo btn-sm" data-wsdocnew="canvas" data-tpl="kanban">＋ Канбан</button><span class="small muted">Пишите вместе в реальном времени, как в Google Docs: видно, кто где редактирует</span></div><div id="wsDocsL">${WS.docs&&WS.docs.pid===WS.p.id?wsDocsList(WS.docs.list):'<p class="muted">Загружаем документы…</p>'}</div>`}
+const wsDocsList=list=>list.length?`<div class="ws-docs">${list.map(d=>`<a class="ws-doc" href="/doc/${d.id}"><i>${d.kind==='canvas'?'◫':'📄'}</i><b>${esc(d.title||'Без названия')}</b><span>${d.txt?esc(d.txt.slice(0,110)):d.kind==='canvas'?'Холст':'Пустой документ'}</span><small>${d.at?esc(fmtDT(d.at)):''}${d.by?' · '+esc(wsName(d.by)):''}${d.online&&d.online.length?` · <em>сейчас: ${d.online.map(l=>esc(wsName(l))).join(', ')}</em>`:''}</small></a>`).join('')}</div>`:'<div class="card pad ws-dempty"><p><b>Документов пока нет.</b> Здесь живут общие тексты проекта: план, протоколы встреч, черновик презентации, холсты и канбан-доски. Всё, что пишет один, сразу видят остальные.</p></div>';
+async function wsDocsLoad(){if(WS.demo||!WS.p)return;if(!nbDocsOn()){const l=$('#wsDocsL');if(l)l.innerHTML='<p class="muted">Документы проекта хранятся на сервере, а он сейчас не отвечает.</p>';return}
+ if(WS.docs&&WS.docs.pid===WS.p.id&&Date.now()-WS.docs.at<8000)return;
+ try{const r=await api('/api/docs?pid='+encodeURIComponent(WS.p.id));WS.docs={pid:WS.p.id,list:r.docs||[],at:Date.now()};const l=$('#wsDocsL');if(l&&WS.tab==='docs')l.innerHTML=wsDocsList(WS.docs.list)}catch(e){const l=$('#wsDocsL');if(l)l.innerHTML=`<p class="muted">${esc(e.message)}</p>`}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-wsdocnew]');if(!b||!WS.p)return;e.preventDefault();if(!nbDocsOn()){toast('Сервер сайта сейчас не отвечает');return}b.disabled=true;
+ try{const tpl=b.dataset.tpl||'';const r=await api('/api/docs',{title:tpl==='kanban'?'Канбан-доска':'',kind:b.dataset.wsdocnew,pid:WS.p.id});if(tpl)try{sessionStorage.setItem('latisha_cvtpl_'+r.doc.id,tpl)}catch{}WS.docs=null;LOC.hash='/doc/'+r.doc.id}catch(x){toast(x.message);b.disabled=false}});
+
 document.addEventListener('click',e=>{let b;
  if(b=e.target.closest('[data-nbnew]')){e.preventDefault();if(!nbOpen())return;const n=nbNew({f:b.dataset.nbnew||''});LOC.hash='/account?tab=nb&n='+n.id;return}
  if(b=e.target.closest('[data-nbgo]')){NB.api&&NB.api.focusPos(+b.dataset.nbgo);return}
- if(b=e.target.closest('[data-nbdel]')){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Точно удалить?';return}NB.list=NB.list.filter(x=>x.id!==b.dataset.nbdel);nbSave();if(!NB.list.length)nbNew();LOC.hash='/account?tab=nb&n='+NB.list[0].id;return}
+ if(b=e.target.closest('[data-nbdel]')){const n=NB.list.find(x=>x.id===b.dataset.nbdel);if(!n)return;if(!b.dataset.arm){b.dataset.arm=1;b.lastChild.textContent=n.sid&&nbOwns(n)?'Удалить для всех?':'Точно удалить?';return}
+  if(n.sid&&nbDocsOn()){if(nbOwns(n)){if(!confirm('Это общая заметка. Удалить её для всех, кому ты давал ссылку?'))return;api('/api/docs/'+n.sid+'/delete',{}).catch(x=>toast(x.message))}else api('/api/docs/'+n.sid+'/leave',{}).catch(()=>{})}
+  NB.list=NB.list.filter(x=>x.id!==n.id);nbSave();if(!NB.list.length)nbNew();LOC.hash='/account?tab=nb&n='+NB.list[0].id;return}
  if(b=e.target.closest('[data-nbtake]')){e.preventDefault();nbTake(b)}});
 document.addEventListener('change',e=>{if(e.target.id!=='nbF')return;const n=NB.list.find(x=>x.id===NB.cur);if(!n)return;if(e.target.value==='__new'){const d=nbDirNew();if(!d){e.target.value=n.f||'';return}n.f=d.id;nbSave();rerender();toast('Папка «'+d.name+'» создана, заметка в ней');return}n.f=e.target.value;nbSave();$$('#nbQ').forEach(i=>{const k=i.closest('.ow-kids, .nb-mk');if(k)k.innerHTML=nbTreeKids()});toast('Заметка перенесена: '+nbFName(n.f))});
 document.addEventListener('input',e=>{if(e.target.id!=='nbQ')return;NB.q=e.target.value;const pos=e.target.selectionStart;$$('#nbQ').forEach(i=>{const k=i.closest('.ow-kids, .nb-mk');if(k){k.innerHTML=nbTreeKids()}});const ni=$$('#nbQ').find(i=>i.closest('.ow-l'))||$('#nbQ');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos)}catch{}}});
 
 /* перенос или копия выделенного текста в другую заметку */
-function nbAppend(cur,id,nodes,html,move){let t=id?NB.list.find(x=>x.id===id):null;
+function nbAppend(cur,id,nodes,html,move){let t=id?NB.list.find(x=>x.id===id):null;if(t&&t.sid){toast('Это общая заметка: открой её и вставь текст там, чтобы правку увидели все');return false}if(id&&String(id).startsWith('doc:')){toast('Переносить можно только в свои заметки');return false}
  if(!t){t=nbNew({doc:html,f:cur.f||'',title:''});}
  else{if(t.doc&&typeof t.doc==='object'){t.doc.content=[...(t.doc.content||[]),...nodes]}else t.doc=(t.doc||'')+html;t.at=Date.now();t.txt=nbText(t.doc)}
  t.txt=nbText(t.doc);nbSave();
