@@ -11,7 +11,7 @@ import BubbleMenu from '@tiptap/extension-bubble-menu';
 import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import { DOMSerializer } from '@tiptap/pm/model';
-import { Spoiler, Callout, Chart, Gallery, Tags, tableData, chartSvg } from './ext.js';
+import { Spoiler, Callout, Chart, Gallery, Tags, tableData, chartSvg, TOTAL_RE } from './ext.js';
 import { SlashMenu, WikiLinks, slashItems } from './menus.js';
 import { toMd, mdToHtml, looksMd } from './md.js';
 import { esc, num, fmtNum, plural, HL, CALLOUTS, shrink, download, safeName } from './util.js';
@@ -264,11 +264,13 @@ export function mount(box, o = {}) {
   // ---------- таблицы: итог и диаграмма ----------
   const curTable = () => { const $f = ed.state.selection.$from; for (let d = $f.depth; d > 0; d--) if ($f.node(d).type.name === 'table') return { node: $f.node(d), pos: $f.before(d) }; return null; };
   function tableSum() {
-    const t = curTable(); if (!t) return; const rows = []; t.node.forEach(r => rows.push(r)); const cols = rows[0].childCount, sums = [];
+    // одна служебная строка «Итого»: старые итоги не входят в сумму и заменяются новой строкой
+    const t = curTable(); if (!t) return; const all = []; t.node.forEach(r => all.push(r));
+    const isTot = r => TOTAL_RE.test((r.firstChild ? r.firstChild.textContent : '').trim()), rows = [all[0], ...all.slice(1).filter(r => !isTot(r))], cols = rows[0].childCount, sums = [];
     for (let c = 1; c < cols; c++) { let s = 0, any = false; rows.slice(1).forEach(r => { const v = c < r.childCount ? num(r.child(c).textContent) : null; if (v !== null) { s += v; any = true; } }); sums.push(any ? fmtNum(s) : ''); }
     const S = ed.schema, bold = [S.marks.bold.create()];
     const row = S.nodes.tableRow.create(null, [S.nodes.tableCell.create(null, S.nodes.paragraph.create(null, S.text('Итого', bold))), ...sums.map(v => S.nodes.tableCell.create(null, v ? S.nodes.paragraph.create(null, S.text(v, bold)) : S.nodes.paragraph.create()))]);
-    ed.view.dispatch(ed.state.tr.insert(t.pos + t.node.nodeSize - 1, row)); ed.commands.focus();
+    ed.view.dispatch(ed.state.tr.replaceWith(t.pos, t.pos + t.node.nodeSize, t.node.type.create(t.node.attrs, [...rows, row]))); ed.commands.focus();
   }
   function tableChart() {
     const t = curTable(); if (!t) return; const d = tableData(t.node);

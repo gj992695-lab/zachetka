@@ -220,7 +220,14 @@ export function mountCanvas(box, o) {
   const delSel = () => { if (ro) return; const ids = [...sel]; if (!ids.length && !selE) return; tx(() => { ids.forEach(id => { YN.delete(id); YE.forEach((m, eid) => { if (m.get('f') === id || m.get('t') === id) YE.delete(eid); }); }); if (selE) YE.delete(selE); }); sel.clear(); selE = null; undo.stopCapturing(); render(); };
 
   // ---------- камера ----------
-  const applyCam = () => { pane.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; view.style.backgroundPosition = `${cam.x}px ${cam.y}px`; let gs = GRID * cam.k; while (gs < 14) gs *= 2; view.style.backgroundSize = `${gs}px ${gs}px`; $('.cv-pct').textContent = Math.round(cam.k * 100) + '%'; placeSelBar(); };
+  const applyCam = () => { pane.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; view.style.backgroundPosition = `${cam.x}px ${cam.y}px`; let gs = GRID * cam.k; while (gs < 14) gs *= 2; view.style.backgroundSize = `${gs}px ${gs}px`; $('.cv-pct').textContent = Math.round(cam.k * 100) + '%'; placeSelBar(); camSave(); };
+  // масштаб и место на холсте запоминаются для этого пользователя и этого холста
+  const CAMK = o.camKey ? 'latisha_cvcam_' + o.camKey : ''; let camT = 0;
+  const camSave = () => { if (!CAMK || !userCam) return; clearTimeout(camT); camT = setTimeout(() => { try { localStorage.setItem(CAMK, JSON.stringify({ x: Math.round(cam.x), y: Math.round(cam.y), k: +cam.k.toFixed(3), w: view.clientWidth })); } catch {} }, 400); };
+  const camLoad = () => { if (!CAMK) return false; try { const c = JSON.parse(localStorage.getItem(CAMK) || 'null'); if (!c || !(c.k > 0)) return false; const dx = (view.clientWidth - (c.w || view.clientWidth)) / 2; cam = { x: c.x + dx, y: c.y, k: c.k }; userCam = true; applyCam(); return true; } catch { return false; } };
+  // узкий экран: вместо всей доски в 30% — первая колонка в читаемом масштабе, остальные листаются вбок
+  const firstFit = ids => { if (camLoad()) return; const vw = view.clientWidth, b = bounds(ids); zoomTo(b, 1); if (vw > 700 || cam.k >= 0.6) return; const g = ids.map(i => data[i]).filter(n => n && n.type === 'group').sort((a, c) => a.x - c.x || a.y - c.y)[0];
+    const t = g || ids.map(i => data[i]).filter(Boolean).sort((a, c) => a.y - c.y || a.x - c.x)[0]; if (!t) return; const pad = 14; cam.k = Math.max(0.6, Math.min(1, (vw - pad * 2) / t.w)); cam.x = pad - t.x * cam.k; cam.y = 70 - t.y * cam.k; applyCam(); };
   const toWorld = (cx, cy) => { const r = view.getBoundingClientRect(); return [(cx - r.left - cam.x) / cam.k, (cy - r.top - cam.y) / cam.k]; };
   const bounds = ids => { const a = (ids || Object.keys(data)).map(i => data[i]).filter(Boolean); if (!a.length) return null; return { x1: Math.min(...a.map(n => n.x)), y1: Math.min(...a.map(n => n.y)), x2: Math.max(...a.map(n => n.x + n.w)), y2: Math.max(...a.map(n => n.y + n.h)) }; };
   const zoomTo = (b, max = 1) => { const vw = view.clientWidth, vh = view.clientHeight; if (!b || !vw) { cam = { x: vw / 2, y: vh / 2, k: 1 }; applyCam(); return; } const pad = Math.min(80, vw * 0.06); cam.k = Math.max(0.1, Math.min(max, Math.min((vw - pad * 2) / Math.max(1, b.x2 - b.x1), (vh - pad * 2 - 90) / Math.max(1, b.y2 - b.y1)))); cam.x = vw / 2 - (b.x1 + b.x2) / 2 * cam.k; cam.y = (vh - 50) / 2 - (b.y1 + b.y2) / 2 * cam.k; applyCam(); };
@@ -260,7 +267,7 @@ export function mountCanvas(box, o) {
     });
     renderEdges(); drawPeers(); placeSelBar(); syncTools();
     $('.cv-empty').hidden = ids.length > 0 || ro;
-    if (!fitted && view.clientWidth) { fitted = true; ids.length ? zoomTo(bounds(), 1) : (cam = { x: view.clientWidth / 2, y: view.clientHeight / 2 - 30, k: 1 }, applyCam()); }
+    if (!fitted && view.clientWidth) { fitted = true; ids.length ? firstFit(ids) : (cam = { x: view.clientWidth / 2, y: view.clientHeight / 2 - 30, k: 1 }, applyCam()); }
   }
   function renderEdges() {
     const ids = Object.keys(edges), cols = new Set();
@@ -474,7 +481,7 @@ export function mountCanvas(box, o) {
     const [wx, wy] = toWorld(e.clientX, e.clientY);
     if (prov && Date.now() - lastPt > 60) { lastPt = Date.now(); pushAw([Math.round(wx), Math.round(wy)]); }
     if (!drag) return;
-    if (drag.kind === 'pinch') { if (ptrs.size < 2) return; const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = view.getBoundingClientRect(); const k = Math.max(0.1, Math.min(3, drag.k * d / drag.d)), cx = (a[0] + b[0]) / 2 - r.left, cy = (a[1] + b[1]) / 2 - r.top, ox = drag.cx - r.left, oy = drag.cy - r.top; cam.k = k; cam.x = cx - (ox - drag.cam.x) * k / drag.k; cam.y = cy - (oy - drag.cam.y) * k / drag.k; applyCam(); return; }
+    if (drag.kind === 'pinch') { if (ptrs.size < 2) return; userCam = true; const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = view.getBoundingClientRect(); const k = Math.max(0.1, Math.min(3, drag.k * d / drag.d)), cx = (a[0] + b[0]) / 2 - r.left, cy = (a[1] + b[1]) / 2 - r.top, ox = drag.cx - r.left, oy = drag.cy - r.top; cam.k = k; cam.x = cx - (ox - drag.cam.x) * k / drag.k; cam.y = cy - (oy - drag.cam.y) * k / drag.k; applyCam(); return; }
     if (drag.kind === 'pan') { const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy; if (Math.abs(dx) + Math.abs(dy) > 3) { drag.moved = true; userCam = true; } cam.x = drag.cam.x + dx; cam.y = drag.cam.y + dy; applyCam(); return; }
     if (drag.kind === 'move') {
       let dx = wx - drag.sx, dy = wy - drag.sy; if (!drag.moved && Math.hypot(dx, dy) * cam.k < 3) return; drag.moved = true; selBar.hidden = true;
@@ -586,7 +593,7 @@ export function mountCanvas(box, o) {
     if (ro) return; closeCtx(); ctxAt = toWorld(e.clientX, e.clientY); const eg = tg && tg.closest && tg.closest('[data-eid]');
     let items;
     if (eg && !id) { selectEdge(eg.dataset.eid); items = [['elabel', 'text2', 'Подпись'], ['edir', 'redo', 'Развернуть направление'], ['eends', 'edge', 'Стрелки: одна, обе, без'], ['edel', 'trash', 'Удалить стрелку']]; }
-    else if (id) { if (!sel.has(id)) select([id]); const n = data[id]; items = [...(n.type === 'text' || n.type === 'link' ? [['edit', 'pen', 'Изменить']] : []), ...(n.type === 'group' ? [['gadd', 'plus', 'Добавить карточку'], ['edit', 'pen', 'Переименовать']] : []), ...(n.type === 'file' ? [['open', 'open', 'Открыть заметку']] : []), ...(n.type === 'text' && o.textToNote ? [['tonote', 'note', 'Сделать заметкой в блокноте']] : []), ...(n.type !== 'group' ? [['group', 'col', 'Объединить в колонку']] : []), ['dup', 'dup', 'Дублировать'], ['copy', 'dup', 'Копировать'], ['front', 'up', 'На передний план'], ['del', 'trash', 'Удалить']]; }
+    else if (id) { if (!sel.has(id)) select([id]); const n = data[id]; items = [...(n.type === 'text' || n.type === 'link' ? [['edit', 'pen', 'Изменить']] : []), ...(n.type === 'group' ? [['gadd', 'plus', 'Добавить карточку'], ['edit', 'pen', 'Переименовать']] : []), ...(n.type === 'file' ? [['open', 'open', 'Открыть заметку']] : []), ...(n.type === 'text' && o.textToNote ? [['tonote', 'note', 'Сделать заметкой в блокноте']] : []), ...(n.type === 'text' && o.toTask ? [['totask', 'check', 'Создать задачу проекта']] : []), ...(n.type !== 'group' ? [['group', 'col', 'Объединить в колонку']] : []), ['dup', 'dup', 'Дублировать'], ['copy', 'dup', 'Копировать'], ['front', 'up', 'На передний план'], ['del', 'trash', 'Удалить']]; }
     else items = [['ntext', 'text', 'Карточка'], ['ngroup', 'col', 'Колонка'], ['nfile', 'note', 'Заметка из блокнота'], ['nimg', 'image', 'Картинка'], ['nlink', 'link', 'Ссылка'], ...(clip ? [['paste', 'down', 'Вставить']] : []), ['all', 'grid', 'Выделить всё'], ['fit', 'fit', 'Показать всё']];
     ctxEl = document.createElement('div'); ctxEl.className = 'nb-ctx cv-ctx'; ctxEl.innerHTML = items.map(([k, ic, t]) => `<button type="button" data-cm="${k}" class="nbs-i${k === 'del' || k === 'edel' ? ' cv-cdel' : ''}">${px(ic, 'cv-ci')}<span>${t}</span></button>`).join('');
     view.appendChild(ctxEl); const r = view.getBoundingClientRect(); ctxEl.style.left = Math.min(e.clientX - r.left, r.width - 250) + 'px'; ctxEl.style.top = Math.min(e.clientY - r.top, r.height - ctxEl.offsetHeight - 8) + 'px';
@@ -594,7 +601,7 @@ export function mountCanvas(box, o) {
   function ctxRun(k) {
     closeCtx(); const at = ctxAt, ids = [...sel];
     ({ ntext: () => create('text', at), nfile: () => addFile(at), nimg: () => pickImages(at), nlink: () => addLink(at), ngroup: () => { const id = create('group', at, { label: 'Новая колонка', w: 300, h: 420 }); if (id) renameGroup(id); }, paste: () => pasteClip(clip, at), all: () => select(Object.keys(data)), fit,
-      gadd: () => addToGroup(ids[0], ctxAt[1]), edit: () => edit(ids[0]), open: () => o.openNote && o.openNote(data[ids[0]].file), tonote: () => selBtn('tonote'), group: groupSel, dup: () => pasteClip(copySel()), copy: () => { copySel(); toast('Скопировано: вставь Ctrl+V'); }, del: delSel,
+      gadd: () => addToGroup(ids[0], ctxAt[1]), edit: () => edit(ids[0]), open: () => o.openNote && o.openNote(data[ids[0]].file), tonote: () => selBtn('tonote'), totask: () => { const n = data[ids[0]]; if (n && o.toTask) o.toTask(String(n.text || '').trim(), ids[0]); }, group: groupSel, dup: () => pasteClip(copySel()), copy: () => { copySel(); toast('Скопировано: вставь Ctrl+V'); }, del: delSel,
       front: () => { const z = Math.max(0, ...Object.values(data).map(n => n.z || 0)) + 1; tx(() => ids.forEach(id => YN.get(id) && YN.get(id).set('z', z))); },
       elabel: () => selBtn('label'), edir: () => selBtn('dir'), eends: () => selBtn('ends'), edel: delSel })[k]?.();
   }

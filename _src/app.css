@@ -2998,11 +2998,11 @@ img[src*="/ste_d_king."],img[src*="/ste_army."]{image-rendering:auto!important}
 .nb-shb{display:inline-flex;align-items:center;gap:7px}.nb-shb .px,[data-docshare] .px{width:14px;height:14px}[data-docshare]{display:inline-flex;align-items:center;gap:7px}
 .nb-more .px{width:16px;height:16px}
 .nb-ddm2 .px{width:15px;height:15px;color:var(--ink-2)}.nb-ddm2 .nb-delb .px{color:#C0392B}.nb-ddm2>a,.nb-ddm2>button{gap:10px}.nb-ddm2 span{flex:1;text-align:left}
-.nb-newm{min-width:290px;padding:6px}.nb-newm>button:not(.nb-newi){min-height:54px;gap:12px!important}.nb-newm .ow-ic{width:34px;height:34px;border-radius:9px;flex:none}.nb-newm span:not(.ow-ic){display:flex;flex-direction:column;gap:1px}.nb-newm b{font:600 15px/1.2 var(--font)}.nb-newm small{font-size:12.5px;color:var(--ink-2)}
+.nb-ddm2.nb-newm{min-width:290px;padding:6px}.nb-ddm2.nb-newm>button:not(.nb-newi){min-height:54px;gap:12px!important}.nb-ddm2.nb-newm .ow-ic{width:34px;height:34px;border-radius:9px;flex:none}.nb-ddm2.nb-newm span:not(.ow-ic){display:flex;flex-direction:column;gap:1px}.nb-ddm2.nb-newm b{font:600 15px/1.2 var(--font)}.nb-ddm2.nb-newm small{font-size:12.5px;color:var(--ink-2)}
 .nbs-i .px{width:15px;height:15px;color:var(--ink-2);margin-right:4px}
 .nb-sw .nbs-i span{display:inline-flex;align-items:center;gap:8px}
 .ws-doc i.ow-ic{grid-row:span 3;width:34px;height:34px;border-radius:9px}
-.nb-newm span:not(.ow-ic){align-items:flex-start;text-align:left}.nb-newm>button{justify-content:flex-start;text-align:left}
+.nb-ddm2.nb-newm span:not(.ow-ic){align-items:flex-start;text-align:left}.nb-ddm2.nb-newm>button{justify-content:flex-start;text-align:left}
 .cv-cols{left:0!important;transform:none}
 /* расписание группы: староста публикует, студент правит своё */
 .sc2-ev.ovr{background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--c) 12%,transparent) 7px 9px)}
@@ -3058,3 +3058,41 @@ img[src*="/ste_d_king."],img[src*="/ste_army."]{image-rendering:auto!important}
 .ctl-c{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fffaf6}
 .ctl-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orange,#EF7E44);color:#fff;font-weight:700;font-size:13px;margin-top:2px}
 .ctl-l{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.ctl-l b{font-size:15px}.ctl-l select{width:100%}
+/* «Добавить срок» в кабинете */
+.dl-fa{grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 150px auto;align-items:center;margin:4px 0 14px}
+.dl-fa select{min-height:44px;font-size:15px;border:1.5px solid #E2D8D1;border-radius:12px;padding:6px 10px;background:#fff;width:100%;min-width:0}
+@media(max-width:760px){.dl-fa{grid-template-columns:1fr 1fr}.dl-fa select,.dl-fa input[name=t]{grid-column:1/-1}}
+.md-l li .x{border:0;background:none;font-size:20px;line-height:1;color:#9A8E86;cursor:pointer;padding:4px 8px;border-radius:8px}
+.md-l li .x:hover{background:#F3ECE7;color:#B23B2E}
+.wsd-o{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid #E7DDD5;border-radius:12px;margin-top:8px;cursor:pointer}
+.wsd-o:has(input:checked){border-color:var(--ink,#2B2B2B);background:#FBF7F3}
+.wsd-o input{margin-top:3px}.wsd-o span{display:grid;gap:2px}
+.wk-dban{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0;border:1.5px dashed #E0A458;background:#FFF8EE}
+.wk-dban .row{margin-left:auto;display:flex}
+.wk-dst{margin:6px 0 0;min-height:1em}
+.ws-late{display:grid;gap:6px;padding:10px 12px;margin:10px 0;border-radius:12px;background:#FFF4E5;border:1.5px solid #E9B872}
+.mp-dz{border:1.5px dashed transparent;border-radius:14px;padding:6px;margin:-6px;transition:border-color .15s,background .15s}
+.mp-dz:focus-visible,.mp-dz.mp-over{border-color:#C9A27E;background:#FFF8F0;outline:0}
+.cat-sg{text-align:center;margin:-4px 0 12px;font-size:15px}.cat-sg .link{font-weight:700}
+.wall-l{list-style:none;padding:0;margin:6px auto 12px;max-width:420px;text-align:left;display:grid;gap:6px}.wall-l li{display:grid;padding:8px 12px;border-radius:12px;background:#F7F1EC}
+.nb-ptag{margin-left:8px;font-size:12px}
+/* проект на телефоне: чат во второй вкладке, редкие разделы в «Ещё», действия — в меню ⋯ */
+.ws-actm,.ws-tsel{display:none}
+@media(max-width:760px){
+ .ws-h{position:relative}
+ .ws-actd{display:none}
+ .ws-actm{display:block;position:absolute;top:0;right:0}
+ .ws-actm>summary{list-style:none;min-width:40px;font-size:18px;line-height:1}
+ .ws-actm>summary::-webkit-details-marker{display:none}
+ .ws-actl{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:6px;padding:10px;background:var(--card,#fff);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);min-width:200px}
+ .ws-h>div:first-child{padding-right:48px}
+ .ws-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto}
+ .ws-tabs .ws-tx{display:none}
+ .ws-tabs .tab[data-wstab=board]{order:1}.ws-tabs .tab[data-wstab=chat]{order:2}.ws-tabs .tab[data-wstab=docs]{order:3}
+ .ws-tsel{display:block;order:4;flex:none;border:1.5px solid #E2D8D1;border-radius:999px;padding:6px 10px;background:#fff;font:inherit;font-size:14px}
+ .ws-tsel.on{border-color:var(--ink,#2B2B2B);font-weight:700}
+}
+.ch-menu{position:fixed;z-index:300;display:grid;min-width:190px;padding:6px;background:var(--card,#fff);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.2)}
+.ch-menu button{border:0;background:none;text-align:left;font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.ch-menu button:hover,.ch-menu button:focus-visible{background:#F3ECE7;outline:0}
+#wsChatL .ws-mb,#dmL .ws-mb{cursor:pointer}

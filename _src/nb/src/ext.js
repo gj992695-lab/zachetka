@@ -27,10 +27,11 @@ export const Callout = Node.create({
 });
 
 // данные таблицы → ряды для диаграммы: первая строка — названия, первый столбец — подписи
+export const TOTAL_RE = /^(итого|итог|всего|сумма|σ.*)$/i;
 export function tableData(table) {
   const rows = []; table.forEach(r => { const c = []; r.forEach(cell => c.push(cell.textContent.trim())); rows.push(c); });
   if (rows.length < 2) return null;
-  const head = rows[0], body = rows.slice(1).filter(r => r.some(x => x) && !/^(итого|всего|сумма)$/i.test((r[0] || '').trim()));
+  const head = rows[0], body = rows.slice(1).filter(r => r.some(x => x) && !TOTAL_RE.test((r[0] || '').trim()));
   const series = head.slice(1).map((n, i) => ({ name: n || `Ряд ${i + 1}`, vals: body.map(r => num(r[i + 1])) })).filter(s => s.vals.some(v => v !== null));
   return series.length ? { labels: body.map(r => r[0] || ''), series } : null;
 }
@@ -74,7 +75,20 @@ export function chartSvg(kind, data, title) {
 
 export const Chart = Node.create({
   name: 'chart', group: 'block', atom: true, draggable: true, selectable: true,
-  addAttributes() { return { kind: { default: 'bar' }, title: { default: '' }, data: { default: null } }; },
+  addAttributes() { return { kind: { default: 'bar' }, title: { default: '' }, data: { default: null }, link: { default: true } }; },
+  // диаграмма привязана к ближайшей таблице выше: правка чисел сразу меняет диаграмму и её экспорт
+  addProseMirrorPlugins() {
+    return [new Plugin({ key: new PluginKey('nbChartLink'), appendTransaction: (trs, _o, st) => {
+      if (!trs.some(t => t.docChanged)) return null; let last = null, tr = null;
+      st.doc.descendants((n, pos) => {
+        if (n.type.name === 'table') { last = n; return false; }
+        if (n.type.name === 'chart') { if (n.attrs.link !== false && last) { const d = tableData(last); if (d && JSON.stringify(d) !== JSON.stringify(n.attrs.data)) { tr = tr || st.tr; tr.setNodeMarkup(pos, undefined, { ...n.attrs, data: d }); } } return false; }
+        return true;
+      });
+      if (tr) tr.setMeta('addToHistory', false);
+      return tr;
+    } })];
+  },
   parseHTML: () => [{ tag: 'figure[data-chart]', getAttrs: el => { try { return JSON.parse(el.getAttribute('data-chart')); } catch { return false; } } }],
   renderHTML: ({ node }) => ['figure', { 'data-chart': JSON.stringify(node.attrs), class: 'nb-ch' }],
   addNodeView() {
