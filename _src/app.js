@@ -1118,6 +1118,8 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='admF')r
  const err=(t,el)=>{er.hidden=false;er.textContent=t;if(el)el.focus()};
  if(!u||!pw)return err('Введи логин и пароль',u?f.p:f.u);
  if(!(window.crypto&&crypto.subtle))return err('Вход работает только по защищённому адресу https://');
+ /* на настоящем сайте вход только через сервер: локальный вход давал «пустую» сессию без доступа к Moodle, проектам и т. п. */
+ if(PROD_SITE){await API_READY;if(!API_ON){try{const r=await fetch(API+'/api/health',{cache:'no-store'});if(r.ok){API_ON=true;try{sessionStorage.removeItem('apiDown')}catch{}}}catch{}}if(API_ON){f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return}return err('Сервер сайта сейчас не отвечает. Подожди минуту и попробуй ещё раз')}
  if(await sha256(`${D.brand}|${u}|${pw}`)===ADM_H){S.adminSess=true;store.set('adminSess',true);setDemo('admin');shell();toast('Вход выполнен: режим администратора');LOC.hash='/';return}
  const l=u.toLowerCase().replace(/^@/,''),a=S.accs[l]||Object.values(S.accs).find(x=>x.tg&&x.tg.toLowerCase()==='@'+l);
  if(!a){const ap=appByLogin(l);if(ap&&ap.status==='pending')return err('Заявка ещё на проверке. Бот напишет в Telegram, когда администратор откроет доступ.');if(ap&&ap.status==='no')return err(`Заявку отклонили: ${ap.reason}. Подай новую через бота.`);return err('Такого логина нет. Зарегистрируйся через Telegram',f.u)}
@@ -1242,6 +1244,7 @@ const meFetch=async()=>{const em=window.__EM;window.__EM=null;if(em){const x=awa
 /* Проверка связи. Раньше при медленном ответе (сервер дома, первое TLS-соединение) таймаут 700 мс сам себя продлевал:
    сайт навсегда уходил в режим «без сервера» и показывал пустые оценки. Теперь «сервер лежит» — только при настоящей
    сетевой ошибке, а не по таймауту, и ждём ответа до 8 с (страница рисуется сразу, ожидание её не тормозит). */
+const PROD_SITE=/(^|\.)latisha\.ru$/.test(location.hostname);
 const API_READY=(async()=>{const down=Date.now()-apiDownAt()<60000,tmo=down?3000:8000,eh=window.__EH;window.__EH=null;let timedOut=false;
  if(eh){const x=await Promise.race([eh,new Promise(ok=>setTimeout(()=>ok('to'),tmo))]);timedOut=x==='to';API_ON=!!(x&&x.ok);if(x&&x.j)window.API_H=x.j;if(timedOut)eh.then(y=>{if(y&&y.ok&&!API_ON)apiLate(y.j)})}
  else try{const c=new AbortController(),tt=setTimeout(()=>{timedOut=true;c.abort()},tmo);const r=await fetch(API+'/api/health',{signal:c.signal});clearTimeout(tt);API_ON=r.ok;try{window.API_H=await r.json()}catch{}}catch{API_ON=false}
@@ -1251,6 +1254,8 @@ const API_READY=(async()=>{const down=Date.now()-apiDownAt()<60000,tmo=down?3000
   if(/^[0-9a-f]{20,64}$/.test(qk)){try{const r=await api('/api/magic',{k:qk});apiApply(r.token,r.user,go);return API_ON}catch(e){if(!apiTok())setTimeout(()=>toast(e.message||'Ссылка для входа не сработала'),500)}}}}
  if(!apiTok()&&ckGet()){store.set('apiTok',ckGet());try{const {user}=await api('/api/me');apiApply(apiTok(),user,LOC.hash)}catch(e){store.set('apiTok','');if(e.status===401)ckSet('')}return API_ON}
  if(apiTok()){try{const {user}=await meFetch();ckSet(apiTok());if(user.role!=='admin'){S.sub=user.sub||null}if(user.role!=='admin'&&S.auth&&S.tier!==(user.tier||0)){S.tier=user.tier||0;store.set('tier',S.tier)}}catch(e){if(e.status===401){store.set('apiTok','');store.set('apiRole','');ckSet('');if(S.adminSess){S.adminSess=false;store.set('adminSess',false);setDemo('guest')}else if(S.auth){setDemo('guest')}}}}
+ /* вход остался только в браузере (был сделан, пока сервер не отвечал) — на сервере такой сессии нет: просим войти заново */
+ if(PROD_SITE&&!apiTok()&&(S.adminSess||S.auth)){S.adminSess=false;store.set('adminSess',false);setDemo('guest');shell();setTimeout(()=>toast('Войди ещё раз: прошлый вход не дошёл до сервера'),300);LOC.hash='/login'}
  if(['register','login','forgot','admin'].includes((LOC.hash.replace(/^#/,'').split('/')[1]||'').split('?')[0]))rerender();return API_ON})();
 function apiErr(el,msg){if(!el)return toast(msg);el.hidden=false;el.textContent=msg}
 /* вход */
