@@ -1233,14 +1233,19 @@ const apiTok=()=>store.get('apiTok',''),apiRole=()=>store.get('apiRole','');
 const ckSet=t=>{try{document.cookie='lt_t='+(t||'')+';path=/;max-age='+(t?7776000:0)+';samesite=lax'+(location.protocol==='https:'?';secure':'')}catch{}};
 const ckGet=()=>{try{return (document.cookie.match(/(?:^|; )lt_t=([0-9a-f]{20,})/)||[])[1]||''}catch{return ''}};
 async function api(p,b,method){const t=apiTok();let r;try{r=await fetch(API+p,{method:method||(b?'POST':'GET'),headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined})}catch(e){throw Object.assign(new Error(navigator.onLine===false?'Нет интернета. Проверь подключение и попробуй ещё раз':'Сервер сайта не отвечает. Попробуй через минуту'),{status:0,net:1})}let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(j.error||(r.status>=500?'На сервере сайта ошибка. Попробуй через минуту':r.status===429?'Слишком много запросов подряд. Подожди минуту':'Не получилось выполнить запрос')),{status:r.status,data:j});return j}
-/* если сервер недавно не ответил, не ждём его по 2,5 с на каждой странице */
+/* сервер ответил уже после таймаута: один раз перезагружаем страницу, чтобы всё (вход, оценки, данные) пришло с сервера */
+function apiLate(j){try{sessionStorage.removeItem('apiDown');if(sessionStorage.getItem('apiLate'))return;sessionStorage.setItem('apiLate','1')}catch{}location.reload()}
+/* если сервер недавно не ответил, ждём его меньше */
 const apiDownAt=()=>{try{return +sessionStorage.getItem('apiDown')||0}catch{return 0}};
 /* /api/health и /api/me запускаются ещё из <head> страницы (window.__EH/__EM), пока качается этот файл: экономим 1–2 круга до сервера */
 const meFetch=async()=>{const em=window.__EM;window.__EM=null;if(em){const x=await em;if(x&&x.t===apiTok()){if(x.s===200&&x.j&&x.j.user)return x.j;if(x.s===401)throw Object.assign(new Error('401'),{status:401})}}return api('/api/me')};
-const API_READY=(async()=>{const tmo=Date.now()-apiDownAt()<60000?700:2500,eh=window.__EH;window.__EH=null;
- if(eh){const x=await Promise.race([eh,new Promise(ok=>setTimeout(()=>ok(null),tmo))]);API_ON=!!(x&&x.ok);if(x&&x.j)window.API_H=x.j}
- else try{const c=new AbortController();setTimeout(()=>c.abort(),tmo);const r=await fetch(API+'/api/health',{signal:c.signal});API_ON=r.ok;try{window.API_H=await r.json()}catch{}}catch{API_ON=false}
- try{API_ON?sessionStorage.removeItem('apiDown'):sessionStorage.setItem('apiDown',Date.now())}catch{}
+/* Проверка связи. Раньше при медленном ответе (сервер дома, первое TLS-соединение) таймаут 700 мс сам себя продлевал:
+   сайт навсегда уходил в режим «без сервера» и показывал пустые оценки. Теперь «сервер лежит» — только при настоящей
+   сетевой ошибке, а не по таймауту, и ждём ответа до 8 с (страница рисуется сразу, ожидание её не тормозит). */
+const API_READY=(async()=>{const down=Date.now()-apiDownAt()<60000,tmo=down?3000:8000,eh=window.__EH;window.__EH=null;let timedOut=false;
+ if(eh){const x=await Promise.race([eh,new Promise(ok=>setTimeout(()=>ok('to'),tmo))]);timedOut=x==='to';API_ON=!!(x&&x.ok);if(x&&x.j)window.API_H=x.j;if(timedOut)eh.then(y=>{if(y&&y.ok&&!API_ON)apiLate(y.j)})}
+ else try{const c=new AbortController(),tt=setTimeout(()=>{timedOut=true;c.abort()},tmo);const r=await fetch(API+'/api/health',{signal:c.signal});clearTimeout(tt);API_ON=r.ok;try{window.API_H=await r.json()}catch{}}catch{API_ON=false}
+ try{API_ON?(sessionStorage.removeItem('apiDown'),sessionStorage.removeItem('apiLate')):timedOut?0:sessionStorage.setItem('apiDown',Date.now())}catch{}
  if(!API_ON)return false;
  {const sp=new URLSearchParams(location.search),qk=sp.get('k');if(qk){sp.delete('k');const pth=location.pathname,go=/account/.test(pth)?'/account':'/';history.replaceState(null,'',pth+(sp.toString()?'?'+sp:''));LOC.cur=location.pathname+location.search;
   if(/^[0-9a-f]{20,64}$/.test(qk)){try{const r=await api('/api/magic',{k:qk});apiApply(r.token,r.user,go);return API_ON}catch(e){if(!apiTok())setTimeout(()=>toast(e.message||'Ссылка для входа не сработала'),500)}}}}
