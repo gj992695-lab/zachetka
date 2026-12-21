@@ -1099,6 +1099,7 @@ document.addEventListener('submit',e=>{const f=e.target;
 
 
 /* ===================== Доступ: гость по умолчанию, вход администратора ===================== */
+/* хеш админ-пароля больше не хранится в коде сайта: вход админа только через сервер */
 const ADM_H='';
 S.adminSess=store.get('adminSess',false);
 /* Один раз сбрасываем демо-доступ, оставшийся от старой версии с переключателем */
@@ -1121,7 +1122,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='admF')r
  if(!(window.crypto&&crypto.subtle))return err('Вход работает только по защищённому адресу https://');
  /* на настоящем сайте вход только через сервер: локальный вход давал «пустую» сессию без доступа к Moodle, проектам и т. п. */
  if(PROD_SITE){await API_READY;if(!API_ON){try{const r=await fetch(API+'/api/health',{cache:'no-store'});if(r.ok){API_ON=true;try{sessionStorage.removeItem('apiDown')}catch{}}}catch{}}if(API_ON){f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return}return err('Сервер сайта сейчас не отвечает. Подожди минуту и попробуй ещё раз')}
- if(await sha256(`${D.brand}|${u}|${pw}`)===ADM_H){S.adminSess=true;store.set('adminSess',true);setDemo('admin');shell();toast('Вход выполнен: режим администратора');LOC.hash='/';return}
+ if(ADM_H&&await sha256(`${D.brand}|${u}|${pw}`)===ADM_H){S.adminSess=true;store.set('adminSess',true);setDemo('admin');shell();toast('Вход выполнен: режим администратора');LOC.hash='/';return}
  const l=u.toLowerCase().replace(/^@/,''),a=S.accs[l]||Object.values(S.accs).find(x=>x.tg&&x.tg.toLowerCase()==='@'+l);
  if(!a){const ap=appByLogin(l);if(ap&&ap.status==='pending')return err('Заявка ещё на проверке. Бот напишет в Telegram, когда администратор откроет доступ.');if(ap&&ap.status==='no')return err(`Заявку отклонили: ${ap.reason}. Подай новую через бота.`);return err('Такого логина нет. Зарегистрируйся через Telegram',f.u)}
  if(a.h!==await sha256(`${D.brand}|${a.login||l}|${pw}`)){f.p.value='';return err('Неверный пароль',f.p)}
