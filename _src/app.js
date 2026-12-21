@@ -1428,7 +1428,10 @@ function teachSubjects(tid){return SUBJECTS.filter(s=>subjTeachers(s.id).include
 S.sDiff=new Proxy({},{get:(o,id)=>typeof id!=='string'?undefined:{lv:WLV[id]||0,note:''},set:()=>true,has:()=>true});
 function wApplyCatalog(){WLV={};SUBJECTS.forEach(s=>{const pg=WCAT.pages['subject:'+s.id];WLV[s.id]=lvFromScore(subjScore(s.id));s.topics=pg?(pg.topics||[]).map(t=>[t,'']):[];if(pg&&pg.title)s.wTitle=pg.title;const rt=WCAT.ratings['subject:'+s.id];S.reviews[s.id]=rt?Array(rt.n).fill({}):[]});
  TEACH.forEach(t=>{t.lv=lvFromScore(teachScore(t.id));const rt=WCAT.ratings['teacher:'+t.id];t.stars=rt&&rt.n?rt.avg.stars:0;t.nrev=rt?rt.n:0})}
-async function wRefreshCatalog(){try{WCAT=await WB.catalog();wApplyCatalog();const r=(LOC.hash.replace(/^#/,'').split('/')[1]||'').split('?')[0];if(['','subjects','teachers','home','subject','teacher'].includes(r)&&!document.querySelector('.te-ed'))rerender()}catch{}}
+/* каталог (оценки, темы) кешируется: пока сервер перезапускается, оценки не пропадают; при сбое — повтор */
+{const c=store.get('wcat',null);if(c&&c.pages&&c.ratings){WCAT=c;queueMicrotask(()=>{try{wApplyCatalog()}catch{}})}}
+let wCatTry=0;
+async function wRefreshCatalog(){try{WCAT=await WB.catalog();wCatTry=0;store.set('wcat',WCAT);wApplyCatalog();const r=(LOC.hash.replace(/^#/,'').split('/')[1]||'').split('?')[0];if(['','subjects','teachers','home','subject','teacher'].includes(r)&&!document.querySelector('.te-ed'))rerender()}catch{if(wCatTry++<6)setTimeout(wRefreshCatalog,15000)}}
 wApplyCatalog();wRefreshCatalog();
 /* дедлайны — только свои, без выдуманных примеров */
 dlSeed=function(){return []};
