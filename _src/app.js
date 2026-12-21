@@ -1411,8 +1411,16 @@ function wLoadPersonal(){S.fav=store.get('fav',[]);S.course=store.get('course',{
  mk.n=Math.max(100,...S.projects.flatMap(x=>x.tasks.map(t=>t.id)),100);
  const v=store.get('vucChk',null);vucChk=v&&v.fri===nextFri()?v.c||{}:{}}
 let wSyncT=null,wSyncing=false;
-function wSyncLater(){if(!(API_ON&&apiTok()&&!wSyncing))return;clearTimeout(wSyncT);wSyncT=setTimeout(()=>{const data={};PERSONAL.forEach(k=>{const v=_sget(wScope()+'::'+k,undefined);if(v!==undefined)data[k]=v});api('/api/me/data',{data}).catch(()=>{})},1500)}
-async function wPullPersonal(){if(!(await useApi())||!apiTok())return;try{const r=await api('/api/me/data');wSyncing=true;if(r.data){for(const k in r.data)if(PERSONAL.has(k))_sset(wScope()+'::'+k,r.data[k])}else wSyncing=false,wSyncLater();wLoadPersonal();
+/* личные данные (заметки, сроки, профиль…) уходят на сервер через 1,5 с после правки. Пока не ушли — помечены «грязными»:
+   при следующей загрузке сервер их не перезапишет, а при закрытии вкладки отправляем сразу */
+const wDirtyK=()=>'wdirty:'+wScope();
+const wPersonalData=()=>{const data={};PERSONAL.forEach(k=>{const v=_sget(wScope()+'::'+k,undefined);if(v!==undefined)data[k]=v});return data};
+function wSyncNow(keep){clearTimeout(wSyncT);wSyncT=null;if(!(API_ON&&apiTok()))return;const data=wPersonalData(),body=JSON.stringify({data});
+ if(keep&&body.length<60000){try{fetch(API+'/api/me/data',{method:'POST',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+apiTok()},body}).then(r=>{if(r.ok)store.set(wDirtyK(),0)}).catch(()=>{})}catch{}return}
+ api('/api/me/data',{data}).then(()=>store.set(wDirtyK(),0)).catch(()=>{})}
+function wSyncLater(){if(wSyncing)return;if(apiTok())store.set(wDirtyK(),Date.now());if(!(API_ON&&apiTok()))return;clearTimeout(wSyncT);wSyncT=setTimeout(()=>wSyncNow(),1500)}
+addEventListener('pagehide',()=>{if(wSyncT)wSyncNow(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&wSyncT)wSyncNow(true)});
+async function wPullPersonal(){if(!(await useApi())||!apiTok())return;try{const r=await api('/api/me/data');const dirty=+store.get(wDirtyK(),0);if(dirty&&Date.now()-dirty<7*864e5){wSyncing=false;wSyncNow();r.data=null}wSyncing=true;if(r.data){for(const k in r.data)if(PERSONAL.has(k))_sset(wScope()+'::'+k,r.data[k])}else if(!(+store.get(wDirtyK(),0)))wSyncing=false,wSyncLater();wLoadPersonal();
   const u=(await api('/api/me')).user;if(u&&u.role!=='admin'){S.wallet.bal=u.wallet||0;if(u.wlog)S.wallet.log=u.wlog.map(x=>[x[0],x[1],iso(new Date(x[2]))]);S.myFines=u.fines||[];S.sub=u.sub||null;if(S.auth&&!S.admin&&(u.tier||0)!==S.tier){S.tier=u.tier||0;store.set('tier',S.tier);shell()}}rerender()}catch{}finally{wSyncing=false}}
 const _setDemoW=setDemo;setDemo=function(v){_setDemoW(v);wLoadPersonal();wPullPersonal()};
 
@@ -2852,6 +2860,8 @@ const NB={list:nbRead(),dirs:store.get('nbf',[])||[],cur:null,api:null,t:0,loadi
 const nbDirSave=()=>store.set('nbf',NB.dirs);
 const _wlpNB=wLoadPersonal;wLoadPersonal=function(){_wlpNB.apply(this,arguments);NB.list=nbRead();NB.dirs=store.get('nbf',[])||[]};
 const nbSave=()=>{const j=JSON.stringify(NB.list);if(j.length>4e6){toast('Заметки занимают слишком много места в браузере. Удали пару фото или включи сервер');return false}store.set('nb',NB.list);return true};
+/* заметка сохраняется с задержкой 0,5 с — при закрытии или перезагрузке вкладки дописываем сразу, чтобы последние буквы не терялись */
+const nbFlush=()=>{try{if(NB&&NB.t){clearTimeout(NB.t);NB.t=0;nbSave()}}catch{}};addEventListener('pagehide',nbFlush);addEventListener('beforeunload',nbFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)nbFlush()});
 const nbText=d=>{let t='';const w=n=>{if(!n||t.length>4000)return;if(n.text)t+=n.text+' ';(n.content||[]).forEach(w)};if(d&&typeof d==='object')w(d);else if(typeof d==='string')t=d.replace(/<[^>]+>/g,' ');return t.replace(/\s+/g,' ').trim().slice(0,4000)};
 const nbNew=(o={})=>{const n={id:wUid(),title:o.title||'',doc:o.doc||null,at:Date.now(),f:o.f||'',src:o.src||null,txt:nbText(o.doc)};NB.list.unshift(n);nbSave();return n};
 const nbDK=d=>d&&d.p&&nbDir(d.p)&&d.p!==d.id?d.p:'';
