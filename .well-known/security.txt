@@ -1,0 +1,4 @@
+Contact: https://t.me/BSMSU_bot
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: ru, en
+Canonical: https://latisha.ru/.well-known/security.txt
