@@ -15,8 +15,10 @@ import { Spoiler, Callout, Chart, Gallery, Tags, tableData, chartSvg } from './e
 import { SlashMenu, WikiLinks, slashItems } from './menus.js';
 import { toMd, mdToHtml, looksMd } from './md.js';
 import { esc, num, fmtNum, plural, HL, CALLOUTS, shrink, download, safeName } from './util.js';
+import { px } from './px.js';
+const FMT = (t, c) => `<span class="nb-fmt nb-fmt-${c}">${t}</span>`;
 
-const ICON = { b: '<b>Ж</b>', i: '<i>К</i>', u: '<u>Ч</u>', s: '<s>З</s>', code: '<span class="mono">&lt;/&gt;</span>', sp: '<span class="nb-spi">▒</span>', link: '🔗', q: '❝' };
+const ICON = { b: '<b>Ж</b>', i: '<i>К</i>', u: '<u>Ч</u>', s: '<s>З</s>', code: '<span class="mono">&lt;/&gt;</span>', sp: '<span class="nb-spi">▒</span>', link: px('link'), q: px('quote') };
 const ACTIVE = { b: 'bold', i: 'italic', u: 'underline', s: 'strike', code: 'code', sp: 'spoiler', hl: 'highlight', link: 'link', q: 'blockquote', quote: 'blockquote', ul: 'bulletList', ol: 'orderedList', task: 'taskList', det: 'details', cb: 'codeBlock', tbl: 'table' };
 
 export function mount(box, o = {}) {
@@ -29,24 +31,24 @@ export function mount(box, o = {}) {
     <span class="nb-sep"></span>
     <button type="button" data-c="h1" title="Заголовок 1 (# пробел)">H1</button><button type="button" data-c="h2" title="Заголовок 2 (## пробел)">H2</button><button type="button" data-c="h3" class="nb-dsk" title="Заголовок 3">H3</button>
     <span class="nb-sep"></span>
-    <button type="button" data-c="ul" title="Список (- пробел)">• —</button><button type="button" data-c="ol" title="Нумерованный список (1. пробел)">1.</button><button type="button" data-c="task" title="Чек-лист ([ ] пробел)">☑</button><button type="button" data-c="quote" class="nb-dsk" title="Цитата (> пробел)">❝</button>
-    <span class="nb-dd nb-dsk"><button type="button" data-dd="co" title="Плашка: определение, важно, пример, вопрос" aria-haspopup="true" aria-expanded="false">Плашка ▾</button><span class="nb-ddm" data-ddm="co" hidden>${Object.entries(CALLOUTS).map(([k, [ic, t]]) => `<button type="button" data-c="co:${k}"><span>${ic}</span>${t}</button>`).join('')}</span></span>
+    <button type="button" data-c="ul" title="Список (- пробел)" aria-label="Список">${px('list')}</button><button type="button" data-c="ol" title="Нумерованный список (1. пробел)" aria-label="Нумерованный список">${px('olist')}</button><button type="button" data-c="task" title="Чек-лист ([ ] пробел)" aria-label="Чек-лист">${px('check')}</button><button type="button" data-c="quote" class="nb-dsk" title="Цитата (> пробел)" aria-label="Цитата">${px('quote')}</button>
+    <span class="nb-dd nb-dsk"><button type="button" data-dd="co" title="Плашка: определение, важно, пример, вопрос" aria-haspopup="true" aria-expanded="false">Плашка ▾</button><span class="nb-ddm" data-ddm="co" hidden>${Object.entries(CALLOUTS).map(([k, [ic, t]]) => `<button type="button" data-c="co:${k}"><span>${px(ic)}</span>${t}</button>`).join('')}</span></span>
     <span class="nb-sp-x"></span>
     <span class="nb-who" hidden></span>
     <span class="nb-dd"><button type="button" data-dd="more" title="Скачать: PDF, Word, Markdown" aria-haspopup="true" aria-expanded="false">⤓ <span class="nb-dsk">Скачать</span></button><span class="nb-ddm nb-ddr" data-ddm="more" hidden>
-      <button type="button" data-c="pdf"><span>📕</span>PDF</button><button type="button" data-c="docx"><span>📘</span>Word (.docx)</button><button type="button" data-c="md"><span>Ⓜ</span>Markdown (.md) — для Obsidian и ИИ</button><button type="button" data-c="mdcopy"><span>⧉</span>Скопировать как Markdown</button><button type="button" data-c="print"><span>🖨</span>Печать</button>${o.importMd ? '<hr><button type="button" data-c="mdin"><span>⤒</span>Вставить из .md файла</button>' : ''}
+      <button type="button" data-c="pdf">${FMT('PDF', 'pdf')}PDF</button><button type="button" data-c="docx">${FMT('DOC', 'doc')}Word (.docx)</button><button type="button" data-c="md">${FMT('MD', 'md')}Markdown (.md) — для Obsidian и ИИ</button><button type="button" data-c="mdcopy"><span>${px('dup')}</span>Скопировать как Markdown</button><button type="button" data-c="print"><span>${px('print')}</span>Печать</button>${o.importMd ? '<hr><button type="button" data-c="mdin"><span>⤒</span>Вставить из .md файла</button>' : ''}
     </span></span>
     <button type="button" data-c="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить">↶</button><button type="button" data-c="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить">↷</button>
   </div>
   <div class="nb-ttools" role="toolbar" aria-label="Таблица" hidden>
-    <span class="small">Таблица:</span><button type="button" data-c="row+">+ строка</button><button type="button" data-c="col+">+ столбец</button><button type="button" data-c="row-">− строка</button><button type="button" data-c="col-">− столбец</button><button type="button" data-c="sum">Σ Итог</button><button type="button" data-c="chart">📊 Диаграмма</button><button type="button" data-c="tbl-" class="nb-del">Удалить таблицу</button>
+    <span class="small">Таблица:</span><button type="button" data-c="row+">+ строка</button><button type="button" data-c="col+">+ столбец</button><button type="button" data-c="row-">− строка</button><button type="button" data-c="col-">− столбец</button><button type="button" data-c="sum">Σ Итог</button><button type="button" data-c="chart">${px('chart')} Диаграмма</button><button type="button" data-c="tbl-" class="nb-del">Удалить таблицу</button>
   </div>
   <div class="nb-bub" role="toolbar" aria-label="Текст">
     <button type="button" data-c="b" title="Жирный (Ctrl+B)">${ICON.b}</button><button type="button" data-c="i" title="Курсив (Ctrl+I)">${ICON.i}</button><button type="button" data-c="u" title="Подчёркнутый (Ctrl+U)">${ICON.u}</button><button type="button" data-c="s" title="Зачёркнутый">${ICON.s}</button><button type="button" data-c="code" title="Моноширинный">${ICON.code}</button><button type="button" data-c="sp" title="Спойлер (Ctrl+Shift+P)">${ICON.sp}</button>
     <span class="nb-bsep"></span>
     ${HL.map(([c, n]) => `<button type="button" data-c="hl:${c}" class="nb-hlc" style="--hl:${c}" title="Маркер: ${n}" aria-label="Маркер: ${n}"></button>`).join('')}<button type="button" data-c="hl-" title="Убрать маркер" aria-label="Убрать маркер">⌫</button>
     <span class="nb-bsep"></span>
-    <button type="button" data-c="link" title="Ссылка (Ctrl+K)">${ICON.link}</button><button type="button" data-c="nlink" title="Ссылка на другую заметку">📄</button><button type="button" data-c="q" title="Цитата">${ICON.q}</button>
+    <button type="button" data-c="link" title="Ссылка (Ctrl+K)">${ICON.link}</button><button type="button" data-c="nlink" title="Ссылка на другую заметку" aria-label="Ссылка на другую заметку">${px('note2')}</button><button type="button" data-c="q" title="Цитата">${ICON.q}</button>
   </div>
   <div class="nb-ctxbg" hidden></div><div class="nb-ctx" hidden role="menu" aria-label="Меню"></div>
   <div class="nb-pick" hidden role="dialog" aria-label="Выбор заметки"><input type="search" placeholder="Найти заметку" aria-label="Найти заметку"><div class="nb-pl"></div></div>
@@ -210,7 +212,7 @@ export function mount(box, o = {}) {
   const pkDraw = () => {
     const q = pkIn.value.trim().toLowerCase(), list = noteList().filter(n => !q || (n.title || '').toLowerCase().includes(q)).slice(0, 12);
     pkL.innerHTML = (pkMode !== 'link' && o.appendTo ? '<button type="button" data-nl="__new" class="nb-plnew">＋ В новую заметку</button>' : '')
-      + (list.length ? list.map(n => `<button type="button" data-nl="${esc(n.id)}" data-href="${esc(n.href)}">${n.kind === 'map' ? '🧠 ' : ''}${esc(n.title || 'Без названия')}</button>`).join('') : pkMode !== 'link' ? '' : '<p>Других заметок нет</p>');
+      + (list.length ? list.map(n => `<button type="button" data-nl="${esc(n.id)}" data-href="${esc(n.href)}">${n.kind === 'canvas' ? px('canvas') : px('note2')}${esc(n.title || 'Без названия')}</button>`).join('') : pkMode !== 'link' ? '' : '<p>Других заметок нет</p>');
   };
   function pick(mode) {
     pkMode = mode || 'link'; pkIn.placeholder = pkMode === 'link' ? 'Найти заметку для ссылки' : pkMode === 'move' ? 'Куда перенести выделенное' : 'Куда скопировать выделенное';
@@ -235,11 +237,11 @@ export function mount(box, o = {}) {
   const mi = (c, t, k = '') => `<button type="button" data-c="${c}" role="menuitem">${t}${k ? `<kbd>${k}</kbd>` : ''}</button>`;
   function openCtx(x, y, sheet) {
     sheet = sheet || mq.matches; const sel = !ed.state.selection.empty, inT = ed.isActive('table');
-    ctx.innerHTML = (sel ? `<p>Текст</p><div class="nb-ctxr">${mi('b', '<b>Ж</b>', 'Ctrl+B')}${mi('i', '<i>К</i>', 'Ctrl+I')}${mi('u', '<u>Ч</u>')}${mi('s', '<s>З</s>')}${mi('sp', '▒')}${HL.map(([c, n]) => `<button type="button" data-c="hl:${c}" class="nb-hlc" style="--hl:${c}" aria-label="Маркер: ${n}"></button>`).join('')}</div>${mi('link', '🔗 Ссылка', 'Ctrl+K')}${mi('nlink', '📄 Ссылка на заметку')}${o.appendTo ? mi('copyto', '⧉ Скопировать в заметку…') + mi('moveto', '➜ Перенести в заметку…') : ''}<hr>` : '')
-      + `<p>Блок</p>${mi('h0', 'Обычный текст')}${mi('h1', 'Заголовок 1')}${mi('h2', 'Заголовок 2')}${mi('h3', 'Заголовок 3')}${mi('ul', '• Список')}${mi('ol', '1. Нумерованный')}${mi('task', '☑ Чек-лист')}${mi('quote', '❝ Цитата')}`
-      + (inT ? `<hr><p>Таблица</p>${mi('row+', '+ строка')}${mi('col+', '+ столбец')}${mi('sum', 'Σ Итог')}${mi('chart', '📊 Диаграмма из таблицы')}` : '')
-      + `<hr><p>Вставить</p>${Object.entries(CALLOUTS).map(([k, [ic, t]]) => mi('co:' + k, `${ic} ${t}`)).join('')}${mi('det', '▸ Раскрывающийся блок')}${mi('tbl', '▦ Таблица')}${mi('cb', '{ } Код')}${mi('hr', '— Разделитель')}${mi('img', '🖼 Фото')}${mi('gal', '▤ Коллаж')}${o.siteImport ? mi('site', '⤓ С сайта: конспект или файл') : ''}`
-      + (sheet ? `<hr><p>Скачать</p>${mi('pdf', '📕 PDF')}${mi('docx', '📘 Word')}${mi('md', 'Ⓜ Markdown')}` : '');
+    ctx.innerHTML = (sel ? `<p>Текст</p><div class="nb-ctxr">${mi('b', '<b>Ж</b>', 'Ctrl+B')}${mi('i', '<i>К</i>', 'Ctrl+I')}${mi('u', '<u>Ч</u>')}${mi('s', '<s>З</s>')}${mi('sp', '▒')}${HL.map(([c, n]) => `<button type="button" data-c="hl:${c}" class="nb-hlc" style="--hl:${c}" aria-label="Маркер: ${n}"></button>`).join('')}</div>${mi('link', px('link') + ' Ссылка', 'Ctrl+K')}${mi('nlink', px('note2') + ' Ссылка на заметку')}${o.appendTo ? mi('copyto', px('dup') + ' Скопировать в заметку…') + mi('moveto', px('open') + ' Перенести в заметку…') : ''}<hr>` : '')
+      + `<p>Блок</p>${mi('h0', 'Обычный текст')}${mi('h1', 'Заголовок 1')}${mi('h2', 'Заголовок 2')}${mi('h3', 'Заголовок 3')}${mi('ul', px('list') + ' Список')}${mi('ol', px('olist') + ' Нумерованный')}${mi('task', px('check') + ' Чек-лист')}${mi('quote', px('quote') + ' Цитата')}`
+      + (inT ? `<hr><p>Таблица</p>${mi('row+', '+ строка')}${mi('col+', '+ столбец')}${mi('sum', 'Σ Итог')}${mi('chart', px('chart') + ' Диаграмма из таблицы')}` : '')
+      + `<hr><p>Вставить</p>${Object.entries(CALLOUTS).map(([k, [ic, t]]) => mi('co:' + k, `${px(ic)} ${t}`)).join('')}${mi('det', px('det') + ' Раскрывающийся блок')}${mi('tbl', px('table') + ' Таблица')}${mi('cb', px('code') + ' Код')}${mi('hr', px('hr') + ' Разделитель')}${mi('img', px('image') + ' Фото')}${mi('gal', px('gal') + ' Коллаж')}${o.siteImport ? mi('site', px('down') + ' С сайта: конспект или файл') : ''}`
+      + (sheet ? `<hr><p>Скачать</p>${mi('pdf', FMT('PDF', 'pdf') + ' PDF')}${mi('docx', FMT('DOC', 'doc') + ' Word')}${mi('md', FMT('MD', 'md') + ' Markdown')}` : '');
     ctx.classList.toggle('sheet', !!sheet); ctxbg.hidden = !sheet; ctx.hidden = false;
     if (sheet) { ctx.style.left = ''; ctx.style.top = ''; ctx.scrollTop = 0; return; }
     const r = box.getBoundingClientRect(), w = ctx.offsetWidth, h = ctx.offsetHeight;
@@ -312,7 +314,7 @@ export function mount(box, o = {}) {
   const who = $('.nb-who');
   const drawWho = () => {
     if (!collab || !collab.provider) return; const st = collab.provider.awareness.getStates(), me = collab.ydoc.clientID, seen = new Set(), list = [];
-    st.forEach((s, id) => { if (id === me || !s.user) return; const k = s.user.login || s.user.name; if (seen.has(k)) return; seen.add(k); list.push(s.user); });
+    st.forEach((s, id) => { if (id === me || !s.user || (collab.user && collab.user.login && s.user.login === collab.user.login)) return; const k = s.user.login || s.user.name; if (seen.has(k)) return; seen.add(k); list.push(s.user); });
     who.hidden = !list.length;
     who.innerHTML = list.slice(0, 5).map(u => `<i style="--c:${esc(u.color)}" title="${esc(u.name)} — сейчас в документе">${esc((u.name || '?').slice(0, 1).toUpperCase())}</i>`).join('') + (list.length > 5 ? `<b>+${list.length - 5}</b>` : '');
     o.onPeople && o.onPeople(list);

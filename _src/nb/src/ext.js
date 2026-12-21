@@ -17,7 +17,7 @@ export const Callout = Node.create({
   name: 'callout', group: 'block', content: 'block+', defining: true,
   addAttributes() { return { kind: { default: 'def', parseHTML: el => el.getAttribute('data-kind') || 'def' } }; },
   parseHTML: () => [{ tag: 'div[data-callout]' }],
-  renderHTML: ({ node, HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes, { 'data-callout': '', 'data-kind': node.attrs.kind, class: 'nb-co nb-co-' + node.attrs.kind, 'data-label': (CALLOUTS[node.attrs.kind] || CALLOUTS.def).join(' ') }), 0],
+  renderHTML: ({ node, HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes, { 'data-callout': '', 'data-kind': node.attrs.kind, class: 'nb-co nb-co-' + node.attrs.kind, 'data-label': (CALLOUTS[node.attrs.kind] || CALLOUTS.def)[1] }), 0],
   addCommands() {
     return {
       toggleCallout: kind => ({ editor, commands }) => editor.isActive('callout', { kind }) ? commands.lift('callout')

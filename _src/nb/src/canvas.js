@@ -5,6 +5,7 @@
 import * as Y from 'yjs';
 import { esc, download, safeName } from './util.js';
 import { mdToHtml } from './md.js';
+import { px, tile } from './px.js';
 
 const LOCAL = { local: true };
 const uid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
@@ -60,8 +61,8 @@ export function toJsonCanvas(cv, o = {}) {
     const b = { id: n.id, x: Math.round(n.x), y: Math.round(n.y), width: Math.round(n.w), height: Math.round(n.h) }; if (n.c) b.color = String(n.c);
     if (n.type === 'group') return { ...b, type: 'group', ...(n.label ? { label: n.label } : {}) };
     if (n.type === 'link') return { ...b, type: 'link', url: n.url || '' };
-    if (n.type === 'file') { const f = o.filePath ? o.filePath(n.file) : null; return f ? { ...b, type: 'file', file: f } : { ...b, type: 'text', text: '📄 ' + (o.fileTitle ? o.fileTitle(n.file) : 'Заметка') }; }
-    if (n.type === 'image') { const f = o.imagePath ? o.imagePath(n) : null; return f ? { ...b, type: 'file', file: f } : { ...b, type: 'text', text: '🖼 Картинка' }; }
+    if (n.type === 'file') { const f = o.filePath ? o.filePath(n.file) : null; return f ? { ...b, type: 'file', file: f } : { ...b, type: 'text', text: 'Заметка: ' + (o.fileTitle ? o.fileTitle(n.file) : 'без названия') }; }
+    if (n.type === 'image') { const f = o.imagePath ? o.imagePath(n) : null; return f ? { ...b, type: 'file', file: f } : { ...b, type: 'text', text: 'Картинка' }; }
     return { ...b, type: 'text', text: n.text || '' };
   });
   const edges = (cv.edges || []).map(e => { const r = { id: e.id, fromNode: e.f, toNode: e.t }; if (e.fs) r.fromSide = e.fs; if (e.ts) r.toSide = e.ts; if (e.c) r.color = String(e.c); if (e.label) r.label = e.label; if (e.fe === 'arrow') r.fromEnd = 'arrow'; if (e.te === 'none') r.toEnd = 'none'; return r; });
@@ -73,7 +74,7 @@ export function fromJsonCanvas(j, o = {}) {
     if (!n || !n.id) return; const b = { id: String(n.id), x: +n.x || 0, y: +n.y || 0, w: Math.max(40, +n.width || 250), h: Math.max(30, +n.height || 60) }; if (n.color) b.c = String(n.color);
     if (n.type === 'group') nodes.push({ ...b, type: 'group', label: n.label || '' });
     else if (n.type === 'link') nodes.push({ ...b, type: 'link', url: n.url || '' });
-    else if (n.type === 'file') { const ref = o.resolveFile ? o.resolveFile(n.file) : null; if (ref) nodes.push({ ...b, type: 'file', file: ref }); else nodes.push({ ...b, type: 'text', text: (/\.(png|jpe?g|gif|webp|svg)$/i.test(n.file || '') ? '🖼 ' : '📄 ') + String(n.file || '').split('/').pop() }); }
+    else if (n.type === 'file') { const ref = o.resolveFile ? o.resolveFile(n.file) : null; if (ref) nodes.push({ ...b, type: 'file', file: ref }); else nodes.push({ ...b, type: 'text', text: (/\.(png|jpe?g|gif|webp|svg)$/i.test(n.file || '') ? 'Картинка: ' : 'Заметка: ') + String(n.file || '').split('/').pop() }); }
     else nodes.push({ ...b, type: 'text', text: String(n.text || '') });
   });
   const ids = new Set(nodes.map(n => n.id));
@@ -84,10 +85,8 @@ export function fromJsonCanvas(j, o = {}) {
 export function canvasTemplate(kind) {
   const n = (type, x, y, w, h, extra) => ({ id: uid(), type, x, y, w, h, ...extra });
   if (kind === 'kanban') {
-    const cols = [['Нужно сделать', 5, ['Собрать источники', 'Набросать структуру отчёта', 'Договориться о созвоне']], ['В работе', 2, ['Анализ конкурентов', 'Слайды 1–5']], ['Готово', 4, ['Выбрали тему проекта']]];
-    const nodes = [], X0 = 0;
-    cols.forEach(([t, c, cards], i) => { const x = X0 + i * 340; nodes.push(n('group', x, 0, 300, 520, { label: t, c: String(c) })); cards.forEach((ct, k) => nodes.push(n('text', x + 20, 40 + k * 110, 260, 90, { text: ct }))); });
-    return { nodes, edges: [] };
+    const cols = [['Нужно сделать', 5], ['В работе', 2], ['Готово', 4]];
+    return { nodes: cols.map(([t, c], i) => n('group', i * 340, 0, 300, 480, { label: t, c: String(c) })), edges: [] };
   }
   if (kind === 'mind') {
     const c = n('text', 0, 0, 280, 90, { text: '# Центральная идея', c: '2' }), nodes = [c], edges = [];
@@ -127,7 +126,7 @@ export function canvasFromDoc(doc, title) {
 export function canvasToMd(cv, title) {
   const nodes = cv.nodes || [], groups = nodes.filter(n => n.type === 'group'), cards = nodes.filter(n => n.type !== 'group');
   const inG = (n, g) => n.x >= g.x && n.y >= g.y && n.x + n.w <= g.x + g.w && n.y + n.h <= g.y + g.h;
-  const line = n => n.type === 'text' ? (n.text || '').trim() : n.type === 'link' ? `[${n.url}](${n.url})` : n.type === 'file' ? `📄 ${n._title || 'Заметка'}` : '🖼 Картинка';
+  const line = n => n.type === 'text' ? (n.text || '').trim() : n.type === 'link' ? `[${n.url}](${n.url})` : n.type === 'file' ? `Заметка: ${n._title || 'без названия'}` : 'Картинка';
   const byPos = (a, b) => a.y - b.y || a.x - b.x;
   let s = `# ${title || 'Холст'}\n\n`; const used = new Set();
   groups.sort(byPos).forEach(g => { const inside = cards.filter(c => !used.has(c.id) && inG(c, g)).sort(byPos); s += `## ${g.label || 'Группа'}\n\n`; inside.forEach(c => { used.add(c.id); s += line(c).split('\n').map((l, i) => (i ? '  ' : '- ') + l).join('\n') + '\n'; }); s += '\n'; });
@@ -173,29 +172,33 @@ export function mountCanvas(box, o) {
     <div class="cv-marq" hidden></div>
     <div class="cv-sel" hidden></div>
     <div class="cv-add" role="toolbar" aria-label="Добавить на холст">
-      <button type="button" data-a="text" title="Карточка с текстом (или двойной клик по пустому месту)"><span class="cv-ic">▭</span><span>Карточка</span></button>
-      <button type="button" data-a="file" title="Заметка из блокнота"><span class="cv-ic">📄</span><span>Заметка</span></button>
-      <button type="button" data-a="image" title="Картинка с компьютера"><span class="cv-ic">🖼</span><span>Картинка</span></button>
-      <button type="button" data-a="link" title="Ссылка или видео YouTube"><span class="cv-ic">🔗</span><span>Ссылка</span></button>
-      <button type="button" data-a="group" title="Группа (Ctrl+G — сгруппировать выделенное)"><span class="cv-ic">⬚</span><span>Группа</span></button>
+      <button type="button" data-a="text" title="Карточка: первая строка — заголовок (или двойной клик по пустому месту)">${tile('text', 'orange')}<span>Карточка</span></button>
+      <button type="button" data-a="group" title="Колонка для карточек, как в канбане. Ctrl+G — объединить выделенное">${tile('col', 'mustard')}<span>Колонка</span></button>
+      <button type="button" data-a="file" title="Заметка из блокнота">${tile('note', 'violet')}<span>Заметка</span></button>
+      <button type="button" data-a="image" title="Картинка с компьютера (или вставь Ctrl+V)">${tile('image', 'teal')}<span>Картинка</span></button>
+      <button type="button" data-a="link" title="Ссылка или видео YouTube">${tile('link', 'blue')}<span>Ссылка</span></button>
     </div>
     <div class="cv-zoom" role="toolbar" aria-label="Вид">
       <span class="nb-who" hidden></span>
-      <button type="button" data-z="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить">↶</button><button type="button" data-z="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить">↷</button>
+      <button type="button" data-z="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить">${px('undo')}</button><button type="button" data-z="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить">${px('redo')}</button>
       <span class="cv-zs"></span>
-      <button type="button" data-z="out" title="Отдалить (Ctrl −)" aria-label="Отдалить">−</button><button type="button" data-z="pct" class="cv-pct" title="Показать всё (Shift+1)">100%</button><button type="button" data-z="in" title="Приблизить (Ctrl +)" aria-label="Приблизить">+</button>
+      <button type="button" data-z="out" title="Отдалить (Ctrl −)" aria-label="Отдалить">${px('minus')}</button><button type="button" data-z="pct" class="cv-pct" title="Показать всё (Shift+1)">100%</button><button type="button" data-z="in" title="Приблизить (Ctrl +)" aria-label="Приблизить">${px('plus')}</button>
       <span class="cv-zs"></span>
-      <span class="nb-dd"><button type="button" data-z="menu" title="Скачать и импорт" aria-haspopup="true">⋯</button><span class="nb-ddm nb-ddr cv-menu" hidden>
-        <button type="button" data-z="fit"><span>⤢</span>Показать всё<kbd>Shift+1</kbd></button>
-        <button type="button" data-z="snap"><span>⌗</span><b>Привязка к сетке</b><kbd class="cv-snapst"></kbd></button>
-        <hr><button type="button" data-z="png"><span>🖼</span>Скачать картинку (PNG)</button>
-        <button type="button" data-z="canvas"><span>◫</span>Скачать .canvas — для Obsidian</button>
-        <button type="button" data-z="md"><span>Ⓜ</span>Скачать .md — текстом для ИИ</button>
-        ${o.readOnly ? '' : '<button type="button" data-z="import"><span>⤒</span>Открыть .canvas из Obsidian</button>'}
-        <hr><button type="button" data-z="help"><span>?</span>Горячие клавиши</button>
+      <span class="nb-dd"><button type="button" data-z="menu" title="Скачать, импорт и настройки" aria-haspopup="true" aria-label="Ещё">${px('more')}</button><span class="nb-ddm nb-ddr cv-menu" hidden>
+        <button type="button" data-z="fit">${px('fit')}<span>Показать всё</span><kbd>Shift+1</kbd></button>
+        <button type="button" data-z="snap">${px('grid')}<span>Привязка к сетке</span><kbd class="cv-snapst"></kbd></button>
+        <hr><button type="button" data-z="png">${px('image')}<span>Скачать картинкой (PNG)</span></button>
+        <button type="button" data-z="canvas">${px('canvas')}<span>Скачать .canvas для Obsidian</span></button>
+        <button type="button" data-z="md">${px('note')}<span>Скачать текстом (.md) для ИИ</span></button>
+        ${o.readOnly ? '' : `<button type="button" data-z="import">${px('up')}<span>Открыть .canvas из Obsidian</span></button>`}
+        <hr><button type="button" data-z="help">${px('help')}<span>Как пользоваться</span></button>
       </span></span>
     </div>
-    <div class="cv-empty" hidden><b>Пустой холст</b><span>Дважды кликни по пустому месту, чтобы добавить карточку, или начни с шаблона</span><div class="cv-tpls"><button type="button" data-tpl="kanban"><i>▥</i>Канбан-доска<small>Нужно сделать → В работе → Готово</small></button><button type="button" data-tpl="mind"><i>✳</i>Карта идей<small>центральная идея и ветки</small></button><button type="button" data-tpl="flow"><i>→</i>Этапы проекта<small>шаги со стрелками</small></button></div></div>
+    <div class="cv-empty" hidden><b>Пустой холст</b><span>Дважды кликни по пустому месту — появится карточка. Или начни так:</span><div class="cv-tpls">
+      <button type="button" data-a="text">${tile('text', 'orange')}<span><b>Карточка</b><small>мысль, задача, идея</small></span></button>
+      <button type="button" data-tpl="kanban">${tile('col', 'mustard')}<span><b>Канбан</b><small>3 пустые колонки</small></span></button>
+      <button type="button" data-a="file">${tile('note', 'violet')}<span><b>Заметка</b><small>из твоего блокнота</small></span></button>
+    </div></div>
   </div>`;
   const $ = s => box.querySelector(s), view = $('.cv-view'), pane = $('.cv-pane'), Lg = $('.cv-groups'), Lc = $('.cv-cards'), Le = $('.cv-eg'), Ll = $('.cv-elabels'), Lgd = $('.cv-guides'), Lp = $('.cv-peers'), tmp = $('.cv-tmp'), marq = $('.cv-marq'), selBar = $('.cv-sel'), defs = $('.cv-edges defs');
   let ro = !!o.readOnly, cam = { x: 0, y: 0, k: 1 }, fitted = false, userCam = false, data = {}, edges = {}, sel = new Set(), selE = null, editing = null, live = null, snapOn = true, space = false, destroyed = false;
@@ -225,22 +228,26 @@ export function mountCanvas(box, o) {
   const zoom = (f, cx = view.clientWidth / 2, cy = view.clientHeight / 2) => { userCam = true; const k = Math.max(0.1, Math.min(3, cam.k * f)); cam.x = cx - (cx - cam.x) * k / cam.k; cam.y = cy - (cy - cam.y) * k / cam.k; cam.k = k; applyCam(); };
   const center = () => toWorld(view.getBoundingClientRect().left + view.clientWidth / 2, view.getBoundingClientRect().top + view.clientHeight / 2);
   // свободное место рядом с точкой, чтобы новая карточка не легла поверх другой
-  const freeSpot = (x, y, w, h) => { const hit = (a, b) => !(a.x + a.w + 20 < b.x || b.x + b.w + 20 < a.x || a.y + a.h + 20 < b.y || b.y + b.h + 20 < a.y); let r = { x: Math.round(x / GRID) * GRID, y: Math.round(y / GRID) * GRID, w, h }; for (let i = 0; i < 40 && Object.values(data).some(n => n.type !== 'group' && hit(r, n)); i++) r = { ...r, x: r.x + 40, y: r.y + 40 }; return r; };
+  const freeSpot = (x, y, w, h) => { const hit = (a, b) => !(a.x + a.w + 20 < b.x || b.x + b.w + 20 < a.x || a.y + a.h + 20 < b.y || b.y + b.h + 20 < a.y); let r = { x: Math.round(x / GRID) * GRID, y: Math.round(y / GRID) * GRID, w, h }; for (let i = 0; i < 80 && Object.values(data).some(n => hit(r, n)); i++) r = { ...r, x: r.x + 40, y: r.y + 40 }; return r; };
 
   // ---------- отрисовка ----------
   const linkFor = t => (o.link ? o.link(t) : null);
-  function cardHtml(n) {
-    if (n.type === 'group') return `<div class="cv-glabel" data-glabel="${n.id}">${esc(n.label || 'Группа')}</div>`;
-    if (n.type === 'text') return `<div class="cv-md nb-doc">${n.text ? mdCard(n.text, linkFor) : '<p class="cv-ph">Пустая карточка</p>'}</div>`;
-    if (n.type === 'file') { const p = o.notePreview ? o.notePreview(n.file, n) : null; return `<div class="cv-fh"><span>📄</span><b>${esc(p ? p.title || 'Без названия' : 'Заметка не найдена')}</b><button type="button" class="cv-open" data-open="${n.id}" title="Открыть заметку">↗</button></div><div class="cv-md nb-doc cv-fb">${p ? cleanHtml(p.html || '') || '<p class="cv-ph">Пустая заметка</p>' : '<p class="cv-ph">Заметку удалили или к ней нет доступа</p>'}</div>`; }
-    if (n.type === 'link') { const yt = ytId(n.url); return `<div class="cv-lh"><span class="cv-lic">${yt ? '▶' : '🔗'}</span><span class="cv-lt"><b>${esc(host(n.url))}</b><small>${esc(n.url || '')}</small></span><a class="cv-open" href="${esc(isUrl(n.url) ? n.url : '#')}" target="_blank" rel="noopener noreferrer" title="Открыть в новой вкладке">↗</a></div>${yt ? `<div class="cv-yt" data-yt="${yt}" style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"><span>▶</span></div>` : ''}`; }
+  // первая строка карточки — заголовок (как в канбан-досках), остальное — текст в Markdown
+  const LIST_RE = /^\s*([-*+]\s|\d+[.)]\s|>|\||```)/;
+  function splitTitle(t) { const lines = String(t || '').split('\n'); let i = 0; while (i < lines.length && !lines[i].trim()) i++; if (i >= lines.length) return ['', '']; const f = lines[i]; if (LIST_RE.test(f)) return ['', lines.slice(i).join('\n')]; return [f.replace(/^#{1,6}\s+/, '').trim(), lines.slice(i + 1).join('\n').trim()]; }
+  const inl = t => mdCard(t, linkFor).replace(/^<p>([\s\S]*)<\/p>\s*$/, '$1');
+  function cardHtml(n, cnt) {
+    if (n.type === 'group') return `<div class="cv-ghead"><b class="cv-glabel" data-glabel="${n.id}">${esc(n.label || 'Колонка')}</b><span class="cv-gcount" title="Карточек в колонке">${cnt || 0}</span>${ro ? '' : `<button type="button" class="cv-gadd" data-gadd="${n.id}" title="Добавить карточку в колонку" aria-label="Добавить карточку">${px('plus')}</button>`}</div>${ro ? '' : `<button type="button" class="cv-gfoot" data-gadd="${n.id}">${px('plus')}<span>Добавить карточку</span></button>`}`;
+    if (n.type === 'text') { const [ttl, body] = splitTitle(n.text); return `<div class="cv-tc">${!ttl && !body ? '<p class="cv-ph">Пустая карточка. Дважды кликни, чтобы написать</p>' : ''}${ttl ? `<div class="cv-ttl">${inl(ttl)}</div>` : ''}${body ? `<div class="cv-md nb-doc">${mdCard(body, linkFor)}</div>` : ''}</div>`; }
+    if (n.type === 'file') { const p = o.notePreview ? o.notePreview(n.file, n) : null; return `<div class="cv-fh">${tile('note', 'violet', 'xs')}<b>${esc(p ? p.title || 'Без названия' : 'Заметка не найдена')}</b><button type="button" class="cv-open" data-open="${n.id}" title="Открыть заметку" aria-label="Открыть заметку">${px('open')}</button></div><div class="cv-tc cv-fb"><div class="cv-md nb-doc">${p ? cleanHtml(p.html || '') || '<p class="cv-ph">Пустая заметка</p>' : '<p class="cv-ph">Заметку удалили или к ней нет доступа</p>'}</div></div>`; }
+    if (n.type === 'link') { const yt = ytId(n.url); return `<div class="cv-lh">${tile(yt ? 'image' : 'link', yt ? 'maroon' : 'blue', 'xs')}<span class="cv-lt"><b>${esc(yt ? 'YouTube' : host(n.url))}</b><small>${esc(n.url || '')}</small></span><a class="cv-open" href="${esc(isUrl(n.url) ? n.url : '#')}" target="_blank" rel="noopener noreferrer" title="Открыть в новой вкладке" aria-label="Открыть ссылку">${px('open')}</a></div>${yt ? `<div class="cv-yt" data-yt="${yt}" style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 3h1v1h1v1h1v1h-1v1h-1v1h-1z" fill="#fff"/></svg></span></div>` : ''}`; }
     if (n.type === 'image') return n.src && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(n.src) ? `<img class="cv-img" src="${n.src}" alt="" draggable="false">` : '<p class="cv-ph">Картинка не загрузилась</p>';
     return '';
   }
-  const sig = n => [n.type, n.text, n.file, n.url, n.label, n.src && n.src.length, n.type === 'file' && o.notePreview ? JSON.stringify(o.notePreview(n.file, n)) : ''].join('|');
+  const sig = (n, cnt) => [n.type, n.text, n.file, n.url, n.label, cnt, ro, n.src && n.src.length, n.type === 'file' && o.notePreview ? JSON.stringify(o.notePreview(n.file, n)) : ''].join('|');
   function render() {
     if (destroyed) return; read();
-    const ids = Object.keys(data);
+    const ids = Object.keys(data), cards = Object.values(data).filter(c => c.type !== 'group');
     Object.keys(els).forEach(id => { if (!data[id]) { els[id].remove(); delete els[id]; sel.delete(id); } });
     const order = ids.slice().sort((a, b) => (data[a].type === 'group' ? 0 : 1) - (data[b].type === 'group' ? 0 : 1) || (data[b].type === 'group' ? (data[b].w * data[b].h) - (data[a].w * data[a].h) : 0) || (data[a].z || 0) - (data[b].z || 0));
     order.forEach((id, zi) => {
@@ -249,7 +256,7 @@ export function mountCanvas(box, o) {
       const layer = n.type === 'group' ? Lg : Lc; if (el.parentNode !== layer) layer.appendChild(el);
       el.style.cssText = `transform:translate(${n.x}px,${n.y}px);width:${n.w}px;height:${n.h}px;z-index:${editing === id ? 100000 : zi + 1};${colOf(n.c) ? '--c:' + colOf(n.c) : ''}`;
       el.classList.toggle('cv-col', !!colOf(n.c)); el.classList.toggle('sel', sel.has(id)); el.classList.toggle('edit', editing === id);
-      if (editing !== id) { const s = sig(n); if (el._sig !== s) { el.innerHTML = cardHtml(n) + (ro ? '' : SIDES.map(sd => `<i class="cv-dot cv-d-${sd}" data-dot="${sd}"></i>`).join('') + '<i class="cv-rs" data-rs="se"></i><i class="cv-rse" data-rs="e"></i><i class="cv-rss" data-rs="s"></i>'); el._sig = s; } }
+      if (editing !== id) { const cnt = n.type === 'group' ? cards.filter(c => inside(c, n)).length : 0, s = sig(n, cnt); if (el._sig !== s) { el.innerHTML = cardHtml(n, cnt) + (ro ? '' : SIDES.map(sd => `<i class="cv-dot cv-d-${sd}" data-dot="${sd}"></i>`).join('') + '<i class="cv-rs" data-rs="se"></i><i class="cv-rse" data-rs="e"></i><i class="cv-rss" data-rs="s"></i>'); el._sig = s; } }
     });
     renderEdges(); drawPeers(); placeSelBar(); syncTools();
     $('.cv-empty').hidden = ids.length > 0 || ro;
@@ -279,17 +286,18 @@ export function mountCanvas(box, o) {
     if (selE && edges[selE]) {
       const e = edges[selE], a = data[e.f], c = data[e.t]; if (!a || !c) { selBar.hidden = true; return; }
       const [as, bs] = autoSides(a, c), p = edgePath(anchor(a, e.fs || as), e.fs || as, anchor(c, e.ts || bs), e.ts || bs); b = { x1: p.mid[0], y1: p.mid[1], x2: p.mid[0], y2: p.mid[1] };
-      html = `${colorBtn()}<button type="button" data-s="label" title="Подпись (двойной клик по стрелке)">Aa</button><button type="button" data-s="dir" title="Развернуть направление">⇄</button><button type="button" data-s="ends" title="Стрелки: одна, обе, без">${e.fe === 'arrow' ? '↔' : e.te === 'none' ? '—' : '→'}</button><button type="button" data-s="del" class="cv-sdel" title="Удалить (Delete)">🗑</button>`;
+      html = `${colorBtn(e.c)}<button type="button" data-s="label" title="Подпись (двойной клик по стрелке)" aria-label="Подпись">${px('text2')}</button><button type="button" data-s="dir" title="Развернуть направление" class="cv-st">⇄</button><button type="button" data-s="ends" title="Стрелки: одна, обе, без" class="cv-st">${e.fe === 'arrow' ? '↔' : e.te === 'none' ? '—' : '→'}</button><span class="cv-zs"></span><button type="button" data-s="del" class="cv-sdel" title="Удалить (Delete)" aria-label="Удалить">${px('trash')}</button>`;
     } else {
       b = bounds(ids); const one = ids.length === 1 ? data[ids[0]] : null;
-      html = `${colorBtn()}${one && (one.type === 'text' || one.type === 'group' || one.type === 'link') ? `<button type="button" data-s="edit" title="${one.type === 'group' ? 'Переименовать' : 'Изменить'} (Enter)">✎</button>` : ''}${one && one.type === 'file' ? '<button type="button" data-s="open" title="Открыть заметку">↗</button>' : ''}${one && one.type === 'text' && o.textToNote ? '<button type="button" data-s="tonote" title="Превратить в заметку блокнота">📄</button>' : ''}<button type="button" data-s="zoom" title="Приблизить к выделенному (Shift+2)">⌕</button>${ids.length > 1 ? `<span class="nb-dd"><button type="button" data-s="alg" title="Выровнять" aria-haspopup="true">⫶</button><span class="nb-ddm cv-algm" hidden><button type="button" data-al="l">⇤ По левому краю</button><button type="button" data-al="cx">↔ По центру</button><button type="button" data-al="r">⇥ По правому краю</button><button type="button" data-al="t">⤒ По верху</button><button type="button" data-al="cy">↕ По середине</button><button type="button" data-al="b">⤓ По низу</button><hr><button type="button" data-al="dx">⋯ Расставить по горизонтали</button><button type="button" data-al="dy">⋮ Расставить по вертикали</button></span></span><button type="button" data-s="group" title="Сгруппировать (Ctrl+G)">⬚</button>` : ''}<button type="button" data-s="dup" title="Дублировать (Ctrl+D)">⧉</button><button type="button" data-s="del" class="cv-sdel" title="Удалить (Delete)">🗑</button>`;
+      const cur = ids.map(i => data[i].c || '').reduce((p, c) => p === c ? p : null, ids.length ? data[ids[0]].c || '' : '');
+      html = `${colorBtn(cur)}${one && (one.type === 'text' || one.type === 'group' || one.type === 'link') ? `<button type="button" data-s="edit" title="${one.type === 'group' ? 'Переименовать колонку' : 'Изменить'} (Enter)" aria-label="Изменить">${px('pen')}</button>` : ''}${one && one.type === 'group' ? `<button type="button" data-s="gadd" title="Добавить карточку в колонку" aria-label="Добавить карточку">${px('plus')}</button>` : ''}${one && one.type === 'file' ? `<button type="button" data-s="open" title="Открыть заметку" aria-label="Открыть заметку">${px('open')}</button>` : ''}${one && one.type === 'text' && o.textToNote ? `<button type="button" data-s="tonote" title="Сделать заметкой в блокноте" aria-label="Сделать заметкой">${px('note')}</button>` : ''}<button type="button" data-s="zoom" title="Приблизить (Shift+2)" aria-label="Приблизить к выделенному">${px('zoom')}</button>${ids.length > 1 ? `<span class="nb-dd"><button type="button" data-s="alg" title="Выровнять" aria-haspopup="true" aria-label="Выровнять">${px('align')}</button><span class="nb-ddm cv-algm" hidden><button type="button" data-al="l">По левому краю</button><button type="button" data-al="cx">По центру</button><button type="button" data-al="r">По правому краю</button><button type="button" data-al="t">По верху</button><button type="button" data-al="cy">По середине</button><button type="button" data-al="b">По низу</button><hr><button type="button" data-al="dx">Расставить по горизонтали</button><button type="button" data-al="dy">Расставить по вертикали</button></span></span><button type="button" data-s="group" title="Объединить в колонку (Ctrl+G)" aria-label="Объединить в колонку">${px('col')}</button>` : ''}<button type="button" data-s="dup" title="Дублировать (Ctrl+D)" aria-label="Дублировать">${px('dup')}</button><span class="cv-zs"></span><button type="button" data-s="del" class="cv-sdel" title="Удалить (Delete)" aria-label="Удалить">${px('trash')}</button>`;
     }
     if (selBar._h !== html) { selBar.innerHTML = html; selBar._h = html; }
     selBar.hidden = false;
     const r = view.getBoundingClientRect(), cx = ((b.x1 + b.x2) / 2) * cam.k + cam.x, top = b.y1 * cam.k + cam.y - 52;
     const w = selBar.offsetWidth; selBar.style.left = Math.max(8, Math.min(r.width - w - 8, cx - w / 2)) + 'px'; selBar.style.top = Math.max(8, top) + 'px';
   }
-  const colorBtn = () => `<span class="nb-dd"><button type="button" data-s="col" title="Цвет" aria-haspopup="true" class="cv-colb">●</button><span class="nb-ddm cv-cols" hidden>${Object.entries(CV_COLORS).map(([k, c]) => `<button type="button" data-col="${k}" style="--c:${c}" title="${COLOR_NAMES[k]}"></button>`).join('')}<label class="cv-cust" title="Свой цвет"><input type="color" data-colc value="#ef7e44">✎</label><button type="button" data-col="" class="cv-col0" title="Без цвета">✕</button></span></span>`;
+  const colorBtn = cur => `<span class="nb-dd"><button type="button" data-s="col" title="Цвет" aria-haspopup="true" aria-label="Цвет" class="cv-colb"><i style="--c:${colOf(cur) || 'transparent'}" class="${colOf(cur) ? '' : 'none'}"></i></button><span class="nb-ddm cv-cols" hidden>${Object.entries(CV_COLORS).map(([k, c]) => `<button type="button" data-col="${k}" style="--c:${c}" title="${COLOR_NAMES[k]}" aria-label="${COLOR_NAMES[k]}" class="${String(cur) === k ? 'on' : ''}"></button>`).join('')}<label class="cv-cust" title="Свой цвет"><input type="color" data-colc value="${/^#/.test(cur || '') ? cur : '#ef7e44'}"></label><button type="button" data-col="" class="cv-col0" title="Без цвета" aria-label="Без цвета">${px('close')}</button></span></span>`;
   const syncTools = () => { $('[data-z="undo"]').disabled = ro || !undo.canUndo(); $('[data-z="redo"]').disabled = ro || !undo.canRedo(); const s = $('.cv-snapst'); if (s) s.textContent = snapOn ? 'вкл' : 'выкл'; };
 
   // ---------- курсоры и выделение соавторов ----------
@@ -298,7 +306,7 @@ export function mountCanvas(box, o) {
     Object.values(els).forEach(el => { el.classList.remove('peer'); el.style.removeProperty('--peer'); el.removeAttribute('data-peer'); });
     if (!prov) return; const me = ydoc.clientID, list = [], html = [];
     prov.awareness.getStates().forEach((s, cid) => {
-      if (cid === me || !s || !s.user) return; list.push(s.user); const cv = s.cv; if (!cv) return;
+      if (cid === me || !s || !s.user || (o.user && o.user.login && s.user.login === o.user.login)) return; list.push(s.user); const cv = s.cv; if (!cv) return;
       (cv.sel || []).forEach(id => { const el = els[id]; if (el) { el.classList.add('peer'); el.style.setProperty('--peer', s.user.color || '#7C5CC4'); el.dataset.peer = s.user.name || ''; } });
       if (cv.p && Date.now() - (cv.at || 0) < 30000) html.push(`<div class="cv-pc" style="transform:translate(${cv.p[0]}px,${cv.p[1]}px) scale(${1 / cam.k});--c:${esc(s.user.color || '#7C5CC4')}"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 1 L16 8 L9 10 L6 17 Z" fill="var(--c)" stroke="#fff" stroke-width="1.5"/></svg><span>${esc(s.user.name || 'Гость')}</span></div>`);
     });
@@ -320,7 +328,7 @@ export function mountCanvas(box, o) {
     if (n.type === 'link') return editLink(id);
     if (n.type !== 'text') return;
     finishEdit(); editing = id; el.classList.add('edit'); selBar.hidden = true;
-    el.querySelector('.cv-md').outerHTML = `<textarea class="cv-ta" spellcheck="true" placeholder="Текст карточки. Поддерживается Markdown: # заголовок, **жирный**, - список, [[заметка]]"></textarea>`;
+    el.querySelector('.cv-tc').outerHTML = `<textarea class="cv-ta" spellcheck="true" placeholder="Первая строка — заголовок&#10;Ниже — текст: **жирный**, - список, - [ ] задача, [[заметка]]"></textarea>`;
     const ta = el.querySelector('.cv-ta'); ta.value = n.text || ''; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
     let t = 0; const grow = () => { if (ta.scrollHeight > ta.clientHeight + 2) { const nh = Math.min(1600, data[id].h + ta.scrollHeight - ta.clientHeight + 8); el.style.height = nh + 'px'; live = { ...(live || {}), [id]: { ...(live && live[id]), h: nh } }; } };
     ta.addEventListener('input', () => { grow(); clearTimeout(t); t = setTimeout(() => { if (editing === id) setN(id, { text: ta.value, ...(live && live[id] ? { h: live[id].h } : {}) }); }, 300); });
@@ -370,9 +378,32 @@ export function mountCanvas(box, o) {
     } return true;
   };
   const pickImages = at => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png,image/jpeg,image/webp,image/gif'; i.multiple = true; i.onchange = () => addImages(i.files, at); i.click(); };
+  // карточка в колонку: под последней карточкой, по ширине колонки; колонка растёт сама
+  const colKids = g => Object.values(data).filter(n => n.type !== 'group' && inside(n, g)).sort((a, b) => a.y - b.y);
+  function addToGroup(gid, atY) {
+    if (ro) return; const g = data[gid]; if (!g) return; finishEdit();
+    const kids = colKids(g), w = Math.max(120, g.w - 40), h = 90, x = g.x + 20;
+    let y = kids.length ? Math.max(...kids.map(n => n.y + n.h)) + 16 : g.y + 60;
+    if (atY !== undefined && kids.length) { const before = kids.filter(n => n.y + n.h / 2 < atY); y = before.length ? Math.max(...before.map(n => n.y + n.h)) + 16 : g.y + 60; }
+    const id = uid(), m = new Y.Map();
+    tx(() => {
+      if (atY !== undefined) kids.filter(n => n.y >= y - 1).forEach(n => { const k = YN.get(n.id); if (k) k.set('y', Math.round(n.y + h + 16)); });
+      [['type', 'text'], ['x', x], ['y', y], ['w', w], ['h', h]].forEach(([k, v]) => m.set(k, typeof v === 'number' ? Math.round(v) : v)); YN.set(id, m);
+      const bottom = Math.max(y + h, ...kids.map(n => n.y + n.h + (atY !== undefined && n.y >= y - 1 ? h + 16 : 0))) + 64;
+      if (bottom > g.y + g.h) YN.get(gid).set('h', Math.round(bottom - g.y));
+    });
+    undo.stopCapturing(); render(); select([id]); edit(id);
+  }
+  // отпустили карточку над колонкой — выравниваем по колонке, колонка растёт, если не хватает места
+  function snapToColumn(id) {
+    const n = data[id]; if (!n || n.type === 'group' || n.type === 'image') return;
+    const cx = n.x + n.w / 2, cy = n.y + 20, cols = Object.values(data).filter(g => g.type === 'group' && g.h > g.w * 0.9 && cx > g.x && cx < g.x + g.w && cy > g.y && cy < g.y + g.h).sort((a, b) => a.w * a.h - b.w * b.h), g = cols[0];
+    if (!g) return; const upd = { x: g.x + 20, w: Math.max(120, g.w - 40), y: Math.max(n.y, g.y + 60) };
+    tx(() => { const m = YN.get(id); Object.entries(upd).forEach(([k, v]) => m.set(k, Math.round(v))); if (upd.y + n.h + 64 > g.y + g.h) YN.get(g.id).set('h', Math.round(upd.y + n.h + 64 - g.y)); });
+  }
   function groupSel() {
     const ids = [...sel].filter(i => data[i]); if (ids.length < 1) return; const b = bounds(ids), pad = 30;
-    const id = addN({ type: 'group', x: b.x1 - pad, y: b.y1 - pad - 10, w: b.x2 - b.x1 + pad * 2, h: b.y2 - b.y1 + pad * 2 + 10, label: 'Группа' }); undo.stopCapturing(); render(); select([id]); renameGroup(id);
+    const id = addN({ type: 'group', x: b.x1 - pad, y: b.y1 - pad - 40, w: b.x2 - b.x1 + pad * 2, h: b.y2 - b.y1 + pad * 2 + 40, label: 'Колонка' }); undo.stopCapturing(); render(); select([id]); renameGroup(id);
   }
   // ---------- буфер обмена ----------
   let clip = null;
@@ -409,7 +440,7 @@ export function mountCanvas(box, o) {
   const hitCard = (x, y, skip) => { const a = Object.values(data).filter(n => n.id !== skip && x >= n.x && y >= n.y && x <= n.x + n.w && y <= n.y + n.h); const c = a.filter(n => n.type !== 'group'); return (c.length ? c : a.sort((p, q) => p.w * p.h - q.w * q.h))[c.length ? c.length - 1 : 0] || null; };
 
   view.addEventListener('pointerdown', e => {
-    if (e.target.closest('.cv-add,.cv-zoom,.cv-sel,.cv-ta,.cv-gin,.cv-elin,a,.cv-open,.cv-yt,.cv-empty button,.cv-ctx')) return;
+    if (e.target.closest('.cv-add,.cv-zoom,.cv-sel,.cv-ta,.cv-gin,.cv-elin,a,.cv-open,.cv-yt,.cv-empty button,.cv-ctx,.cv-gadd,.cv-gfoot')) return;
     ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; drag = { kind: 'pinch', d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: cam.k, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, cam: { ...cam } }; live = null; return; }
     if (editing && !e.target.closest('.cv-n.edit')) finishEdit();
@@ -424,7 +455,7 @@ export function mountCanvas(box, o) {
     if (card && rs) { const n = data[id]; drag = { kind: 'resize', id, rs, sx: wx, sy: wy, w: n.w, h: n.h }; view.setPointerCapture(e.pointerId); return; }
     if (card) {
       if (card.classList.contains('edit')) return;
-      const n = data[id]; if (n.type === 'group' && !e.target.closest('.cv-glabel') && !sel.has(id)) {
+      const n = data[id]; if (n.type === 'group' && !e.target.closest('.cv-ghead') && !sel.has(id)) {
         // клик по пустому месту внутри группы — рамка выделения, как в Obsidian; по заголовку — перенос группы
         drag = { kind: 'marq', sx: wx, sy: wy, add: e.shiftKey, base: new Set(e.shiftKey ? sel : []), group: id }; view.setPointerCapture(e.pointerId); return;
       }
@@ -472,7 +503,7 @@ export function mountCanvas(box, o) {
     ptrs.delete(e.pointerId); if (!drag) return; const d = drag; if (d.kind === 'pinch') { if (ptrs.size < 2) drag = null; return; }
     drag = null; Lgd.innerHTML = ''; const [wx, wy] = toWorld(e.clientX, e.clientY);
     if (d.kind === 'pan') { if (!d.moved && d.btn === 2) ctxMenu(e, d.id, d.tg); else if (!d.moved && e.pointerType === 'touch') { if (d.id) select([d.id]); else select([]); } return; }
-    if (d.kind === 'move' || d.kind === 'resize') { if (live) flushLive(true); render(); return; }
+    if (d.kind === 'move' || d.kind === 'resize') { if (live) flushLive(true); if (d.kind === 'move' && d.moved && sel.size === 1 && snapOn && !e.altKey) snapToColumn([...sel][0]); undo.stopCapturing(); render(); return; }
     if (d.kind === 'edge') {
       tmp.hidden = true; Object.values(els).forEach(el => el.classList.remove('cv-target'));
       if (d.to) { if (!Object.values(edges).some(x => x.f === d.from && x.t === d.to)) { addE({ f: d.from, t: d.to, fs: d.side, ts: d.ts || '' }); undo.stopCapturing(); } select([]); }
@@ -492,10 +523,10 @@ export function mountCanvas(box, o) {
   view.addEventListener('dblclick', ev => {
     // после захвата указателя событие приходит на сам холст: настоящую цель берём по координатам
     let tg = document.elementFromPoint(ev.clientX, ev.clientY); if (!tg || !view.contains(tg)) tg = ev.target; const e = { target: tg, clientX: ev.clientX, clientY: ev.clientY };
-    if (e.target.closest('.cv-add,.cv-zoom,.cv-sel,.cv-ta,.cv-gin,.cv-elin,.cv-open,.cv-empty,.cv-ctx')) return;
+    if (e.target.closest('.cv-add,.cv-zoom,.cv-sel,.cv-ta,.cv-gin,.cv-elin,.cv-open,.cv-empty,.cv-ctx,.cv-gadd,.cv-gfoot')) return;
     const eg = e.target.closest('[data-eid]'); if (eg) { editEdgeLabel(eg.dataset.eid); return; }
     const card = e.target.closest('.cv-n'), [wx, wy] = toWorld(e.clientX, e.clientY);
-    if (card) { const n = data[card.dataset.id]; if (n.type === 'group' && !e.target.closest('.cv-glabel')) { create('text', [wx, wy]); return; } if (n.type === 'file') { o.openNote && o.openNote(n.file); return; } edit(card.dataset.id); return; }
+    if (card) { const n = data[card.dataset.id]; if (n.type === 'group' && !e.target.closest('.cv-ghead')) { addToGroup(n.id, wy); return; } if (n.type === 'file') { o.openNote && o.openNote(n.file); return; } edit(card.dataset.id); return; }
     if (!ro) create('text', [wx, wy]);
   });
   view.addEventListener('wheel', e => {
@@ -510,8 +541,9 @@ export function mountCanvas(box, o) {
     const op = e.target.closest('[data-open]'); if (op) { e.preventDefault(); const n = data[op.dataset.open]; if (n && o.openNote) o.openNote(n.file); return; }
     const a = e.target.closest('.cv-md a[href]'); if (a) { const h = a.getAttribute('href'); if (h && h.startsWith('/') && o.openHref) { e.preventDefault(); o.openHref(h); } return; }
     const b = e.target.closest('button,input[data-colc]'); if (!b) return;
+    if (b.dataset.gadd) { addToGroup(b.dataset.gadd); return; }
     if (b.dataset.tpl) { if (ro) return; const t = canvasTemplate(b.dataset.tpl); canvasToY(ydoc, { nodes: [], edges: [] }); pasteClip(t, [Math.min(...t.nodes.map(n => n.x)), Math.min(...t.nodes.map(n => n.y))]); select([]); fit(); return; }
-    if (b.dataset.a) { const t = b.dataset.a; t === 'text' ? create('text') : t === 'file' ? addFile() : t === 'image' ? pickImages() : t === 'link' ? addLink() : (sel.size ? groupSel() : (() => { const id = create('group', null, { label: 'Группа' }); if (id) renameGroup(id); })()); return; }
+    if (b.dataset.a) { const t = b.dataset.a; t === 'text' ? create('text') : t === 'file' ? addFile() : t === 'image' ? pickImages() : t === 'link' ? addLink() : (sel.size ? groupSel() : (() => { const id = create('group', null, { label: 'Новая колонка', w: 300, h: 420 }); if (id) renameGroup(id); })()); return; }
     if (b.dataset.z) { zoomBtn(b.dataset.z, b); return; }
     if (b.dataset.s) { selBtn(b.dataset.s, b); return; }
     if (b.dataset.col !== undefined) { setColor(b.dataset.col); closeMenus(); return; }
@@ -536,6 +568,7 @@ export function mountCanvas(box, o) {
     if (s === 'col' || s === 'alg') return toggleMenu(b);
     if (s === 'del') return delSel();
     if (s === 'edit') return edit(ids[0]);
+    if (s === 'gadd') return addToGroup(ids[0]);
     if (s === 'open') return o.openNote && o.openNote(data[ids[0]].file);
     if (s === 'zoom') return zoomTo(bounds(ids), 1.5);
     if (s === 'group') return groupSel();
@@ -552,16 +585,16 @@ export function mountCanvas(box, o) {
   function ctxMenu(e, id, tg) {
     if (ro) return; closeCtx(); ctxAt = toWorld(e.clientX, e.clientY); const eg = tg && tg.closest && tg.closest('[data-eid]');
     let items;
-    if (eg && !id) { selectEdge(eg.dataset.eid); items = [['elabel', 'Aa', 'Подпись'], ['edir', '⇄', 'Развернуть направление'], ['eends', '↔', 'Стрелки: одна, обе, без'], ['edel', '🗑', 'Удалить стрелку']]; }
-    else if (id) { if (!sel.has(id)) select([id]); const n = data[id]; items = [...(n.type === 'text' || n.type === 'link' ? [['edit', '✎', 'Изменить']] : []), ...(n.type === 'group' ? [['edit', '✎', 'Переименовать']] : []), ...(n.type === 'file' ? [['open', '↗', 'Открыть заметку']] : []), ...(n.type === 'text' && o.textToNote ? [['tonote', '📄', 'Превратить в заметку']] : []), ['group', '⬚', 'Сгруппировать'], ['dup', '⧉', 'Дублировать'], ['copy', '⎘', 'Копировать'], ['front', '⤒', 'На передний план'], ['del', '🗑', 'Удалить']]; }
-    else items = [['ntext', '▭', 'Карточка'], ['nfile', '📄', 'Заметка из блокнота'], ['nimg', '🖼', 'Картинка'], ['nlink', '🔗', 'Ссылка'], ['ngroup', '⬚', 'Группа'], ...(clip ? [['paste', '⎗', 'Вставить']] : []), ['all', '▣', 'Выделить всё'], ['fit', '⤢', 'Показать всё']];
-    ctxEl = document.createElement('div'); ctxEl.className = 'nb-ctx cv-ctx'; ctxEl.innerHTML = items.map(([k, ic, t]) => `<button type="button" data-cm="${k}" class="nbs-i"><span class="cv-ci">${ic}</span>${t}</button>`).join('');
+    if (eg && !id) { selectEdge(eg.dataset.eid); items = [['elabel', 'text2', 'Подпись'], ['edir', 'redo', 'Развернуть направление'], ['eends', 'edge', 'Стрелки: одна, обе, без'], ['edel', 'trash', 'Удалить стрелку']]; }
+    else if (id) { if (!sel.has(id)) select([id]); const n = data[id]; items = [...(n.type === 'text' || n.type === 'link' ? [['edit', 'pen', 'Изменить']] : []), ...(n.type === 'group' ? [['gadd', 'plus', 'Добавить карточку'], ['edit', 'pen', 'Переименовать']] : []), ...(n.type === 'file' ? [['open', 'open', 'Открыть заметку']] : []), ...(n.type === 'text' && o.textToNote ? [['tonote', 'note', 'Сделать заметкой в блокноте']] : []), ...(n.type !== 'group' ? [['group', 'col', 'Объединить в колонку']] : []), ['dup', 'dup', 'Дублировать'], ['copy', 'dup', 'Копировать'], ['front', 'up', 'На передний план'], ['del', 'trash', 'Удалить']]; }
+    else items = [['ntext', 'text', 'Карточка'], ['ngroup', 'col', 'Колонка'], ['nfile', 'note', 'Заметка из блокнота'], ['nimg', 'image', 'Картинка'], ['nlink', 'link', 'Ссылка'], ...(clip ? [['paste', 'down', 'Вставить']] : []), ['all', 'grid', 'Выделить всё'], ['fit', 'fit', 'Показать всё']];
+    ctxEl = document.createElement('div'); ctxEl.className = 'nb-ctx cv-ctx'; ctxEl.innerHTML = items.map(([k, ic, t]) => `<button type="button" data-cm="${k}" class="nbs-i${k === 'del' || k === 'edel' ? ' cv-cdel' : ''}">${px(ic, 'cv-ci')}<span>${t}</span></button>`).join('');
     view.appendChild(ctxEl); const r = view.getBoundingClientRect(); ctxEl.style.left = Math.min(e.clientX - r.left, r.width - 250) + 'px'; ctxEl.style.top = Math.min(e.clientY - r.top, r.height - ctxEl.offsetHeight - 8) + 'px';
   }
   function ctxRun(k) {
     closeCtx(); const at = ctxAt, ids = [...sel];
-    ({ ntext: () => create('text', at), nfile: () => addFile(at), nimg: () => pickImages(at), nlink: () => addLink(at), ngroup: () => { const id = create('group', at, { label: 'Группа' }); if (id) renameGroup(id); }, paste: () => pasteClip(clip, at), all: () => select(Object.keys(data)), fit,
-      edit: () => edit(ids[0]), open: () => o.openNote && o.openNote(data[ids[0]].file), tonote: () => selBtn('tonote'), group: groupSel, dup: () => pasteClip(copySel()), copy: () => { copySel(); toast('Скопировано: вставь Ctrl+V'); }, del: delSel,
+    ({ ntext: () => create('text', at), nfile: () => addFile(at), nimg: () => pickImages(at), nlink: () => addLink(at), ngroup: () => { const id = create('group', at, { label: 'Новая колонка', w: 300, h: 420 }); if (id) renameGroup(id); }, paste: () => pasteClip(clip, at), all: () => select(Object.keys(data)), fit,
+      gadd: () => addToGroup(ids[0], ctxAt[1]), edit: () => edit(ids[0]), open: () => o.openNote && o.openNote(data[ids[0]].file), tonote: () => selBtn('tonote'), group: groupSel, dup: () => pasteClip(copySel()), copy: () => { copySel(); toast('Скопировано: вставь Ctrl+V'); }, del: delSel,
       front: () => { const z = Math.max(0, ...Object.values(data).map(n => n.z || 0)) + 1; tx(() => ids.forEach(id => YN.get(id) && YN.get(id).set('z', z))); },
       elabel: () => selBtn('label'), edir: () => selBtn('dir'), eends: () => selBtn('ends'), edel: delSel })[k]?.();
   }
@@ -641,24 +674,24 @@ export function mountCanvas(box, o) {
     const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
     const wrap = (t, x, y, w, maxY, font, lh) => { g.font = font; for (const para of String(t).split('\n')) { let line = ''; for (const word of para.split(/\s+/)) { const tt = line ? line + ' ' + word : word; if (g.measureText(tt).width > w && line) { if (y > maxY) return y; g.fillText(line, x, y); y += lh; line = word; } else line = tt; } if (y > maxY) return y; g.fillText(line, x, y); y += lh; } return y; };
     const imgs = {}; await Promise.all(all.filter(n => n.type === 'image' && n.src).map(n => new Promise(ok => { const i = new Image(); i.onload = () => { imgs[n.id] = i; ok(); }; i.onerror = ok; i.src = n.src; })));
-    all.filter(n => n.type === 'group').sort((p, q) => q.w * q.h - p.w * p.h).forEach(n => { const col = colOf(n.c) || '#8E8E96'; rr(n.x, n.y, n.w, n.h, 14); g.fillStyle = col + '14'; g.fill(); g.strokeStyle = col + '88'; g.lineWidth = 2; g.stroke(); if (n.label) { g.font = '600 18px Jost, sans-serif'; g.fillStyle = col; g.fillText(n.label, n.x + 4, n.y - 10); } });
+    all.filter(n => n.type === 'group').sort((p, q) => q.w * q.h - p.w * p.h).forEach(n => { const col = colOf(n.c) || '#8E8E96'; rr(n.x, n.y, n.w, n.h, 14); g.fillStyle = col + '14'; g.fill(); g.strokeStyle = col + '88'; g.lineWidth = 2; g.stroke(); if (n.label) { g.font = '700 17px Jost, sans-serif'; g.fillStyle = col; g.fillText(n.label, n.x + 18, n.y + 32); } });
     Object.values(edges).forEach(e => { const a = data[e.f], d2 = data[e.t]; const [as, bs] = autoSides(a, d2), s1 = e.fs || as, s2 = e.ts || bs, p1 = anchor(a, s1), p2 = anchor(d2, s2), p = edgePath(p1, s1, p2, s2), col = colOf(e.c) || edgeC; g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); g.moveTo(...p1); g.bezierCurveTo(...p.c1, ...p.c2, ...p2); g.stroke();
       const arrow = (tip, from) => { const an = Math.atan2(tip[1] - from[1], tip[0] - from[0]); g.fillStyle = col; g.beginPath(); g.moveTo(...tip); g.lineTo(tip[0] - 13 * Math.cos(an - 0.42), tip[1] - 13 * Math.sin(an - 0.42)); g.lineTo(tip[0] - 13 * Math.cos(an + 0.42), tip[1] - 13 * Math.sin(an + 0.42)); g.closePath(); g.fill(); };
       if (e.te !== 'none') arrow(p2, p.c2); if (e.fe === 'arrow') arrow(p1, p.c1);
       if (e.label) { g.font = '500 14px Jost, sans-serif'; const w = g.measureText(e.label).width + 16; g.fillStyle = card; rr(p.mid[0] - w / 2, p.mid[1] - 13, w, 26, 8); g.fill(); g.strokeStyle = col; g.lineWidth = 1; g.stroke(); g.fillStyle = ink; g.fillText(e.label, p.mid[0] - w / 2 + 8, p.mid[1] + 5); } });
     all.filter(n => n.type !== 'group').sort((p, q) => (p.z || 0) - (q.z || 0)).forEach(n => {
-      const col = colOf(n.c); g.save(); g.shadowColor = 'rgba(0,0,0,.08)'; g.shadowBlur = 10; g.shadowOffsetY = 2; rr(n.x, n.y, n.w, n.h, 10); g.fillStyle = col ? col + '1A' : card; g.fill(); g.restore(); rr(n.x, n.y, n.w, n.h, 10); g.fillStyle = col ? col + '1A' : card; g.fill(); g.strokeStyle = col || 'rgba(0,0,0,.14)'; g.lineWidth = col ? 2 : 1; g.stroke();
+      const col = colOf(n.c); g.save(); g.shadowColor = 'rgba(0,0,0,.08)'; g.shadowBlur = 10; g.shadowOffsetY = 2; rr(n.x, n.y, n.w, n.h, 10); g.fillStyle = col ? col + '1A' : card; g.fill(); g.restore(); rr(n.x, n.y, n.w, n.h, 10); g.fillStyle = col ? col + '1A' : card; g.fill(); g.strokeStyle = col ? col + '66' : 'rgba(0,0,0,.12)'; g.lineWidth = 1; g.stroke(); if (n.type !== 'image') { g.save(); rr(n.x, n.y, n.w, n.h, 10); g.clip(); g.fillStyle = col || '#C9C2BB'; g.fillRect(n.x, n.y, 5, n.h); g.restore(); }
       g.save(); rr(n.x, n.y, n.w, n.h, 10); g.clip(); g.fillStyle = ink;
       if (n.type === 'image' && imgs[n.id]) g.drawImage(imgs[n.id], n.x, n.y, n.w, n.h);
-      else if (n.type === 'text') { const t = n.text || '', m = /^(#{1,3})\s+(.*)/.exec(t.split('\n')[0] || ''); let y = n.y + 28; if (m) { y = wrap(m[2], n.x + 16, y + (m[1].length === 1 ? 4 : 0), n.w - 32, n.y + n.h, `700 ${m[1].length === 1 ? 24 : m[1].length === 2 ? 20 : 17}px Jost, sans-serif`, m[1].length === 1 ? 30 : 26) + 4; } wrap(plain(m ? t.split('\n').slice(1).join('\n') : t), n.x + 16, y, n.w - 32, n.y + n.h, '400 15px Jost, sans-serif', 22); }
-      else if (n.type === 'file') { const p = o.notePreview && o.notePreview(n.file); g.font = '600 16px Jost, sans-serif'; g.fillText('📄 ' + ((p && p.title) || 'Заметка'), n.x + 16, n.y + 28); const tmpd = document.createElement('div'); tmpd.innerHTML = p ? cleanHtml(p.html || '') : ''; g.fillStyle = edgeC; wrap(tmpd.textContent.slice(0, 1500), n.x + 16, n.y + 56, n.w - 32, n.y + n.h, '400 14px Jost, sans-serif', 20); }
-      else if (n.type === 'link') { g.font = '600 16px Jost, sans-serif'; g.fillText('🔗 ' + host(n.url), n.x + 16, n.y + 30); g.fillStyle = edgeC; wrap(n.url || '', n.x + 16, n.y + 54, n.w - 32, n.y + n.h, '400 13px Jost, sans-serif', 18); }
+      else if (n.type === 'text') { const [ttl, body] = splitTitle(n.text); let y = n.y + 30; if (ttl) y = wrap(plain(ttl), n.x + 18, y, n.w - 34, n.y + n.h, '600 17px Jost, sans-serif', 23) + 4; wrap(plain(body), n.x + 18, y, n.w - 34, n.y + n.h, '400 15px Jost, sans-serif', 22); }
+      else if (n.type === 'file') { const p = o.notePreview && o.notePreview(n.file); g.font = '600 16px Jost, sans-serif'; g.fillText((p && p.title) || 'Заметка', n.x + 16, n.y + 28); const tmpd = document.createElement('div'); tmpd.innerHTML = p ? cleanHtml(p.html || '') : ''; g.fillStyle = edgeC; wrap(tmpd.textContent.slice(0, 1500), n.x + 16, n.y + 56, n.w - 32, n.y + n.h, '400 14px Jost, sans-serif', 20); }
+      else if (n.type === 'link') { g.font = '600 16px Jost, sans-serif'; g.fillText(host(n.url), n.x + 16, n.y + 30); g.fillStyle = edgeC; wrap(n.url || '', n.x + 16, n.y + 54, n.w - 32, n.y + n.h, '400 13px Jost, sans-serif', 18); }
       g.restore();
     });
     c.toBlob(bl => { if (bl) download(safeName(title()) + '.png', bl); else toast('Холст слишком большой для картинки'); }, 'image/png');
   }
   function help() {
-    const rows = [['Двойной клик по пустому месту', 'новая карточка'], ['Двойной клик по карточке', 'изменить текст'], ['Тянуть точку на краю карточки', 'стрелка; отпусти на пустом месте — новая карточка'], ['Двойной клик по стрелке', 'подпись'], ['Колесо / Shift + колесо', 'прокрутка'], ['Ctrl + колесо, щипок', 'масштаб'], ['Пробел + тянуть, правая кнопка', 'двигать холст'], ['Тянуть по пустому месту', 'выделить рамкой'], ['Shift + клик', 'добавить к выделению'], ['Alt + тянуть', 'копия карточки'], ['Shift + тянуть', 'двигать по одной оси'], ['Ctrl + G', 'сгруппировать'], ['Ctrl + C / V / X / D', 'копировать, вставить, вырезать, дублировать'], ['Delete', 'удалить'], ['Стрелки', 'сдвинуть выделенное'], ['Shift + 1 / Shift + 2', 'показать всё / выделенное'], ['Ctrl + Z / Ctrl + Shift + Z', 'отменить / повторить']];
+    const rows = [['Двойной клик по пустому месту', 'новая карточка'], ['Двойной клик по карточке', 'изменить текст; первая строка — заголовок'], ['Двойной клик внутри колонки', 'новая карточка в этом месте колонки'], ['Тянуть точку на краю карточки', 'стрелка; отпусти на пустом месте — новая карточка'], ['Двойной клик по стрелке', 'подпись'], ['Колесо / Shift + колесо', 'прокрутка'], ['Ctrl + колесо, щипок', 'масштаб'], ['Пробел + тянуть, правая кнопка', 'двигать холст'], ['Тянуть по пустому месту', 'выделить рамкой'], ['Shift + клик', 'добавить к выделению'], ['Alt + тянуть', 'копия карточки'], ['Shift + тянуть', 'двигать по одной оси'], ['Ctrl + G', 'объединить выделенное в колонку'], ['Ctrl + C / V / X / D', 'копировать, вставить, вырезать, дублировать'], ['Delete', 'удалить'], ['Стрелки', 'сдвинуть выделенное'], ['Shift + 1 / Shift + 2', 'показать всё / выделенное'], ['Ctrl + Z / Ctrl + Shift + Z', 'отменить / повторить']];
     const bg = document.createElement('div'); bg.className = 'nbs-bg'; bg.innerHTML = `<div class="nbs cv-help" role="dialog" aria-label="Горячие клавиши холста"><h3>Как работать с холстом</h3><div class="cv-hl">${rows.map(([a, b]) => `<kbd>${esc(a)}</kbd><span>${esc(b)}</span>`).join('')}</div><p class="muted">Вставь картинку, ссылку или текст через Ctrl+V — появится карточка. Перетащи на холст картинки, .md или .canvas из Obsidian.</p><button type="button" class="btn btn-o">Понятно</button></div>`;
     document.body.appendChild(bg); bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('button')) bg.remove(); });
   }

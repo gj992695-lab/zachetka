@@ -5,7 +5,7 @@ export const fmtNum = t => Math.abs(t) >= 1e3 ? Math.round(t).toLocaleString('ru
 export const plural = (t, one, few, many) => { t = Math.abs(t) % 100; const o = t % 10; return t > 10 && t < 20 ? many : o > 1 && o < 5 ? few : o === 1 ? one : many; };
 export const PALETTE = ['#EF7E44', '#4FA3D6', '#3BA55C', '#C99A1E', '#7C5CC4', '#D24E8C', '#527874', '#A84D55'];
 export const HL = [['#FFE7A3', 'жёлтый'], ['#C9F0C2', 'зелёный'], ['#CFE3FF', 'голубой'], ['#FAD1E3', 'розовый']];
-export const CALLOUTS = { def: ['📘', 'Определение'], imp: ['❗', 'Важно'], ex: ['💡', 'Пример'], q: ['❓', 'Вопрос'] };
+export const CALLOUTS = { def: ['note2', 'Определение'], imp: ['warn', 'Важно'], ex: ['bulb', 'Пример'], q: ['help', 'Вопрос'] };
 export const safeName = t => String(t || 'Заметка').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Заметка';
 export function download(name, data, type) {
   const a = document.createElement('a');
