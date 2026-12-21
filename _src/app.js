@@ -1422,8 +1422,25 @@ function wSyncNow(keep){clearTimeout(wSyncT);wSyncT=null;if(!(API_ON&&apiTok()))
  api('/api/me/data',{data}).then(()=>store.set(wDirtyK(),0)).catch(()=>{})}
 function wSyncLater(){if(wSyncing)return;if(apiTok())store.set(wDirtyK(),Date.now());if(!(API_ON&&apiTok()))return;clearTimeout(wSyncT);wSyncT=setTimeout(()=>wSyncNow(),1500)}
 addEventListener('pagehide',()=>{if(wSyncT)wSyncNow(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&wSyncT)wSyncNow(true)});
-async function wPullPersonal(){if(!(await useApi())||!apiTok())return;try{const r=await api('/api/me/data');const dirty=+store.get(wDirtyK(),0);if(dirty&&Date.now()-dirty<7*864e5){wSyncing=false;wSyncNow();r.data=null}wSyncing=true;if(r.data){for(const k in r.data)if(PERSONAL.has(k))_sset(wScope()+'::'+k,r.data[k])}else if(!(+store.get(wDirtyK(),0)))wSyncing=false,wSyncLater();wLoadPersonal();
+/* применить серверную копию: заметки сливаются по одной, остальное берём с сервера, если здесь нет неотправленных правок */
+function wApplyServer(data){const sc=wScope()+'::',dirty=+store.get(wDirtyK(),0)&&Date.now()-store.get(wDirtyK(),0)<7*864e5;let needPush=!!dirty,nbCh=false;
+ if(!data){return {needPush:true,nbCh}}
+ const ln=_sget(sc+'nb',null)||[],ld=_sget(sc+'nbdel',null)||{},mg=nbMerge(ln,data.nb,ld,data.nbdel);
+ const sig=l=>JSON.stringify((l||[]).map(n=>[n.id,n.at||0]));nbCh=sig(mg.list)!==sig(ln);if(sig(mg.list)!==sig(data.nb)||JSON.stringify(mg.del)!==JSON.stringify(data.nbdel||{}))needPush=true;
+ _sset(sc+'nb',mg.list);_sset(sc+'nbdel',mg.del);_sset(sc+'nbf',nbDirsMerge(_sget(sc+'nbf',null),data.nbf).filter(d=>!mg.del['d:'+d.id]));
+ if(!dirty)for(const k in data)if(PERSONAL.has(k)&&!['nb','nbdel','nbf'].includes(k))_sset(sc+k,data[k]);
+ return {needPush,nbCh}}
+async function wPullPersonal(){if(!(await useApi())||!apiTok())return;try{const r=await api('/api/me/data');wSyncing=true;const st=wApplyServer(r.data);wSyncing=false;if(st.needPush)wSyncNow();wSyncing=true;wLoadPersonal();
   const u=(await api('/api/me')).user;if(u&&u.role!=='admin'){S.wallet.bal=u.wallet||0;if(u.wlog)S.wallet.log=u.wlog.map(x=>[x[0],x[1],iso(new Date(x[2]))]);S.myFines=u.fines||[];S.sub=u.sub||null;if(S.auth&&!S.admin&&(u.tier||0)!==S.tier){S.tier=u.tier||0;store.set('tier',S.tier);shell()}}rerender()}catch{}finally{wSyncing=false}}
+/* пока сайт открыт, раз в 30 с и при возврате на вкладку забираем правки с других устройств */
+async function wPollPersonal(){if(document.hidden||wSyncing||wSyncT||!API_ON||!apiTok())return;try{const r=await api('/api/me/data');if(wSyncT||wSyncing)return;
+ const prevCur=NB.cur&&NB.list.find(x=>x.id===NB.cur),prevAt=prevCur&&prevCur.at,dirty=+store.get(wDirtyK(),0);wSyncing=true;const st=wApplyServer(r.data);
+ const editing=!!(NB.t||Date.now()-(NB.le||0)<8000);
+ if(!dirty)wLoadPersonal();else if(st.nbCh){NB.list=nbRead();NB.dirs=store.get('nbf',[])||[]}
+ if(prevCur)NB.list=NB.list.map(n=>n.id===prevCur.id&&(editing||(prevCur.at||0)>=(n.at||0))?prevCur:n);NB.snap=new Map(NB.list.map(n=>[n.id,nbKey(n)]));wSyncing=false;
+ if(st.nbCh&&/tab=nb|^\/account$/.test(location.pathname+location.search)){const cur=NB.cur&&NB.list.find(x=>x.id===NB.cur);if(!editing&&(!cur||cur.at!==prevAt))rerender();else try{nbTreeRedraw()}catch{}}
+ if(st.needPush)wSyncNow()}catch{wSyncing=false}}
+setInterval(wPollPersonal,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(wPollPersonal,400)});addEventListener('focus',()=>setTimeout(wPollPersonal,400));
 const _setDemoW=setDemo;setDemo=function(v){_setDemoW(v);wLoadPersonal();wPullPersonal()};
 
 /* ---------- один раз: убираем выдуманные демо-данные ---------- */
@@ -2860,9 +2877,20 @@ PERSONAL.add('nb');
 const nbRead=()=>{let l=store.get('nb',null);if(!Array.isArray(l)){l=_sget('nb_notes',null);if(!Array.isArray(l))try{l=JSON.parse(localStorage.getItem('latisha_nb_notes')||'null')}catch{l=null}l=Array.isArray(l)?l:[];if(l.length)store.set('nb',l)}return l};
 PERSONAL.add('nbf');
 const NB={list:nbRead(),dirs:store.get('nbf',[])||[],cur:null,api:null,t:0,loading:null,q:''};
-const nbDirSave=()=>store.set('nbf',NB.dirs);
-const _wlpNB=wLoadPersonal;wLoadPersonal=function(){_wlpNB.apply(this,arguments);NB.list=nbRead();NB.dirs=store.get('nbf',[])||[]};
-const nbSave=()=>{const j=JSON.stringify(NB.list);if(j.length>4e6){toast('Заметки занимают слишком много места в браузере. Удали пару фото или включи сервер');return false}store.set('nb',NB.list);return true};
+/* синхронизация заметок между устройствами — по каждой заметке отдельно: побеждает более свежая правка (at),
+   удалённые помнятся в nbdel. Раньше весь блокнот перезаписывался целиком, и устройство со старой копией затирало чужие правки */
+PERSONAL.add('nbdel');
+const nbKey=n=>{const {at,...r}=n;return JSON.stringify(r)};
+NB.snap=new Map(NB.list.map(n=>[n.id,nbKey(n)]));
+function nbMerge(a,b,da,db){const del={...(da||{})};for(const k in (db||{}))del[k]=Math.max(del[k]||0,db[k]);const m=new Map();for(const n of [...(a||[]),...(b||[])]){if(!n||!n.id)continue;const o=m.get(n.id);if(!o||(n.at||0)>(o.at||0))m.set(n.id,n)}
+ const cut=Date.now()-90*864e5;for(const k in del)if(del[k]<cut)delete del[k];return{list:[...m.values()].filter(n=>!(del[n.id]>=(n.at||0))).sort((x,y)=>(y.at||0)-(x.at||0)),del}}
+const nbDirsMerge=(a,b)=>{const m=new Map();for(const d of [...(b||[]),...(a||[])])if(d&&d.id)m.set(d.id,d);return[...m.values()]};
+const nbDirSave=()=>{const del=store.get('nbdel',{})||{},now=Date.now(),ids=new Set(NB.dirs.map(d=>d.id));let ch=false;for(const id of (NB.dsnap||[]))if(!ids.has(id)){del['d:'+id]=now;ch=true}NB.dsnap=[...ids];if(ch)store.set('nbdel',del);store.set('nbf',NB.dirs)};NB.dsnap=NB.dirs.map(d=>d.id);
+const _wlpNB=wLoadPersonal;wLoadPersonal=function(){_wlpNB.apply(this,arguments);NB.list=nbRead();NB.dirs=store.get('nbf',[])||[];NB.snap=new Map(NB.list.map(n=>[n.id,nbKey(n)]));NB.dsnap=NB.dirs.map(d=>d.id)};
+const nbSave=()=>{const now=Date.now(),seen=new Set();let delCh=false;const del=store.get('nbdel',{})||{};
+ for(const n of NB.list){seen.add(n.id);const k=nbKey(n);if(NB.snap.get(n.id)!==k){n.at=Math.max(now,(n.at||0)+1);NB.snap.set(n.id,nbKey(n))}}
+ for(const id of [...NB.snap.keys()])if(!seen.has(id)){del[id]=now;NB.snap.delete(id);delCh=true}
+ const j=JSON.stringify(NB.list);if(j.length>4e6){toast('Заметки занимают слишком много места в браузере. Удали пару фото или включи сервер');return false}if(delCh)store.set('nbdel',del);store.set('nb',NB.list);return true};
 /* заметка сохраняется с задержкой 0,5 с — при закрытии или перезагрузке вкладки дописываем сразу, чтобы последние буквы не терялись */
 const nbFlush=()=>{try{if(NB&&NB.t){clearTimeout(NB.t);NB.t=0;nbSave()}}catch{}};addEventListener('pagehide',nbFlush);addEventListener('beforeunload',nbFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)nbFlush()});
 const nbText=d=>{let t='';const w=n=>{if(!n||t.length>4000)return;if(n.text)t+=n.text+' ';(n.content||[]).forEach(w)};if(d&&typeof d==='object')w(d);else if(typeof d==='string')t=d.replace(/<[^>]+>/g,' ');return t.replace(/\s+/g,' ').trim().slice(0,4000)};
@@ -3010,7 +3038,7 @@ async function nbMount(n){const box=$('#nbBox');if(!box)return;nbUnmount();
  const shared=!!n.sid&&nbDocsOn();
  if(n.sid&&!nbDocsOn())nbSt('Общая заметка: сервер не отвечает, показываем сохранённую копию','warn');
  let conn=null;if(shared){conn=nbConnect(n.sid,'',{error:(e,code)=>{if(code===404||code===403){toast(e);}},meta:m=>{if(m&&m.title&&m.title!==n.title){}},role:r=>{if(NB.api&&NB.api.setReadOnly)NB.api.setReadOnly(r==='view');if(NB.mm)NB.mm.setReadOnly(r==='view')}});NB.prov=conn.prov;NB.ydoc=conn.ydoc}
- const saveLocal=()=>{clearTimeout(NB.t);NB.t=setTimeout(()=>{nbSave();if(!shared)nbSt('✓ Сохранено')},500);if(!shared)nbSt('Сохраняем…')};
+ const saveLocal=()=>{clearTimeout(NB.t);NB.le=Date.now();NB.t=setTimeout(()=>{NB.t=0;nbSave();if(!shared)nbSt('✓ Сохранено')},500);if(!shared)nbSt('Сохраняем…')};
  const pushMeta=()=>{if(!shared)return;clearTimeout(NB.metaT);NB.metaT=setTimeout(()=>{api('/api/docs/'+n.sid+'/meta',{title:n.title||'',txt:(n.txt||'').slice(0,400),links:nbLinksOf(n),tags:nbTagsOf(n)}).catch(()=>{})},2500)};
  if(nbKind(n)==='canvas'){
   let ydoc=conn&&conn.ydoc;if(!ydoc){ydoc=new LatNB.Y.Doc();LatNB.canvasToY(ydoc,n.cv||{nodes:[],edges:[]});NB.ydoc=ydoc}
@@ -3024,7 +3052,7 @@ async function nbMount(n){const box=$('#nbBox');if(!box)return;nbUnmount();
   canvasFromNote:nbCanvasFromNote,exportDoc:(k,a)=>nbExport(k,a.getJSON(),a.title()||'Заметка'),onPeople:nbPeople,
   onTag:t=>{NB.q='#'+t;nbTreeRedraw();toast('Показаны заметки с тегом #'+t)},
   appendTo:(id,nodes,html,move)=>nbAppend(n,id,nodes,html,move),
-  onSave:()=>{clearTimeout(NB.t);nbSave();if(!shared){nbSt('✓ Сохранено');toast('Заметка сохранена')}else toast('Общая заметка сохраняется сама, как в Google Docs')},
+  onSave:()=>{clearTimeout(NB.t);NB.t=0;nbSave();if(!shared){nbSt('✓ Сохранено');toast('Заметка сохранена')}else toast('Общая заметка сохраняется сама, как в Google Docs')},
   onChange:(doc,title)=>{n.doc=doc;n.at=Date.now();n.txt=nbText(doc);const ch=n.title!==title;n.title=title;saveLocal();pushMeta();
    $$(`a[data-nid="${n.id}"] span`).forEach(a=>a.textContent=nbName(n));const ol=$('#nbOl');if(ol)ol.innerHTML=owOutline();nbRailSoon()}};
  if(shared){opts.collab={ydoc:conn.ydoc,provider:conn.prov,user:nbMe(),initDoc:n.shareInit?(n.doc||null):null};if(n.shareInit)conn.prov.on('synced',()=>{delete n.shareInit;nbSave()})}else opts.doc=n.doc;
