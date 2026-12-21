@@ -3044,3 +3044,17 @@ img[src*="/ste_d_king."],img[src*="/ste_army."]{image-rendering:auto!important}
 .ic-g{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);border-top:2px dashed rgba(255,255,255,.95);border-bottom:2px dashed rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .ic-z{display:flex;align-items:center;gap:12px;margin:14px 0 4px;font-size:14px;color:var(--ink-2)}.ic-z input{flex:1;accent-color:#EF7E44}
 .ic-b{display:flex;gap:10px;margin-top:12px}
+/* загрузка картинки: перетащить, вставить, выбрать */
+.wk-drop{position:relative;display:block;cursor:pointer;border-radius:16px;transition:box-shadow .15s,transform .15s}
+.wk-drop:hover{box-shadow:0 0 0 3px rgba(239,126,68,.35)}
+[data-phdrop].drag .wk-drop{box-shadow:0 0 0 3px #EF7E44;transform:scale(1.02)}
+.wk-drop.busy::after{content:'Загружаю…';position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:rgba(255,255,255,.75);font-weight:600}
+.wk-dz{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;text-align:center;background:repeating-linear-gradient(135deg,#fbf3ec 0 10px,#f6ebe1 10px 20px)!important;border:2px dashed #E2B79A;color:#9A5B33;font-size:14px!important;box-sizing:border-box}
+.wk-dz b{font-size:15px}.wk-dz small{color:var(--ink-2)}
+/* форма контроля по семестрам */
+.ctl-sem{display:block;font-weight:400;margin:-2px 0 4px}
+.ctl-many{border:0;padding:0;margin:4px 0 10px}
+.ctl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:6px}
+.ctl-c{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fffaf6}
+.ctl-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orange,#EF7E44);color:#fff;font-weight:700;font-size:13px;margin-top:2px}
+.ctl-l{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.ctl-l b{font-size:15px}.ctl-l select{width:100%}
