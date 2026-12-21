@@ -1377,7 +1377,7 @@ const WB={
  async history(key){if(await useApi())return api(`/api/wiki/${key}/history`);return{revs:(lwRevs()[key]||[]).map(r=>({rev:r.rev,at:r.at,by:r.by,summary:r.summary})).reverse(),pending:lwEdits().filter(e=>e.key===key&&e.status==='pending').length}},
  async rev(key,n){if(await useApi())return api(`/api/wiki/${key}/rev/${n}`);const r=(lwRevs()[key]||[]).find(x=>x.rev===+n);if(!r)throw new Error('Нет такой версии');return r},
  async revert(key,n){if(await useApi())return api(`/api/wiki/${key}/revert`,{rev:n});const r=(lwRevs()[key]||[]).find(x=>x.rev===+n);return{status:'published',rev:lwPublish(key,r.data,wWho(),`Откат к версии ${n}`)}},
- async catalog(){if(await useApi())return api('/api/catalog');const P=lwPages(),pages={};for(const k in P)pages[k]={rev:P[k].rev,...wSummary(k,P[k].data)};return{pages,ratings:lwRatings()}},
+ async catalog(){if(await useApi())return api('/api/catalog');/* сервер не успел ответить на проверку связи — всё равно пробуем взять оценки с него */try{const r=await Promise.race([api('/api/catalog'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000))]);if(r&&r.ratings&&r.pages)return r}catch{}const P=lwPages(),pages={};for(const k in P)pages[k]={rev:P[k].rev,...wSummary(k,P[k].data)};return{pages,ratings:lwRatings(),_local:1}},
  async reviews(target){if(await useApi())return api('/api/reviews?target='+encodeURIComponent(target));const me=wWho();return{reviews:lwRev().filter(r=>r.target===target).map(r=>({...r,mine:r.by===me})).reverse()}},
  async review(target,r,text,anon){if(await useApi())return api('/api/reviews',{target,r,text,anon:!!anon});const me=wWho();if(!me)throw new Error('Отзывы пишут студенты с аккаунтом');const L=lwRev();let x=L.find(v=>v.target===target&&v.by===me);if(x)Object.assign(x,{r,text,at:Date.now()});else L.push({id:String(Date.now()),target,by:me,at:Date.now(),r,text});LW.s('reviews',L);return{ok:true}},
  async delReview(id){if(await useApi())return api(`/api/admin/reviews/${id}/delete`,{});LW.s('reviews',lwRev().filter(r=>r.id!==id));return{ok:true}},
@@ -1431,7 +1431,7 @@ function wApplyCatalog(){WLV={};SUBJECTS.forEach(s=>{const pg=WCAT.pages['subjec
 /* каталог (оценки, темы) кешируется: пока сервер перезапускается, оценки не пропадают; при сбое — повтор */
 {const c=store.get('wcat',null);if(c&&c.pages&&c.ratings){WCAT=c;queueMicrotask(()=>{try{wApplyCatalog()}catch{}})}}
 let wCatTry=0;
-async function wRefreshCatalog(){try{WCAT=await WB.catalog();wCatTry=0;store.set('wcat',WCAT);wApplyCatalog();const r=(LOC.hash.replace(/^#/,'').split('/')[1]||'').split('?')[0];if(['','subjects','teachers','home','subject','teacher'].includes(r)&&!document.querySelector('.te-ed'))rerender()}catch{if(wCatTry++<6)setTimeout(wRefreshCatalog,15000)}}
+async function wRefreshCatalog(){try{const c=await WB.catalog();if(c._local){const k=store.get('wcat',null);if(location.hostname.endsWith('latisha.ru')){if(k&&k.ratings&&Object.keys(k.ratings).length&&!Object.keys(c.ratings).length){WCAT=k;wApplyCatalog()}throw new Error('local')}}WCAT=c;if(!c._local){wCatTry=0;store.set('wcat',WCAT)}wApplyCatalog();const r=(LOC.hash.replace(/^#/,'').split('/')[1]||'').split('?')[0];if(['','subjects','teachers','home','subject','teacher'].includes(r)&&!document.querySelector('.te-ed'))rerender()}catch{if(wCatTry++<6)setTimeout(wRefreshCatalog,15000)}}
 wApplyCatalog();wRefreshCatalog();
 /* дедлайны — только свои, без выдуманных примеров */
 dlSeed=function(){return []};
