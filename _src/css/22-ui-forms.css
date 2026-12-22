@@ -1,0 +1,41 @@
+
+/* ===================== единый стандарт: поля, кнопки, окна, загрузка ===================== */
+main input:is([type=text],[type=search],[type=url],[type=email],[type=password],[type=number],[type=date],[type=time],[type=datetime-local],:not([type])):not(.mg-q input,.mg-nm,.mb-ci,.cv-tt,[class^="ow-"],.nb-q input),main select,.ws-dlg :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select),.dlg :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select),.nbs input:not([type=checkbox],[type=radio]),.ask-i{border-radius:14px}
+:is(main,.ws-dlg,.dlg,.nbs) :is(input,select,textarea):focus{outline:0}
+:is(main,.ws-dlg,.dlg,.nbs) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea):focus-visible{border-color:var(--orange-btn)}
+/* зона загрузки: одинаковая на всём сайте */
+.up-z{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border:2px dashed #D9C6B9;border-radius:16px;color:var(--orange-ink);font-weight:600;cursor:pointer;transition:border-color .16s,background-color .16s}.up-z:hover,.up-z.on{border-color:var(--orange-btn);background:#FDF3EC}
+@media(max-width:760px){
+ .phead{margin-top:0!important;padding-top:14px!important}.crumbs{padding-top:14px}.cn-back{margin-top:0}
+ /* поля одной высоты, шрифт не меньше 16 — телефон не приближает страницу при вводе */
+ main input:is([type=text],[type=url],[type=email],[type=password],[type=number],[type=date],[type=time],[type=datetime-local]):not(.mg-nm,.mb-ci,.cv-tt),main select,.ws-dlg :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select),.dlg :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select),.nbs input:not([type=checkbox],[type=radio]),.ask-i{min-height:50px;box-sizing:border-box;font-size:16.5px!important}
+ :is(main,.ws-dlg,.dlg) textarea:not(.tf-t,.mb-ta,#msMsg){font-size:16.5px!important;border-radius:14px;padding:12px 14px;resize:none}
+ /* все окна — одной шторкой снизу */
+ .overlay,.nbs-bg,.ask-ov,.ic-ov{top:var(--vvt,0)!important;bottom:auto!important;height:var(--vvh,100%);display:flex!important;align-items:flex-end!important;justify-content:center;padding:0!important;overflow:hidden;background:rgba(38,30,26,.38);animation:mnF .2s ease}
+ .overlay .dlg,.nbs,.ask,.ic-dlg{position:relative;width:100%!important;max-width:none!important;max-height:92%!important;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0!important;padding:24px 18px calc(18px + env(safe-area-inset-bottom))!important;box-shadow:none;animation:mnU .28s var(--ease)}
+ :is(.overlay .dlg,.nbs,.ask,.ic-dlg,.ws-ov .ws-dlg)::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:#DDD2CA}
+ .ws-ov .ws-dlg{padding-top:24px!important}.dlg .x{top:12px}
+ /* главная кнопка окна — во всю ширину и на одном месте */
+ .ask>div:last-child,.dlg .dlg-b,.ic-b{display:flex;gap:10px}.ask>div:last-child>.btn,.dlg .dlg-b>.btn,.ic-b>.btn{flex:1;min-height:50px}.ic-b{flex-direction:row-reverse}
+ .overlay form>.btn-o:last-child,.nbs>.btn-o:last-child,#wsNF .btn-o{min-height:50px}
+ .ask .btn{min-height:50px}
+ /* панель сохранения появляется, только когда есть что сохранять */
+ .mp-bar{transition:transform .28s var(--ease),opacity .2s}.mp-bar:not(.dirty):has(button[disabled]){transform:translateY(120%);opacity:0;pointer-events:none}
+ body.hd-up .ow-tabs{top:0}
+}
+@media(prefers-reduced-motion:reduce){.overlay .dlg,.nbs,.ask,.ic-dlg{animation:none!important}}
+.t-t{display:none}@media(hover:none){.t-t{display:inline}.t-m{display:none}}
+input[list]::-webkit-calendar-picker-indicator{display:none!important}
+/* галочки одного вида */
+:is(main,.ws-dlg,.dlg,.sc2-dlg) input[type=checkbox]:not(.vh,[data-mzsw],[data-ntf],[data-nt],[data-ntme],[data-ntl]):not(.ProseMirror *){accent-color:var(--orange-btn);width:20px;height:20px;flex:none}
+@media(max-width:760px){
+ .wk-savebar input[name=summary]{display:none}
+ .wk-savebar .btn,.dl-fa .btn,.sc2-btns .btn-o,.ws-dlg form>.btn-o,.wk-rv .btn-o{flex:1;min-height:50px}.dl-fa .btn,.ws-dlg form>.btn-o{width:100%}
+ .dl-fa{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px}.dl-fa>*{width:100%!important;max-width:none!important;grid-column:auto!important;margin:0!important}
+ /* оценки от 1 до 5 — во всю ширину, пальцем не промахнёшься */
+ .wk-rate{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px}.wk-rate legend{margin-bottom:6px}.wk-rate label,.wk-rate label span{display:grid;place-items:center;width:100%;box-sizing:border-box}.wk-rate label span{min-height:46px;border-radius:14px}
+ .ws-dlg form:has(.wk-rate)>.btn-o{position:sticky;bottom:0;box-shadow:0 14px 0 14px #fff}
+ .sc2-ov{top:var(--vvt,0)!important;bottom:auto!important;height:var(--vvh,100%);animation:mnF .2s ease}.sc2-dlg{position:relative;max-height:92%!important;padding-top:26px!important;animation:mnU .28s var(--ease);border-radius:22px 22px 0 0!important}.sc2-dlg::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:#DDD2CA}
+ .sc2-dlg :is(input:not([type=checkbox],[type=radio]),select){min-height:50px;box-sizing:border-box;border-radius:14px;font-size:16.5px!important}.sc2-dlg textarea{border-radius:14px;resize:none;font-size:16.5px!important}.sc2-btns{position:sticky;bottom:0;background:var(--card,#fff);padding:8px 0 2px}
+}
+@media(max-width:760px){#wsNF .ws-df,#wsNF>div:last-child{display:flex;flex-direction:row-reverse;gap:10px}#wsNF>div:last-child>.btn{flex:1;min-height:50px}}

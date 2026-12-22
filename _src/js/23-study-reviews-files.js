@@ -56,7 +56,6 @@ document.addEventListener('submit',e=>{if(e.target.id!=='mSrch')return;e.prevent
 {const _wd=wsDraw;let last='';wsDraw=function(){_wd();if(WS.tab==='chat'&&last!=='chat'){const t=$('.ws-tabs');if(t)setTimeout(()=>t.scrollIntoView({block:'start',behavior:'auto'}),30)}last=WS.tab}}
 
 /* короткая подсказка в чате на телефоне */
-{const _wc=wsChat;wsChat=function(){const h=_wc();return innerWidth<=700?h.replace('placeholder="Сообщение команде. Enter — отправить, Shift+Enter — новая строка"','placeholder="Сообщение команде"'):h}}
 
 /* подсказки логинов при наборе (добавление в проект и другие поля с data-people) */
 const PPL={t:0,i:-1,list:[]};
@@ -78,7 +77,7 @@ const matKind=m=>{if(!m.url.startsWith('/api/'))return['link','WEB'];const e=(m.
 const MATQ=[];
 function wsMatsHtml(){const p=WS.p,me=wWho(),lead=wsLead(),ms=[...p.mats].sort((a,b)=>(b.at||0)-(a.at||0));
  return `<section class="card pad ws-mats"><div class="pg-h"><h2>Материалы${ms.length?` <span class="muted">· ${ms.length}</span>`:''}</h2></div>
- <label class="mt-drop" id="mtDrop"><input type="file" class="vh" id="wsMatFile" multiple><span class="mt-ic" aria-hidden="true">⤒</span><span class="mt-d"><b>Перетащи файлы сюда</b> или <u>выбери на устройстве</u></span><span class="mt-m"><b>Выбрать файлы</b></span><small class="muted">До 10 МБ за файл: PDF, Word, Excel, презентации, фото, архивы. Можно вставить из буфера: Ctrl+V.</small></label>
+ <label class="mt-drop" id="mtDrop"><input type="file" class="vh" id="wsMatFile" multiple><span class="mt-ic" aria-hidden="true">⤒</span><span class="mt-d"><b>Перетащи файлы сюда</b> или <u>выбери на устройстве</u></span><span class="mt-m"><b>Выбрать файлы</b></span><small class="muted">До 10 МБ за файл: PDF, Word, Excel, презентации, фото, архивы.<span class="t-m"> Можно вставить из буфера: Ctrl+V.</span><span class="t-t"></span></small></label>
  <ul class="mt-q" id="mtQ">${MATQ.map(q=>`<li class="${q.err?'err':''}"><span class="mt-n">${esc(q.name)}</span>${q.err?`<small>${esc(q.err)}</small>`:`<span class="mt-bar"><i style="width:${q.pct}%"></i></span>`}</li>`).join('')}</ul>
  ${ms.length?`<ul class="mt-l">${ms.map(m=>{const k=matKind(m),mine=m.by===me||lead;return `<li><span class="mt-t ${k[0]}">${esc(k[1])}</span><span class="mt-i"><a href="${esc(wsFile(m.url))}" target="_blank" rel="noopener" ${m.url.startsWith('/api/')?'download':''}>${esc(m.name)}</a><small class="muted">${esc(wsName(m.by))}${m.size?' · '+fmtSize(m.size):''}${m.at?' · '+fmtD(iso(new Date(m.at))):''}</small></span><span class="mt-a">${mine?`<button type="button" class="ib" data-mtren="${m.id}" aria-label="Переименовать" title="Переименовать">${PEN}</button>`:''}<button type="button" class="ib" data-wsmatx="${m.id}" aria-label="Убрать «${esc(m.name)}»" title="Убрать">${I.x}</button></span></li>`}).join('')}</ul>`:'<p class="muted small mt-e">Пока пусто. Сюда кладут требования, шаблоны, данные и итоговые файлы.</p>'}
  <details class="mt-link"><summary>+ Добавить ссылку</summary><form class="wk-row ws-mf" id="wsMatF" novalidate><input type="url" name="url" placeholder="https://docs.google.com/…" aria-label="Ссылка" required><input type="text" name="name" maxlength="140" placeholder="Название, можно не писать" aria-label="Название"><button class="btn btn-o btn-sm">Добавить</button></form></details></section>`}

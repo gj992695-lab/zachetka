@@ -79,6 +79,7 @@ a{color:var(--link)}
 .ld{padding:30px;text-align:center;color:var(--hint)}
 .nw textarea{width:100%;border:0;border-radius:12px;background:var(--bg2);padding:10px 12px;min-height:80px;outline:none;resize:vertical}
 .nw .who{display:flex;gap:10px;align-items:center;margin:8px 0 12px}
+.re{border-left:3px solid currentColor;padding-left:8px;margin:2px 0 4px;font-size:.88em;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.re b{display:block}
 </style>
 </head>
 <body>
@@ -115,7 +116,7 @@ async function boot(){
 }
 function fail(x){app.innerHTML=`<div class="empty"><img src="/img/lat_wave.9a553d.webp" alt=""><b>${x.j&&x.j.reg?'Сначала регистрация':'Не получилось войти'}</b>${esc(x.message)}${x.j&&x.j.reg&&TG?'<p><button class="pill" id="regB">Зарегистрироваться</button></p>':''}</div>`;const b=$('#regB');if(b)b.onclick=()=>{TG.openTelegramLink('https://t.me/BSMSU_bot?start=register');TG.close()}}
 let DEPTH=0;const go=h=>{if(h){DEPTH++;location.hash=h}else back()};function back(){if(DEPTH>0){DEPTH--;history.back()}else location.replace('#')}
-function route(soft){clearTimeout(pollT);clearTimeout(listT);document.querySelectorAll('.sheet').forEach(x=>x.remove());const h=location.hash.slice(1),m=h.match(/^(p|d)\/([a-f0-9]{10})$/);
+function route(soft){clearTimeout(pollT);clearTimeout(listT);document.querySelectorAll('.sheet').forEach(x=>x.remove());const h=location.hash.slice(1),m=h.match(/^(p|d|g)\/([a-f0-9]{10})$/);
  if(TG){h?TG.BackButton.show():TG.BackButton.hide()}
  if(m)return openThread(m[1],m[2],soft);if(h==='new')return newChat();TH=null;return showList(soft)}
 
@@ -129,11 +130,11 @@ function drawList(loading){
  const keep=$('.srch input'),focus=keep&&document.activeElement===keep;
  const q=Q.toLowerCase(),it=INBOX.filter(x=>(FILTER==='all'||x.k===FILTER)&&(!q||x.title.toLowerCase().includes(q)||(x.login||'').toLowerCase().includes(q)));
  const req=it.filter(x=>x.k==='d'&&x.status==='pending'&&!x.mine),rest=it.filter(x=>!req.includes(x)),un=INBOX.reduce((n,x)=>n+(x.unread||0),0);
- const row=x=>{const last=x.last,who=last&&last.by===(ME&&ME.login)?'Ты':last&&x.k==='p'?(last.name||last.by):'';const pv=x.k==='d'&&x.status==='pending'?(x.mine?'Запрос отправлен, ждём ответа':'Хочет написать тебе'):last?(who?`<b>${esc(who)}:</b> `:'')+esc(last.text||'Вложение'):(x.k==='p'?'Сообщений пока нет':'');
+ const row=x=>{const last=x.last,who=last&&last.by===(ME&&ME.login)?'Ты':last&&x.k!=='d'&&!last.sys?(last.name||last.by):'';const pv=x.status==='inv'?esc(x.by)+' приглашает в группу':x.k==='d'&&x.status==='pending'?(x.mine?'Запрос отправлен, ждём ответа':'Хочет написать тебе'):last?(who?`<b>${esc(who)}:</b> `:'')+esc(last.text||'Вложение'):(x.k!=='d'?'Сообщений пока нет':'');
   return `<button class="it" data-open="${x.k}/${x.id}">${av(x.title,x.av,x.k==='p')}<span class="b"><span class="r1"><span class="t">${esc(x.title)}</span><span class="tm">${tmShort(last?last.at:x.at)}</span></span><span class="r2"><span class="pv">${pv}</span>${x.unread?`<span class="badge">${x.unread>99?'99+':x.unread}</span>`:''}</span></span></button>`};
  app.innerHTML=`<header class="top"><h1>Чаты${un?` <span class="badge">${un}</span>`:''}</h1><button class="ib" id="toSite" aria-label="Открыть сайт" title="Открыть сайт">${I.web}</button><button class="pill" id="newB">Написать</button></header>
  <div class="srch"><input type="search" placeholder="Поиск" value="${esc(Q)}" aria-label="Поиск по чатам"></div>
- <div class="chips">${[['all','Все'],['d','Личные'],['p','Проекты']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${FILTER===k}">${l}</button>`).join('')}</div>
+ <div class="chips">${[['all','Все'],['d','Личные'],['g','Группы'],['p','Проекты']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${FILTER===k}">${l}</button>`).join('')}</div>
  <div class="list">${loading&&!INBOX.length?'<div class="ld">Загружаю чаты…</div>':!it.length?`<div class="empty"><img src="/img/lat_d_read.37ef9e.webp" alt=""><b>${Q?'Ничего не нашлось':'Пока тихо'}</b>${Q?'Попробуй другое имя.':'Здесь будут переписки с однокурсниками и чаты твоих проектов. Нажми «Написать», чтобы начать.'}</div>`:(req.length?`<div class="sec">Запросы</div>${req.map(row).join('')}<div class="sec">Чаты</div>`:'')+rest.map(row).join('')}</div>`;
  const s=$('.srch input');s.oninput=()=>{Q=s.value;drawList()};if(focus){s.focus();s.setSelectionRange(s.value.length,s.value.length)}
  $('#newB').onclick=()=>go('new');$('#toSite').onclick=()=>{location.href='/?tgapp=1'};
@@ -146,26 +147,28 @@ async function openThread(k,id,soft){
  try{const r=await api(`/api/chat/${k}/${id}`);TH={...TH,...r,msgs:r.msgs,last:r.msgs.length?r.msgs[r.msgs.length-1].at:0};drawThread(true)}catch(x){$('#ms').innerHTML=`<div class="empty"><b>Не открылось</b>${esc(x.message)}</div>`;return}
  poll();
 }
-function poll(){clearTimeout(pollT);pollT=setTimeout(async()=>{if(!TH||document.hidden)return;try{const r=await api(`/api/chat/${TH.k}/${TH.id}?after=${TH.last}`);const stChanged=r.status!==TH.status;TH.status=r.status;TH.members=r.members;TH.my=r.my;if(r.msgs.length){mergeMsgs(r.msgs);drawMsgs()}if(stChanged)drawThread()}catch{}poll()},3000)}
+function poll(){clearTimeout(pollT);pollT=setTimeout(async()=>{if(!TH||document.hidden)return;try{const r=await api(`/api/chat/${TH.k}/${TH.id}?after=${TH.last}`);const stChanged=r.status!==TH.status;TH.status=r.status;TH.members=r.members;TH.my=r.my;if(r.v!==undefined&&TH.v!==undefined&&r.v!==TH.v){TH.v=r.v;const f=await api(`/api/chat/${TH.k}/${TH.id}`);TH.msgs=f.msgs;drawMsgs()}TH.v=r.v;if(r.msgs.length){mergeMsgs(r.msgs);drawMsgs()}if(stChanged)drawThread()}catch{}poll()},3000)}
 function mergeMsgs(a){const seen=new Set(TH.msgs.map(m=>(m.id||'')+'|'+m.at+'|'+m.by));for(const m of a)if(!seen.has((m.id||'')+'|'+m.at+'|'+m.by))TH.msgs.push(m);TH.msgs=TH.msgs.filter(m=>!m.tmp||!a.some(x=>x.by===m.by&&x.text===m.text));TH.msgs.sort((x,y)=>x.at-y.at);const real=TH.msgs.filter(m=>!m.tmp);TH.last=real.length?real[real.length-1].at:TH.last}
 const nameOf=l=>{const m=(TH.members||[]).find(x=>x.login===l);return m?m.name:l};
 function drawThread(first){
- const t=TH,sub=t.k==='p'?`${t.members.length} ${t.members.length%10===1&&t.members.length%100!==11?'участник':t.members.length%10>=2&&t.members.length%10<=4&&(t.members.length%100<10||t.members.length%100>=20)?'участника':'участников'}${t.done?' · проект закончен':''}`:'@'+t.login;
+ const t=TH,sub=t.status==='inv'?`приглашает ${t.by}`:t.k!=='d'?`${t.members.length} ${t.members.length%10===1&&t.members.length%100!==11?'участник':t.members.length%10>=2&&t.members.length%10<=4&&(t.members.length%100<10||t.members.length%100>=20)?'участника':'участников'}${t.done?' · проект закончен':''}`:'@'+t.login;
  const top=$('.top');top.innerHTML=`${TG?'':`<button class="ib" id="bk" aria-label="Назад">${I.back}</button>`}${av(t.title,t.av,t.k==='p',1)}<div class="ttl"><h1>${esc(t.title)}</h1><div class="sub">${esc(sub)}</div></div><button class="ib" id="more" aria-label="Подробнее">${I.dots}</button>`;
  const b=$('#bk');if(b)b.onclick=()=>go('');$('#more').onclick=sheet;
  const w=$('#cmpW');
- if(t.k==='d'&&t.status==='pending')w.innerHTML=t.mine?'<div class="note">Запрос отправлен. Писать можно, когда собеседник его примет.</div>':`<div class="note">${esc(t.title)} хочет написать тебе.<div class="row"><button class="pill" data-dm="accept">Принять</button><button class="pill g" data-dm="decline">Отклонить</button></div></div>`;
+ if(t.status==='inv')w.innerHTML=`<div class="note">${esc(t.by)} приглашает тебя в группу.<div class="row"><button class="pill" data-dm="accept">Вступить</button><button class="pill g" data-dm="decline">Отклонить</button></div></div>`;
+ else if(t.k==='d'&&t.status==='pending')w.innerHTML=t.mine?'<div class="note">Запрос отправлен. Писать можно, когда собеседник его примет.</div>':`<div class="note">${esc(t.title)} хочет написать тебе.<div class="row"><button class="pill" data-dm="accept">Принять</button><button class="pill g" data-dm="decline">Отклонить</button></div></div>`;
  else if(t.k==='d'&&t.status!=='ok')w.innerHTML='<div class="note">Переписка закрыта.</div>';
  else{if(!$('#tx'))w.innerHTML=`<form class="cmp" id="cf"><textarea id="tx" rows="1" placeholder="Сообщение" maxlength="2000" aria-label="Сообщение"></textarea><button class="send" id="sb" aria-label="Отправить" disabled>${I.send}</button></form>`;wireCmp()}
- w.querySelectorAll('[data-dm]').forEach(x=>x.onclick=async()=>{try{const r=await api(`/api/chat/d/${t.id}`,{op:x.dataset.dm});if(x.dataset.dm==='decline')return go('');Object.assign(TH,r);hap('ok');drawThread()}catch(e){alert(e.message)}});
+ w.querySelectorAll('[data-dm]').forEach(x=>x.onclick=async()=>{try{const r=await api(`/api/chat/${t.k}/${t.id}`,{op:x.dataset.dm});if(x.dataset.dm==='decline')return go('');delete TH.status;delete TH.by;Object.assign(TH,r);hap('ok');drawThread()}catch(e){alert(e.message)}});
  drawMsgs(first);
 }
 function drawMsgs(first){
  const box=$('#ms');if(!box)return;const atBottom=first||box.scrollHeight-box.scrollTop-box.clientHeight<80,me=ME&&ME.login;let h='',pd='',pb='',pt=0;
- if(!TH.msgs.length)h=`<div class="empty"><b>Сообщений пока нет</b>${TH.k==='p'?'Напиши команде первым.':'Поздоровайся первым.'}</div>`;
+ if(!TH.msgs.length)h=`<div class="empty"><b>Сообщений пока нет</b>${TH.k!=='d'?'Напиши всем первым.':'Поздоровайся первым.'}</div>`;
  for(const m of TH.msgs){const d=new Date(m.at).toDateString();if(d!==pd){h+=`<div class="day">${dayL(m.at)}</div>`;pd=d;pb=''}
+  if(m.sys){h+=`<div class="day">${esc(m.text)}</div>`;pb='';continue}
   const mine=m.by===me,cont=pb===m.by&&m.at-pt<300000,att=(m.att||[]).map(a=>/^image\//.test(a.m)?`<img class="at" src="${esc(API+a.u)}" alt="${esc(a.n)}" loading="lazy" data-img="${esc(API+a.u)}">`:`<a class="f" href="${esc(API+a.u)}" data-ext>${I.file}<span>${esc(a.n)}</span></a>`).join('');
-  h+=`<div class="m${mine?' me':''}${cont?' cont':''}${m.tmp?' pend':''}">${!mine&&TH.k==='p'&&!cont?`<div class="n" style="color:${clr(nameOf(m.by))}">${esc(nameOf(m.by))}</div>`:''}${att}${m.text?link(m.text):''}<span class="tm">${m.tmp?'…':hm(m.at)}</span></div>`;pb=m.by;pt=m.at}
+  h+=`<div class="m${mine?' me':''}${cont?' cont':''}${m.tmp?' pend':''}">${!mine&&TH.k!=='d'&&!cont?`<div class="n" style="color:${clr(nameOf(m.by))}">${esc(nameOf(m.by))}</div>`:''}${m.re?`<div class="re"><b>${esc(nameOf(m.re.by))}</b>${esc(m.re.t||'Вложение')}</div>`:''}${att}${m.text?link(m.text):''}<span class="tm">${m.tmp?'…':hm(m.at)}</span></div>`;pb=m.by;pt=m.at}
  box.innerHTML=h;if(atBottom)box.scrollTop=box.scrollHeight;
  box.querySelectorAll('[data-img]').forEach(i=>{i.onclick=()=>openExt(i.dataset.img);i.onload=()=>{if(atBottom)box.scrollTop=box.scrollHeight}});
 }
@@ -177,11 +180,12 @@ function wireCmp(){const f=$('#cf'),tx=$('#tx'),sb=$('#sb');if(!f||f.dataset.w)r
   try{const r=await api(`/api/chat/${TH.k}/${TH.id}`,{text});TH.msgs=TH.msgs.filter(m=>m!==tmp);mergeMsgs(r.msgs.slice(-30));drawMsgs(true)}catch(x){TH.msgs=TH.msgs.filter(m=>m!==tmp);tx.value=text;fit();drawMsgs();alert(x.message)}busy=false;tx.focus()};
 }
 function sheet(){const t=TH,el=document.createElement('div');el.className='sheet';
- el.innerHTML=`<div class="in"><h2>${esc(t.title)}</h2>${t.k==='p'?`<label class="sw"><span>Уведомлять о сообщениях</span><input type="checkbox" id="sc" ${t.my&&t.my.chat?'checked':''}></label><label class="sw"><span>Напоминать о сроках проекта</span><input type="checkbox" id="so" ${t.my&&t.my.on?'checked':''}></label><div class="sec" style="padding-left:0">Участники</div>${t.members.map(m=>`<div class="mem">${av(m.name,m.av,0,1)}<span>${esc(m.name)}${m.role==='lead'?' · лидер':''}<br><span class="sub">@${esc(m.login)}</span></span></div>`).join('')}`:`<div class="mem">${av(t.title,t.av,0,1)}<span>${esc(t.title)}<br><span class="sub">@${esc(t.login)}</span></span></div>`}
- <p><button class="pill" id="site" style="width:100%">${t.k==='p'?'Открыть проект на сайте':'Открыть профиль на сайте'}</button></p><p><button class="pill g" id="cl" style="width:100%">Закрыть</button></p></div>`;
+ el.innerHTML=`<div class="in"><h2>${esc(t.title)}</h2>${t.k==='p'?`<label class="sw"><span>Уведомлять о сообщениях</span><input type="checkbox" id="sc" ${t.my&&t.my.chat?'checked':''}></label><label class="sw"><span>Напоминать о сроках проекта</span><input type="checkbox" id="so" ${t.my&&t.my.on?'checked':''}></label><div class="sec" style="padding-left:0">Участники</div>${t.members.map(m=>`<div class="mem">${av(m.name,m.av,0,1)}<span>${esc(m.name)}${m.role==='lead'?' · лидер':''}<br><span class="sub">@${esc(m.login)}</span></span></div>`).join('')}`:t.k==='g'?`<label class="sw"><span>Уведомлять о сообщениях</span><input type="checkbox" id="gm" ${t.mute?'':'checked'}></label><div class="sec" style="padding-left:0">Участники</div>${t.members.map(m=>`<div class="mem">${av(m.name,m.av,0,1)}<span>${esc(m.name)}${m.role==='own'?' · владелец':m.role==='adm'?' · администратор':''}<br><span class="sub">@${esc(m.login)}</span></span></div>`).join('')}`:`<div class="mem">${av(t.title,t.av,0,1)}<span>${esc(t.title)}<br><span class="sub">@${esc(t.login)}</span></span></div>`}
+ <p><button class="pill" id="site" style="width:100%">${t.k==='p'?'Открыть проект на сайте':t.k==='g'?'Открыть группу на сайте':'Открыть профиль на сайте'}</button></p><p><button class="pill g" id="cl" style="width:100%">Закрыть</button></p></div>`;
  document.body.append(el);el.onclick=e=>{if(e.target===el)el.remove()};el.querySelector('#cl').onclick=()=>el.remove();
- el.querySelector('#site').onclick=()=>{location.href=t.k==='p'?`/project/${t.id}?v=chat&tgapp=1`:`/u/${encodeURIComponent(t.login)}?tgapp=1`};
+ el.querySelector('#site').onclick=()=>{location.href=t.k==='g'?`/chats?c=g/${t.id}&tgapp=1`:t.k==='p'?`/project/${t.id}?v=chat&tgapp=1`:`/u/${encodeURIComponent(t.login)}?tgapp=1`};
  const sv=async()=>{try{const r=await api(`/api/chat/p/${t.id}`,{op:'mynotify',on:el.querySelector('#so').checked,chat:el.querySelector('#sc').checked});TH.my=r.my;hap('ok')}catch(x){alert(x.message)}};
+ if(t.k==='g')el.querySelector('#gm').onchange=async e=>{try{await api(`/api/chat/g/${t.id}`,{op:'mute',on:!e.target.checked});TH.mute=!e.target.checked;hap('ok')}catch(x){alert(x.message)}};
  if(t.k==='p'){el.querySelector('#sc').onchange=sv;el.querySelector('#so').onchange=sv}
 }
 
