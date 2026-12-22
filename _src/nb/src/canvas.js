@@ -226,7 +226,8 @@ export function mountCanvas(box, o) {
   const camSave = () => { if (!CAMK || !userCam) return; clearTimeout(camT); camT = setTimeout(() => { try { localStorage.setItem(CAMK, JSON.stringify({ x: Math.round(cam.x), y: Math.round(cam.y), k: +cam.k.toFixed(3), w: view.clientWidth })); } catch {} }, 400); };
   const camLoad = () => { if (!CAMK) return false; try { const c = JSON.parse(localStorage.getItem(CAMK) || 'null'); if (!c || !(c.k > 0)) return false; const dx = (view.clientWidth - (c.w || view.clientWidth)) / 2; cam = { x: c.x + dx, y: c.y, k: c.k }; userCam = true; applyCam(); return true; } catch { return false; } };
   // узкий экран: вместо всей доски в 30% — первая колонка в читаемом масштабе, остальные листаются вбок
-  const firstFit = ids => { if (camLoad()) return; const vw = view.clientWidth, b = bounds(ids); zoomTo(b, 1); if (vw > 700 || cam.k >= 0.6) return; const g = ids.map(i => data[i]).filter(n => n && n.type === 'group').sort((a, c) => a.x - c.x || a.y - c.y)[0];
+  const firstFit = ids => { if (!camLoad()) openFit(ids); };
+  const openFit = ids => { const vw = view.clientWidth, b = bounds(ids); zoomTo(b, 1); if (vw > 700 || cam.k >= 0.6) return; const g = ids.map(i => data[i]).filter(n => n && n.type === 'group').sort((a, c) => a.x - c.x || a.y - c.y)[0];
     const t = g || ids.map(i => data[i]).filter(Boolean).sort((a, c) => a.y - c.y || a.x - c.x)[0]; if (!t) return; const pad = 14; cam.k = Math.max(0.6, Math.min(1, (vw - pad * 2) / t.w)); cam.x = pad - t.x * cam.k; cam.y = 70 - t.y * cam.k; applyCam(); };
   const toWorld = (cx, cy) => { const r = view.getBoundingClientRect(); return [(cx - r.left - cam.x) / cam.k, (cy - r.top - cam.y) / cam.k]; };
   const bounds = ids => { const a = (ids || Object.keys(data)).map(i => data[i]).filter(Boolean); if (!a.length) return null; return { x1: Math.min(...a.map(n => n.x)), y1: Math.min(...a.map(n => n.y)), x2: Math.max(...a.map(n => n.x + n.w)), y2: Math.max(...a.map(n => n.y + n.h)) }; };
@@ -356,7 +357,7 @@ export function mountCanvas(box, o) {
     inp.addEventListener('blur', () => done(true));
   }
   function editLink(id) {
-    const u = prompt('Адрес ссылки (https://…)', data[id].url || ''); if (u === null) return; const v = u.trim();
+    const u = (window.latPrompt || window.prompt)('Адрес ссылки (https://…)', data[id].url || ''); if (u === null) return; const v = u.trim();
     if (!isUrl(v)) { toast('Нужна ссылка, которая начинается с https://'); return; } setN(id, { url: v, ...(ytId(v) && data[id].h < 260 ? { h: 300 } : {}) });
   }
   function editEdgeLabel(id) {
@@ -376,7 +377,7 @@ export function mountCanvas(box, o) {
     return id;
   }
   const addFile = at => o.pickNote && o.pickNote(ref => { if (!ref) return; const p = o.notePreview && o.notePreview(ref); create('file', at, { file: ref, ...(p && p.title ? { label: p.title } : {}) }); });
-  const addLink = (at, url) => { const u = url || prompt('Вставь ссылку (https://…). Видео с YouTube покажется превью', 'https://'); if (!u) return; const v = u.trim(); if (!isUrl(v)) { toast('Нужна ссылка, которая начинается с https://'); return; } create('link', at, { url: v, ...(ytId(v) ? { h: 300 } : {}) }); };
+  const addLink = (at, url) => { const u = url || (window.latPrompt || window.prompt)('Вставь ссылку (https://…). Видео с YouTube покажется превью', 'https://'); if (!u) return; const v = u.trim(); if (!isUrl(v)) { toast('Нужна ссылка, которая начинается с https://'); return; } create('link', at, { url: v, ...(ytId(v) ? { h: 300 } : {}) }); };
   const addImages = async (files, at) => {
     const imgs = [...files].filter(f => /^image\/(png|jpe?g|webp|gif)$/.test(f.type)); if (!imgs.length) return false;
     let [x, y] = at || center(); for (const f of imgs.slice(0, 12)) {
@@ -707,7 +708,7 @@ export function mountCanvas(box, o) {
   let rt = 0; const onY = (evs, tr) => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { render(); o.onChange && o.onChange(yToCanvas(ydoc)); }); };
   YN.observeDeep(onY); YE.observeDeep(onY);
   undo.on('stack-item-added', syncTools); undo.on('stack-item-popped', syncTools);
-  const ro2 = new ResizeObserver(() => { if (!fitted) render(); else if (!userCam && Object.keys(data).length) { zoomTo(bounds(), 1); } else placeSelBar(); }); ro2.observe(view);
+  const ro2 = new ResizeObserver(() => { if (!fitted) render(); else if (!userCam && Object.keys(data).length) { openFit(Object.keys(data)); } else placeSelBar(); }); ro2.observe(view);
   if (prov) prov.on('synced', () => { fitted = false; render(); });
   render();
   return {

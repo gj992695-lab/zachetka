@@ -182,7 +182,7 @@ export function mount(box, o = {}) {
       case 'mmap': return o.canvasFromNote && o.canvasFromNote(api);
       case 'sum': return tableSum(); case 'chart': return tableChart();
       case 'link': {
-        const cur = ed.getAttributes('link').href || '', v = window.prompt('Ссылка (пусто — убрать)', cur);
+        const cur = ed.getAttributes('link').href || '', v = (window.latPrompt || window.prompt)('Ссылка (пусто — убрать)', cur);
         if (v === null) return; return v.trim() ? ch.extendMarkRange('link').setLink({ href: v.trim() }).run() : ch.extendMarkRange('link').unsetLink().run();
       }
     }
