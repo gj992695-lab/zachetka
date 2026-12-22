@@ -1,0 +1,73 @@
+const store={get(k,d){try{const v=localStorage.getItem('latisha_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('latisha_'+k,JSON.stringify(v))}catch(e){}}};
+const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={check:SVG('<path d="M4 12.5l5 5L20 6.5"/>'),x:SVG('<path d="M6 6l12 12M18 6L6 18"/>'),lock:SVG('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'),warn:SVG('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.1"/>'),home:SVG('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),book:SVG('<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>'),board:SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>'),tag:SVG('<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.3"/>'),menu:SVG('<path d="M4 7h16M4 12h16M4 17h16"/>'),search:SVG('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')};
+const EX='';
+const spr=(n,alt,cl='')=>`<img loading="lazy" decoding="async" class="px ${cl}" src="${A.spr[n]}" alt="${alt||''}">`;
+const LN='Пиксельная кошка Латиша',SN='Пиксельный кот Степан';
+const rub=n=>n.toLocaleString('ru-RU')+' ₽';
+const V='аеёиоуыэюя',C='бвгджзклмнпрстфхцчшщ';
+const shy=w=>w.length<11?w:w.replace(new RegExp(`([${V}][${C}])(?=[${C}][${V}])`,'gi'),'$1­').replace(new RegExp(`([${V}])(?=[${C}][${V}])`,'gi'),'$1­').replace(/^(.)­/,'$1');
+const hy=t=>t.split(' ').map(shy).join(' ');
+const range=a=>{const u=[...new Set(a)].sort((x,y)=>x-y);return u.length>1&&u[u.length-1]-u[0]===u.length-1?`${u[0]}–${u[u.length-1]}`:u.join(', ')};
+const cLabel=s=>s.vuc?'По пятницам':`${range(s.courses)} курс`,sLabel=s=>`${range(s.sems)} семестр`;
+const byId=id=>SUBJECTS.find(s=>s.id===id)||(String(id).startsWith('vuc-')?(()=>{try{return VSUBJ.find(s=>s.id===id)}catch{return undefined}})():undefined);
+const nk=t=>norm(t).replace(/\(.*?\)/g,'').replace(/[^а-яa-z]+/g,' ').trim();
+const byName=n=>{const k=nk(n);return SUBJECTS.find(s=>nk(s.name)===k)||SUBJECTS.find(s=>k.length>5&&(nk(s.name).startsWith(k)||k.startsWith(nk(s.name))))};
+const sLink=n=>{const x=byName(n);return x?`<a class="link" href="/subject/${x.id}">${esc(n)}</a>`:esc(n)};
+const plural=(n,a,b,c)=>{const x=n%100,y=n%10;return `${n} ${x>10&&x<20?c:y===1?a:y>=2&&y<=4?b:c}`};
+const ALLN=SUBJECTS.length,MINP=D.tiers[0].level,HELP=D.cats.helper,TAR=D.cats.tariffs;
+function goal(n){if(window.ym&&window.YM_ID)ym(YM_ID,'reachGoal',n);(window.goals=window.goals||[]).push(n)}
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#313135;color:#fff;padding:11px 17px;border-radius:12px;z-index:90;font-size:15.5px;max-width:calc(100% - 32px)';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3200)}
+
+/* Состояние прототипа */
+const S={auth:store.get('auth',false),tier:store.get('tier',0),course:store.get('course',{}),projects:store.get('projects2',null),fav:store.get('fav',[]),tEdit:store.get('tEdit',{}),sDiff:store.get('sDiff',{})};
+const norm=t=>String(t).toLowerCase().replace(/ё/g,'е');
+const favLabel=id=>S.fav.includes(id)?'В моих предметах':'В мои предметы';
+const tierBy=l=>D.tiers.find(t=>t.level===l);
+const has=k=>S.tier>=D.access[k];
+const limit=()=>{const t=tierBy(S.tier);return t?t.projects:0};
+
+/* Пиксельные эмблемы карточек */
+const PX={c_md:['............','.....##.....','...######...','.##########.','############','.##########.','..#.####.#..','..#......#..','..#.####.#..','..##....##..','...######...','............'],coin:['....####....','..########..','.###....###.','.###.##..##.','####.##..###','####....####','####.#######','###....#####','.###.######.','.###.######.','..########..','....####....'],bars:['..........##','..........##','......##..##','......##..##','......##..##','..##..##..##','..##..##..##','..##..##..##','..##..##..##','############','############','............'],sigma:['############','############','###.......##','.###........','..###.......','...###......','...###......','..###.......','.###........','###.......##','############','############'],flag:['..##........','..########..','..##########','..##########','..########..','..##........','..##........','..##........','..##........','..##........','.####.......','######......'],horn:['..........##','.........###','.......#####','#####.######','############','############','############','#####.######','..##...#####','..##.....###','..###.....##','..###.......'],scale:['.....##.....','############','.#...##...#.','###..##..###','#.#..##..#.#','#.#..##..#.#','###..##..###','.....##.....','.....##.....','.....##.....','...######...','..########..'],talk:['.##########.','############','############','###..##..###','###..##..###','############','############','.##########.','...###......','...##.......','...#........','............'],open:['............','.####..####.','#####..#####','##..#..#..##','#####..#####','##..#..#..##','#####..#####','##..#..#..##','#####..#####','.###.##.###.','...##..##...','............'],case:['............','....####....','....#..#....','############','############','############','#####..#####','############','############','############','............','............']};
+const emblem=n=>{let r='';PX[n].forEach((l,y)=>[...l].forEach((c,x)=>{if(c==='#')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`}));return `<svg viewBox="0 0 12 12" fill="#fff" aria-hidden="true">${r}</svg>`};
+const KIND={vuc:['Военная кафедра','vuc','#3F4D22','flag'],fin:['Финансы','blue','#4FA3D6','coin'],econ:['Экономика','teal','#527874','bars'],mgmt:['Менеджмент','orange','#EF7E44','flag'],mkt:['Маркетинг','maroon','#A84D55','horn'],quant:['Цифры и данные','violet','#7C6AAA','sigma'],law:['Право и общество','mustard','#DAA443','scale'],lang:['Языки','blue','#4FA3D6','talk'],hum:['Гуманитарные','mustard','#DAA443','open'],prac:['Практика','teal','#527874','case']};
+const kindOf=s=>{if(s.vuc)return 'vuc';const n=s.name.toLowerCase();return /практик|физическая/.test(n)?'prac':/язык|переписк|коммуникац|речи|этика/.test(n)?'lang':/маркет|бренд|потребител/.test(n)?'mkt':/финанс|банк|налог|денежн|оценка бизнеса|инвест|учёт/.test(n)?'fin':/эконом/.test(n)?'econ':/математ|статист|данн|информат|цифров|информационн|программн|геоинф|эмпирич/.test(n)?'quant':/право|правов|государств|политолог|безопасн/.test(n)?'law':/истори|филос|культур|психолог|критич|межфак/.test(n)?'hum':'mgmt'};
+/* Единый источник данных о преподавателях: все страницы читают только отсюда */
+const TPHOTO={'Гриценко Александр Анатольевич':'/img/tph1.5c1754.webp'};
+const TTAG={'Гриценко Александр Анатольевич':'Босс маркетинга'};
+const TEACH=(()=>{const a=FACULTY.map((f,i)=>({id:'f'+i,name:f[0],role:f[1],dept:f[2],disc:f[3],photo:TPHOTO[f[0]]||'',tag:TTAG[f[0]]||''}));FACULTY_X.forEach((f,i)=>a.splice(10,0,{id:'x'+i,name:f[0],role:f[1],dept:f[2],disc:f[3],...f[4]}));return a})();
+const BASE_LINKS=(()=>{const m={};Object.entries(T_MAP).forEach(([k,ns])=>{const su=SUBJECTS.find(x=>x.id===k||x.name===k);if(!su)return;ns.forEach(n=>{const t=TEACH.find(x=>x.name===n);if(t)(m[t.id]=m[t.id]||[]).push(su.id)})});return m})();
+const T=id=>({subs:BASE_LINKS[id]||[],photo:'',...TEACH.find(x=>x.id===id),...(S.tEdit[id]||{})});
+const allT=()=>TEACH.map(x=>T(x.id));
+const teachers=s=>allT().filter(t=>t.subs.includes(s.id));
+const tCourses=t=>[...new Set(t.subs.flatMap(id=>(byId(id)||{courses:[]}).courses))].sort();
+const tcLabel=t=>{const c=tCourses(t);return c.length?`${range(c)} курс`:'Курс не указан'};
+const lvl=id=>LEVELS.find(l=>l.id===id);
+const diffOf=s=>{const o=S.sDiff[s.id];if(o)return o.lv?o:null;return SUBJ_DIFF[s.id]||SUBJ_DIFF[s.name]||null};
+const pw=(n,a,b,c)=>plural(n,a,b,c).replace(/^\d+ /,'');
+const reviewsOf=s=>(S.reviews&&S.reviews[s.id])||[];
+const shortN=n=>{const p=n.split(' ');return p[0]+' '+p.slice(1).map(x=>x[0]+'.').join(' ')};
+const pips=n=>`<span class="pips" aria-label="${n} из 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+function gcard(s,flat){const k=KIND[kindOf(s)],t=has('teachers')?teachers(s):[],tag=flat?'div':'a',d=diffOf(s),l=d&&lvl(d.lv),col=l?l.c1:'#B9B2AA',dk=l?l.c2:'#6F6A64',rv=reviewsOf(s).length,nt=topicsOf(s).length;return `<${tag} class="gc lv${l?l.id:0} ${flat?'flat':''}" style="--k:${col};--kd:${dk}" ${flat?'':`href="/subject/${s.id}" data-goal="subject_card"`}><div class="gc-h"><h3>${hy(s.name)}</h3></div><div class="gc-art bg-${k[1]}">${emblem(k[3])}${l?`<span class="gc-dif">${l.name}${d.score?', '+d.score:''}</span>`:''}${s.full||s.ctlSem?`<span class="gc-ctl">${ctlShort(s)}</span>`:''}</div><div class="gc-b"><div class="gc-k"><span>${k[0]}</span><span>${cLabel(s)}</span></div>${t.length?`<p class="gc-t">${esc(shortN(t[0].name))}${t.length>1?' и др.':''}</p>`:''}${s.full?`<dl class="gc-st"><div><b>${pips(s.load)}</b><span>нагрузка</span></div><div><b>${nt}</b><span>${pw(nt,'конспект','конспекта','конспектов')}</span></div><div><b>${rv}</b><span>${pw(rv,'отзыв','отзыва','отзывов')}</span></div></dl>`:'<p class="gc-off">Карточку собираем</p>'}</div></${tag}>`}
+const mainTier=()=>S.tier<D.tiers[1].level?D.tiers[1].level:S.tier<D.tiers[2].level?D.tiers[2].level:0;
+const myPlan=()=>S.auth&&!S.adminSess;
+const maxThanks=()=>{const t=D.tiers[2],L=[['/subjects','Конспекты и темы','По всем предметам и семестрам'],['/subjects','Экзамены и тренажёры','Варианты прошлых лет с разбором'],['/projects','Проекты без лимита','Канбан, Гант, сроки и чат команды'],['/account?tab=nb','Блокнот','Папки, фото, таблицы и конспекты в один клик']];
+ return `<section class="sec"><div class="sec-head"><h2 class="sec-t">Твой тариф</h2></div><div class="card mx-th"><div class="mx-h">${spr('ste_crown',SN,'mx-cat')}<div><span class="mx-tag">${t.name} · ${rub(t.level)} ${D.period}</span><h3>Спасибо, что ты с нами!</h3><p class="muted">У тебя самый полный тариф, на сайте открыто всё. Подписка помогает нам дописывать конспекты и добавлять новое.</p></div></div><div class="mx-g">${L.map(([h,a,b])=>`<a class="mx-i" href="${h}"><b>${a}</b><span class="small muted">${b}</span></a>`).join('')}</div></div></section>`};
+const tariffCard=(t,main)=>{const cur=S.auth&&S.tier===t.level,hot=myPlan()?cur:!!t.hot,isMain=main&&t.level===mainTier(),href=S.auth?`/checkout?plan=${t.id}`:`/register?next=${t.id}`;return `<article class="card tf ${hot?'hot':''}${cur?' is-me':''}">${cur?'<span class="tf-me">Твой тариф</span>':''}${spr(STE_BY[t.level],SN,'tf-cat')}<h3>${t.name}</h3><div class="pr">${rub(t.level)} <small>${D.period}</small></div>${t.projects?`<div class="lim">${t.projects===Infinity?'Свои проекты без лимита':t.projects===1?'1 свой проект':'До '+t.projects+' своих проектов'}</div>`:''}${S.auth&&spendable()&&!cur?`<p class="bon">С балансом: ${rub(Math.max(0,t.level-spendable()))}</p>`:''}<ul>${t.items.map(i=>`<li>${I.check}<span>${i}</span></li>`).join('')}</ul>${cur?'<span class="btn btn-oo btn-full is-cur">Твой тариф</span>':`<a class="btn ${isMain?'btn-o cta1':'btn-oo'} btn-full" href="${href}" data-goal="tariff_select">Выбрать тариф</a>`}</article>`};
+const freeCard=()=>`<article class="card tf${myPlan()&&!S.tier?' hot is-me':''}">${myPlan()&&!S.tier?'<span class="tf-me">Сейчас у тебя</span>':''}${spr('lat_wave',LN,'tf-cat')}<h3>Аккаунт</h3><div class="pr">0\u00A0₽</div><ul>${D.free.map(i=>`<li>${I.check}<span>${i}</span></li>`).join('')}</ul>${S.auth?(S.tier?'':'<span class="btn btn-oo btn-full is-cur">Твой аккаунт</span>'):`<a class="btn btn-oo btn-full" href="/register" data-goal="cta_register">Зарегистрироваться</a>`}</article>`;
+const STE_BY={350:'ste_coin',500:'ste_rich',750:'ste_crown'};
+const stepanSays=(t,n='ste_d_king')=>`<div class="who">${spr(n,SN)}<div class="say"><b>${TAR}, отвечает за тарифы</b>${t}</div></div>`;
+const lockP=(need,what)=>{const t=tierBy(need);return `<section class="card lock">${spr(STE_BY[need],SN)}<div><h2>${what} открываются на тарифе «${t.name}»</h2><p>${TAR}: «${rub(t.level)} ${D.period}${S.auth?'':', но сначала бесплатная регистрация'}».</p><a class="btn btn-oo btn-sm" href="/pricing" data-goal="lock_pricing">Смотреть тарифы</a></div></section>`};
+const latEmpty=(h,t,n='lat_sleep')=>`<div class="card empty">${spr(n,LN)}<h3>${h}</h3><p class="muted">${t}</p></div>`;
+
+const mainCta=(cl='btn-o',here='')=>!S.auth?`<a class="btn ${cl} cta1" href="/register" data-goal="cta_register">Зарегистрироваться бесплатно</a>`:!S.tier?`<a class="btn ${cl} cta1" href="/pricing" data-goal="cta_pricing">Выбрать тариф</a>`:S.tier>=750?(here==='/subjects'?'':`<a class="btn ${cl} cta1" href="/subjects">Открыть предметы</a>`):`<a class="btn ${cl} cta1" href="/pricing">Улучшить тариф</a>`;
+const FAQ=[
+ ['Меня пригласили в проект. Надо платить?','Нет. Участвовать в чужих проектах можно с бесплатным аккаунтом. Подписка нужна, чтобы создавать свои.'],
+ ['Что открывает каждый тариф?',`${rub(D.tiers[0].level)}: конспекты и базовая информация о преподавателях. ${rub(D.tiers[1].level)}: контрольные прошлого года и предыдущего потока, свои проекты в трекере, до ${D.tiers[1].projects}. ${rub(D.tiers[2].level)}: всё, включая тренажёры и работы зачётов и экзаменов прошлых лет.`],
+ ['Можно пользоваться бесплатно?','Да. За принятые правки начисляем внутренние рубли, ими можно оплатить подписку частично или полностью или поделиться с другим пользователем. Вывести их нельзя.'],
+ ['За что могут оштрафовать?','За передачу материалов людям без подписки, передачу аккаунта и оскорбления в отзывах. За повторные или пустые правки не штрафуют: администратор просто не начисляет за них рубли. Штраф назначается во внутренних рублях и виден в кабинете, его можно обжаловать.'],
+ ['Откуда контрольные?','Варианты прошлых лет и прошлых потоков. Материалы текущего семестра мы не публикуем.'],
+ ['Сколько людей можно добавить в проект?','Сколько нужно. Каждому участнику задаётся доступ: владелец, редактор или наблюдатель.'],
+ ['Это официальный сайт ВШБ МГУ?','Нет. Это независимый студенческий проект, он не связан с МГУ и Высшей школой бизнеса МГУ.'],
+];
+

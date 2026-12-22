@@ -1,0 +1,30 @@
+/* ===================== v10 ===================== */
+/* советы в карточках главной */
+.aud .card:has(.aud-tip) p{flex:0 0 auto}
+.aud-l{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.aud-l li{display:flex;gap:8px;align-items:baseline;min-width:0}.aud-l b{flex:none;font-variant-numeric:tabular-nums;color:var(--ink)}.aud-l span{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.aud-tip{display:block;margin-top:auto;padding:10px 12px;border-radius:12px;background:var(--peach);font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.aud-tip b{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--orange-ink);margin-bottom:3px}
+.aud-tip+.more{margin-top:10px}
+@media(max-width:700px){.aud-tip,.aud-l{display:none}}
+/* ровные кружки очков */
+.tc-top .tc-pts{position:static;flex:none;width:40px;height:40px;min-width:0;font-size:15px;letter-spacing:-.3px;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.2)}
+.tc-top:has(.tc-pts) h3{padding-right:0}
+.pt-n{width:52px;min-width:0;flex:none}
+.wk-tc img{width:58px;height:58px;margin:-3px;border-radius:0;clip-path:circle(26px at 50% 50%);object-position:50% 22%}
+/* «Найдено: 0  Сбросить фильтры» */
+.res{gap:8px 16px;flex-wrap:wrap}
+/* длинный конспект */
+.note-pv{position:relative;max-height:none}
+.note-pv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(rgba(255,255,255,0),var(--card,#fff));pointer-events:none}
+.note-cta{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
+.note-pg{padding-bottom:40px}.note-pg .phead{padding-bottom:12px}
+.note-full{font-size:17.5px;line-height:1.6;max-width:860px}.note-full img{max-width:100%;height:auto;border-radius:10px;cursor:zoom-in;margin:8px 0}
+.note-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;max-width:860px}.note-pn{display:flex;gap:8px;flex-wrap:wrap}
+/* шапка военки: пиксельный край и камуфляж */
+.th-vuc .hdr{background:#1C2618 var(--camo,none) 0 0/96px 96px repeat;image-rendering:pixelated}
+.th-vuc .hdr::before{content:"";position:absolute;inset:0;background:rgba(18,24,15,.82);pointer-events:none}
+.th-vuc .hdr>*{position:relative}
+.th-vuc .hdr::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px;pointer-events:none;
+ background:linear-gradient(90deg,#20291B 50%,transparent 50%) 0 0/16px 4px repeat-x,linear-gradient(90deg,transparent 25%,#20291B 25% 50%,transparent 50%) 0 4px/16px 4px repeat-x}
+.th-vuc .hdr .bal,.th-vuc .hdr [class*=bal]{background:rgba(255,255,255,.12)}

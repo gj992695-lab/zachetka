@@ -1,0 +1,47 @@
+/* ===== v17: плавность ===== */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+a,button,summary,label,[role=button],.tab,.btn,input[type=checkbox],select{touch-action:manipulation}
+.btn,.tab,.ib,.link,.card a,a.card,.cn-grid a,.bbar a,.bbar button,summary,.chip,.tag[href],.wk-fab,.cn-back{transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .18s ease,color .18s ease,box-shadow .2s ease,border-color .18s ease,opacity .18s ease}
+.card{transition:box-shadow .2s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
+@media(hover:none){
+ .btn:active,.tab:active,.ib:active,.cn-back:active,.wk-fab:active{transform:scale(.96)}
+ a.card:active,.cn-grid a:active,.fcard:active,.tcard:active{transform:scale(.98)}
+ .bbar a:active,.bbar button:active{transform:scale(.9)}
+}
+/* смена страницы: мягкое появление вместо резкой подмены */
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+#main.pg-in{animation:pgIn .22s ease-out}
+/* раскрывающиеся темы и блоки */
+@keyframes dtIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+details[open]>:not(summary){animation:dtIn .22s ease both}
+/* меню «Ещё», всплывашки, окна */
+@keyframes mmIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.mmenu:not([hidden]){animation:mmIn .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+.ov,.dlg,.ws-ov,[role=dialog]:not(.mmenu){animation:ovIn .18s ease both}
+#toast{transition:opacity .2s ease,transform .25s cubic-bezier(.2,.8,.2,1)}
+/* прокрутка: ленты вкладок листаются без рывков и не тянут страницу */
+.tabs,.cn-row,.ws-tabs,.wk-tabs,.filters,.m-tch{scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar,.cn-row::-webkit-scrollbar,.ws-tabs::-webkit-scrollbar,.wk-tabs::-webkit-scrollbar{display:none}
+img{transition:opacity .25s ease}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* v18: строка темы не разъезжается — номер слева, название в полную ширину, метки под ним */
+.wk-topic summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;text-align:left}
+.wk-topic .wk-tt{min-width:0;overflow-wrap:anywhere;text-align:left}
+.wk-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.wk-tags .tag{white-space:nowrap}
+@media(max-width:760px){
+ .wk-topic summary{grid-template-columns:auto minmax(0,1fr);row-gap:6px;align-items:start}
+ .wk-topic .wk-tn{grid-row:span 2;margin-top:1px}
+ .wk-tags{justify-content:flex-start}
+ .wk-tags .tag{font-size:13px;padding:3px 10px}
+ /* кнопка правки — круглая иконка, не закрывает текст */
+ .wk-fab{width:54px;height:54px;padding:0!important;border-radius:50%!important;justify-content:center;bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;right:14px!important;box-shadow:0 6px 18px rgba(184,77,26,.35)}
+ .wk-fab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .wk-fab svg{width:22px;height:22px}
+ body.bb-hide .wk-fab{transform:translateY(64px)}
+}
+/* прочитанная тема получала общий стиль экрана «.done» (по центру, с отступами) — сбрасываем */
+details.done,.wk-topic.done{max-width:none;margin:0;text-align:left;display:block;padding:0;gap:0;justify-items:normal}
+
+@media (max-width:720px){:root{--hero:url('/img/hero-m.7c836a.webp')}}

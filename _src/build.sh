@@ -1,14 +1,16 @@
 #!/bin/bash
-# Сборка: исходники (_src/app.js, _src/app.css — правим ТОЛЬКО их) -> минифицированные app.<hash>.js/css в корне.
+# Сборка: части _src/js/*.js и _src/css/*.css (правим ТОЛЬКО их) склеиваются по номерам -> минифицированные app.<hash>.js/css в корне.
 # Папка _src не публикуется (GitHub Pages/Jekyll пропускает папки с "_").
 set -e
 cd "$(dirname "$0")/.."
 T=/tmp/ltbuild; mkdir -p $T
-[ -x $T/node_modules/.bin/terser ] || (cd $T && npm i -s terser@5 lightningcss-cli@1 >/dev/null 2>&1)
+[ -x $T/node_modules/.bin/eslint ] || (cd $T && npm i -s terser@5 lightningcss-cli@1 eslint@9 >/dev/null 2>&1)
 B=$T/node_modules/.bin
-node --check _src/app.js
-$B/terser _src/app.js -c passes=2,keep_fargs=true -m --ecma 2020 -o $T/app.js
-$B/lightningcss --minify _src/app.css -o $T/app.css
+cat _src/js/*.js > $T/src.js; cat _src/css/*.css > $T/src.css
+node --check $T/src.js
+cp _src/lint.mjs $T/eslint.config.mjs; (cd $T && $B/eslint --quiet src.js) || { echo 'Линтер нашёл ошибки, сборка остановлена'; exit 1; }
+$B/terser $T/src.js -c passes=2,keep_fargs=true -m --ecma 2020 -o $T/app.js
+$B/lightningcss --minify $T/src.css -o $T/app.css
 for ext in js css; do
   OLD=$(ls app.*.$ext); H=$(sha1sum $T/app.$ext | cut -c1-6); NEW=app.$H.$ext
   if [ "$OLD" != "$NEW" ]; then git rm -q "$OLD" 2>/dev/null || rm -f "$OLD"; cp $T/app.$ext $NEW
