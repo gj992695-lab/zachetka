@@ -12,7 +12,7 @@ for pair in "nb:src/index.js" "nbx:src/xindex.js"; do
   if [ "$OLD" != "$NEW" ]; then
     for o in $OLD; do (cd $OUT && (git rm -q "$o" 2>/dev/null || rm -f "$o")); done
     cp /tmp/$n.js $OUT$NEW
-    for o in $OLD; do grep -rl "$o" ../app.js 2>/dev/null | xargs -r sed -i "s/$o/$NEW/g"; done
+    for o in $OLD; do grep -rl "$o" ../js/*.js 2>/dev/null | xargs -r sed -i "s/$o/$NEW/g"; done
   fi
   echo "$NEW $(wc -c < /tmp/$n.js) bytes, gzip $(gzip -9c /tmp/$n.js | wc -c)"
 done

@@ -718,3 +718,89 @@ export function mountCanvas(box, o) {
     destroy: () => { destroyed = true; YN.unobserveDeep(onY); YE.unobserveDeep(onY); cancelAnimationFrame(rt); undo.destroy(); ro2.disconnect(); document.removeEventListener('pointerdown', closeOut, true); document.removeEventListener('paste', onPaste); if (prov) prov.awareness.off('change', drawPeers); box.classList.remove('cv-root', 'nb-ro'); box.innerHTML = ''; }
   };
 }
+
+// ---------- телефон: те же колонки холста, но в виде обычной доски ----------
+// Данные общие с холстом: колонка — group, карточки внутри неё. После каждой правки координаты раскладываются заново, поэтому на компьютере доска выглядит так же.
+export const hasColumns = ydoc => { let k = 0; ydoc.getMap('cvn').forEach(m => { if (m.get('type') === 'group') k++; }); return k > 0; };
+export function mountBoard(box, o) {
+  const ydoc = o.ydoc, YN = ydoc.getMap('cvn'), YE = ydoc.getMap('cve'), undo = new Y.UndoManager([YN, YE], { trackedOrigins: new Set([LOCAL]), captureTimeout: 300 });
+  let ro = !!o.readOnly, dead = false, D = { cols: [], loose: [] }, adding = '', stopDrag = null;
+  const tx = f => ydoc.transact(f, LOCAL), link = t => (o.link ? o.link(t) : null);
+  const LIST = /^\s*([-*+]\s|\d+[.)]\s|>|\||```)/, split = t => { const L = String(t || '').split('\n'); let i = 0; while (i < L.length && !L[i].trim()) i++; if (i >= L.length) return ['', '']; return LIST.test(L[i]) ? ['', L.slice(i).join('\n')] : [L[i].replace(/^#{1,6}\s+/, '').trim(), L.slice(i + 1).join('\n').trim()]; };
+  const read = () => {
+    const a = []; YN.forEach((m, id) => { const n = { id }; NK.forEach(k => { const v = m.get(k); if (v !== undefined) n[k] = v; }); n.type = n.type || 'text'; n.x = +n.x || 0; n.y = +n.y || 0; n.w = Math.max(40, +n.w || 250); n.h = Math.max(30, +n.h || 60); a.push(n); });
+    const G = a.filter(n => n.type === 'group').sort((p, q) => p.x - q.x || p.y - q.y).map(g => ({ g, cards: [] })), loose = [];
+    a.filter(n => n.type !== 'group').forEach(n => { const cx = n.x + n.w / 2, cy = n.y + Math.min(20, n.h / 2), c = G.filter(({ g }) => cx > g.x && cx < g.x + g.w && cy > g.y && cy < g.y + g.h).sort((p, q) => p.g.w * p.g.h - q.g.w * q.g.h)[0]; (c ? c.cards : loose).push(n); });
+    G.forEach(c => c.cards.sort((p, q) => p.y - q.y || p.x - q.x)); loose.sort((p, q) => p.y - q.y || p.x - q.x); D = { cols: G, loose };
+  };
+  const cardH = t => { const [ttl, b] = split(t), ln = s => s ? s.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 30)), 0) : 0; return Math.max(56, 34 + ln(ttl) * 24 + (b ? 8 + ln(b) * 23 : 0)); };
+  const lay = (g, ids) => { let y = g.y + 60; ids.forEach(id => { const m = YN.get(id); if (!m) return; m.set('x', Math.round(g.x + 20)); m.set('w', Math.round(Math.max(120, g.w - 40))); m.set('y', Math.round(y)); y += Math.max(30, +m.get('h') || 60) + 16; }); const m = YN.get(g.id); if (m && y + 48 > g.y + g.h) m.set('h', Math.round(y + 48 - g.y)); };
+  const col = id => D.cols.find(c => c.g.id === id), find = id => { for (const c of D.cols) { const n = c.cards.find(x => x.id === id); if (n) return [n, c]; } const n = D.loose.find(x => x.id === id); return n ? [n, null] : [null, null]; };
+  const move = (id, to, before) => { const [n, from] = find(id), t = col(to); if (!n || !t) return; const ids = t.cards.map(x => x.id).filter(x => x !== id), i = before ? ids.indexOf(before) : -1; ids.splice(i < 0 ? ids.length : i, 0, id); tx(() => { lay(t.g, ids); if (from && from !== t) lay(from.g, from.cards.map(x => x.id).filter(x => x !== id)); }); undo.stopCapturing(); };
+  const add = (gid, text) => { const c = col(gid); if (!c) return; const id = uid(), m = new Y.Map(); tx(() => { [['type', 'text'], ['text', text], ['x', c.g.x + 20], ['y', c.g.y + 60], ['w', c.g.w - 40], ['h', cardH(text)]].forEach(([k, v]) => m.set(k, typeof v === 'number' ? Math.round(v) : v)); YN.set(id, m); lay(c.g, [...c.cards.map(x => x.id), id]); }); undo.stopCapturing(); };
+  const del = id => { const [n, c] = find(id); if (!n) return; tx(() => { YN.delete(id); YE.forEach((m, e) => { if (m.get('f') === id || m.get('t') === id) YE.delete(e); }); if (c) lay(c.g, c.cards.map(x => x.id).filter(x => x !== id)); }); undo.stopCapturing(); o.toast && o.toast('Карточка удалена'); };
+  const inner = n => {
+    if (n.type === 'text') { const [t, b] = split(n.text); return (t ? `<div class="mb-t">${mdCard(t, link).replace(/^<p>([\s\S]*)<\/p>\s*$/, '$1')}</div>` : '') + (b ? `<div class="mb-x nb-doc">${mdCard(b, link)}</div>` : '') || '<div class="mb-x mb-ph">Пустая карточка</div>'; }
+    if (n.type === 'file') { const p = o.notePreview ? o.notePreview(n.file, n) : null; return `<div class="mb-t">${px('note2')} ${esc(p ? p.title || 'Без названия' : 'Заметка не найдена')}</div>`; }
+    if (n.type === 'link') return `<div class="mb-t">${px('link')} ${esc(String(n.url || '').replace(/^https?:\/\/(www\.)?/, '').slice(0, 60))}</div>`;
+    if (n.type === 'image') return /^data:image\/(png|jpe?g|webp|gif);base64,/.test(n.src || '') ? `<img src="${n.src}" alt="">` : '<div class="mb-x mb-ph">Картинка</div>'; return '';
+  };
+  const cardHtml = n => `<article class="mb-card" data-id="${n.id}" tabindex="0" role="button"${colOf(n.c) ? ` style="--c:${colOf(n.c)}"` : ''}>${inner(n)}</article>`;
+  const addHtml = id => ro ? '' : adding === id ? `<div class="mb-new"><textarea rows="2" placeholder="Текст карточки" aria-label="Текст новой карточки" enterkeyhint="done"></textarea></div>` : `<button type="button" class="mb-add" data-badd="${id}">${px('plus')} Карточка</button>`;
+  function draw() {
+    if (dead) return; read(); const root = box.querySelector('.mb'); if (!root) return; const keep = root.scrollLeft, ta = root.querySelector('.mb-new textarea'), txt = ta ? ta.value : '', foc = ta && document.activeElement === ta;
+    const L = [...D.cols.map(c => [c.g.id, c.g.label || 'Колонка', c.cards, colOf(c.g.c)]), ...(D.loose.length ? [['', 'Без колонки', D.loose, '']] : [])];
+    // колонки обновляем по месту: нетронутые карточки не перерисовываются, поле ввода и прокрутка не сбиваются
+    [...root.querySelectorAll('.mb-col')].forEach(s => { if (!L.some(l => l[0] === s.dataset.col)) s.remove(); });
+    let prev = null; L.forEach(([id, name, cards, c]) => {
+      let s = [...root.querySelectorAll('.mb-col')].find(x => x.dataset.col === id);
+      if (!s) { s = document.createElement('section'); s.className = 'mb-col'; s.dataset.col = id; s.innerHTML = '<header class="mb-h"></header><div class="mb-list"></div><footer class="mb-f"></footer>'; }
+      const after = prev ? prev.nextSibling : root.firstChild; if (after !== s) root.insertBefore(s, after); prev = s; s.style.setProperty('--c', c || '#8A817A');
+      const h = `<i></i><b>${esc(name)}</b><span>${cards.length}</span>${ro || !id ? '' : `<button type="button" data-bcol="${id}" aria-label="Действия с колонкой">${px('more')}</button>`}`, H = s.children[0]; if (H._h !== h) { H.innerHTML = h; H._h = h; }
+      const list = s.children[1], old = new Map([...list.children].map(e => [e.dataset.id, e])); let at = null;
+      cards.forEach(n => { const html = cardHtml(n); let e = old.get(n.id); if (!e || e._h !== html) { const t = document.createElement('template'); t.innerHTML = html; const x = t.content.firstChild; x._h = html; if (e) e.replaceWith(x); e = x; } old.delete(n.id); const nx = at ? at.nextSibling : list.firstChild; if (nx !== e) list.insertBefore(e, nx); at = e; }); old.forEach(e => e.remove());
+      const f = id ? addHtml(id) : '', F = s.children[2]; if (F._h !== f) { F.innerHTML = f; F._h = f; }
+    });
+    if (!ro) { let e = root.querySelector('.mb-newcol'); if (!e) { e = document.createElement('button'); e.type = 'button'; e.className = 'mb-newcol'; e.innerHTML = px('plus') + ' Колонка'; } root.appendChild(e); }
+    root.scrollLeft = keep; const t2 = root.querySelector('.mb-new textarea'); if (t2 && ta && t2 !== ta) { t2.value = txt; if (foc) t2.focus({ preventScroll: true }); }
+    o.onUndo && o.onUndo(undo.canUndo());
+  }
+  const commit = again => { const ta = box.querySelector('.mb-new textarea'); if (!ta) return; const v = ta.value.trim(), id = adding; ta.value = ''; if (!again) adding = ''; if (v) add(id, v); draw(); if (again) { const l = box.querySelector(`.mb-col[data-col="${id}"] .mb-list`); if (l) requestAnimationFrame(() => { l.scrollTop = l.scrollHeight; }); } };
+  const openCard = id => {
+    const [n, c] = find(id); if (!n) return; const colors = ['', 1, 2, 3, 4, 5, 6];
+    const sh = o.sheet(`<div class="mb-ed">${n.type === 'text' ? `<textarea class="mb-ta" placeholder="Первая строка — заголовок" aria-label="Текст карточки">${esc(n.text || '')}</textarea>` : `<div class="mb-card" style="cursor:default">${inner(n)}</div>${n.type === 'file' ? '<button type="button" class="btn btn-oo btn-sm" data-x="open">Открыть заметку</button>' : n.type === 'link' && isUrl(n.url) ? `<a class="btn btn-oo btn-sm" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Открыть ссылку</a>` : ''}`}
+      <div class="mb-chips" role="group" aria-label="Колонка">${D.cols.map(x => `<button type="button" data-to="${x.g.id}" aria-pressed="${c === x}">${esc(x.g.label || 'Колонка')}</button>`).join('')}</div>
+      <div class="mb-cl" role="group" aria-label="Цвет">${colors.map(k => `<button type="button" data-clr="${k}" aria-label="${k ? COLOR_NAMES[k] : 'Без цвета'}" aria-pressed="${String(n.c || '') === String(k)}" style="--c:${colOf(k) || 'transparent'}"></button>`).join('')}<span></span><button type="button" class="mb-del" data-x="del" aria-label="Удалить карточку">${px('trash')}</button></div></div>`,
+      () => { const t = sh.querySelector('.mb-ta'); if (!t || ro) return; const v = t.value.trim(); if (v === String(n.text || '').trim()) return; if (!v) return del(id); const [, cc] = find(id); tx(() => { const m = YN.get(id); if (!m) return; m.set('text', v); m.set('h', Math.round(cardH(v))); if (cc) lay(cc.g, cc.cards.map(x => x.id)); }); undo.stopCapturing(); });
+    if (ro) { sh.querySelectorAll('.mb-chips,.mb-cl').forEach(e => e.remove()); const t = sh.querySelector('.mb-ta'); if (t) t.readOnly = true; return; }
+    sh.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.to) { move(id, b.dataset.to); sh.querySelectorAll('[data-to]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+      if (b.dataset.clr !== undefined) { tx(() => { const m = YN.get(id); if (m) b.dataset.clr ? m.set('c', b.dataset.clr) : m.delete('c'); }); sh.querySelectorAll('[data-clr]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+      if (b.dataset.x === 'del') { const t = sh.querySelector('.mb-ta'); if (t) t.value = n.text || ''; sh.close(); del(id); } if (b.dataset.x === 'open') { sh.close(); o.openNote && o.openNote(n.file); } });
+  };
+  const colMenu = id => { const c = col(id); if (!c) return; const i = D.cols.indexOf(c);
+    const sh = o.sheet(`<div class="mb-ed"><input class="mb-ci" value="${esc(c.g.label || '')}" maxlength="60" aria-label="Название колонки" placeholder="Название колонки"><div class="mb-cl">${['', 1, 2, 3, 4, 5, 6].map(k => `<button type="button" data-clr="${k}" aria-label="${k ? COLOR_NAMES[k] : 'Без цвета'}" aria-pressed="${String(c.g.c || '') === String(k)}" style="--c:${colOf(k) || 'transparent'}"></button>`).join('')}</div><div class="mn-ml">${i > 0 ? '<button type="button" data-x="l">Сдвинуть влево</button>' : ''}${i < D.cols.length - 1 ? '<button type="button" data-x="r">Сдвинуть вправо</button>' : ''}<button type="button" class="bad" data-x="del">Удалить колонку${c.cards.length ? ` и карточки (${c.cards.length})` : ''}</button></div></div>`,
+      () => { const v = sh.querySelector('.mb-ci').value.trim(); if (v && v !== c.g.label && YN.get(id)) tx(() => YN.get(id).set('label', v)); });
+    sh.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.clr !== undefined) { tx(() => { const m = YN.get(id); b.dataset.clr ? m.set('c', b.dataset.clr) : m.delete('c'); }); sh.querySelectorAll('[data-clr]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+      const k = b.dataset.x; if (k === 'l' || k === 'r') { sh.close(); read(); const a = col(id), z = D.cols[D.cols.indexOf(a) + (k === 'l' ? -1 : 1)]; if (!z) return; const [ax, zx] = [a.g.x, z.g.x]; tx(() => { [[a, zx], [z, ax]].forEach(([q, x]) => { YN.get(q.g.id).set('x', x); q.cards.forEach(n => YN.get(n.id).set('x', Math.round(x + 20))); }); }); undo.stopCapturing(); }
+      if (k === 'del') { sh.close(); read(); const a = col(id); tx(() => { a.cards.forEach(n => YN.delete(n.id)); YN.delete(id); YE.forEach((m, e2) => { if (!YN.has(m.get('f')) || !YN.has(m.get('t'))) YE.delete(e2); }); }); undo.stopCapturing(); o.toast && o.toast('Колонка удалена. Вернуть можно стрелкой вверху'); } }); };
+  box.classList.add('mb-root'); box.innerHTML = '<div class="mb"></div>';
+  const onClick = e => {
+    if (e.target.closest('a[href]')) return; let b;
+    if (b = e.target.closest('[data-badd]')) { adding = b.dataset.badd; draw(); const t = box.querySelector('.mb-new textarea'); if (t) { t.focus(); t.scrollIntoView({ block: 'nearest' }); } return; }
+    if (b = e.target.closest('[data-bcol]')) return colMenu(b.dataset.bcol);
+    if (e.target.closest('.mb-newcol')) { read(); const x = D.cols.length ? Math.max(...D.cols.map(c => c.g.x + c.g.w)) + 40 : 0, y = D.cols.length ? D.cols[0].g.y : 0, id = uid(), m = new Y.Map(); tx(() => { [['type', 'group'], ['x', x], ['y', y], ['w', 300], ['h', 480], ['label', 'Новая колонка']].forEach(([k, v]) => m.set(k, v)); YN.set(id, m); }); undo.stopCapturing(); draw(); const s = box.querySelector(`[data-col="${id}"]`); if (s) s.scrollIntoView({ inline: 'center', block: 'nearest' }); return colMenu(id); }
+    if (b = e.target.closest('.mb-card')) openCard(b.dataset.id);
+  };
+  const onKey = e => { if (e.target.closest('.mb-new')) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commit(true); } if (e.key === 'Escape') { e.target.value = ''; commit(false); } } else if (e.key === 'Enter' && e.target.classList.contains('mb-card')) openCard(e.target.dataset.id); };
+  const onOut = e => { if (e.target.closest && e.target.closest('.mb-new')) setTimeout(() => { if (!dead && !box.querySelector('.mb-new textarea:focus')) commit(false); }, 120); };
+  box.addEventListener('click', onClick); box.addEventListener('keydown', onKey); box.addEventListener('focusout', onOut);
+  if (o.drag) stopDrag = o.drag(box.querySelector('.mb'), { card: '.mb-card', list: '.mb-list', col: '.mb-col', on: () => !ro, drop: (id, to, before) => { if (to) move(id, to, before); draw(); } });
+  let rt = 0; const onY = () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { if (dead) return; draw(); o.onChange && o.onChange(yToCanvas(ydoc)); }); }; YN.observeDeep(onY); YE.observeDeep(onY);
+  if (o.provider) o.provider.on('synced', draw); draw();
+  return {
+    board: true, undo: () => { undo.undo(); }, render: draw, refresh: draw, fit() {}, select() {}, focus() {}, getJSON: () => yToCanvas(ydoc), toMd: () => canvasToMd(yToCanvas(ydoc), o.title ? o.title() : ''), setReadOnly: v => { ro = !!v; adding = ''; draw(); },
+    destroy: () => { commit(false); dead = true; cancelAnimationFrame(rt); YN.unobserveDeep(onY); YE.unobserveDeep(onY); undo.destroy(); stopDrag && stopDrag(); box.removeEventListener('click', onClick); box.removeEventListener('keydown', onKey); box.removeEventListener('focusout', onOut); box.classList.remove('mb-root'); box.innerHTML = ''; }
+  };
+}

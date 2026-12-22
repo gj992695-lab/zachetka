@@ -53,10 +53,11 @@ export function mount(box, o = {}) {
   <div class="nb-ctxbg" hidden></div><div class="nb-ctx" hidden role="menu" aria-label="Меню"></div>
   <div class="nb-pick" hidden role="dialog" aria-label="Выбор заметки"><input type="search" placeholder="Найти заметку" aria-label="Найти заметку"><div class="nb-pl"></div></div>
   <div class="nb-ed"></div>
+  <div class="mn-tb" role="toolbar" aria-label="Форматирование"><div class="mn-tbs"><button type="button" class="mn-plus" data-mnins aria-label="Вставить блок">${px('plus')}</button><button type="button" data-c="task" aria-label="Чек-лист">${px('check')}</button><button type="button" data-c="ul" aria-label="Список">${px('list')}</button><button type="button" data-c="h2" aria-label="Заголовок"><b>H</b></button><button type="button" data-c="b" aria-label="Жирный"><b>Ж</b></button><button type="button" data-c="i" aria-label="Курсив"><i>К</i></button><button type="button" data-c="hl" aria-label="Маркер"><mark>А</mark></button><button type="button" data-c="nlink" aria-label="Ссылка на заметку">${px('note2')}</button><button type="button" data-c="link" aria-label="Ссылка">${px('link')}</button><button type="button" data-c="img" aria-label="Фото">${px('image')}</button><button type="button" data-c="lift" aria-label="Уменьшить отступ">⇤</button><button type="button" data-c="sink" aria-label="Увеличить отступ">⇥</button><button type="button" data-c="undo" aria-label="Отменить">${px('undo')}</button><button type="button" data-c="redo" aria-label="Повторить">${px('redo')}</button></div><button type="button" class="mn-kb" data-mnkb aria-label="Убрать клавиатуру"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
   <p class="nb-foot" aria-live="polite"></p>
   <input type="file" accept="image/*" class="nb-file" hidden><input type="file" accept="image/*" multiple class="nb-files" hidden><input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" class="nb-mdf" hidden>`;
   const $ = s => box.querySelector(s);
-  const bubble = $('.nb-bub');
+  const bubble = $('.nb-bub'), mq = window.matchMedia('(max-width:760px)');
   if (readOnly) box.classList.add('nb-ro');
 
   const insertImages = async (files, pos) => {
@@ -89,7 +90,7 @@ export function mount(box, o = {}) {
     }),
     BubbleMenu.configure({
       element: bubble,
-      shouldShow: ({ editor, state }) => !state.selection.empty && editor.isEditable && !state.selection.node && !editor.isActive('image') && !editor.isActive('gallery') && !editor.isActive('chart') && $('.nb-ctx').hidden,
+      shouldShow: ({ editor, state }) => !state.selection.empty && editor.isEditable && !state.selection.node && !editor.isActive('image') && !editor.isActive('gallery') && !editor.isActive('chart') && !mq.matches && $('.nb-ctx').hidden,
     }),
   ];
   if (!readOnly) {
@@ -171,6 +172,7 @@ export function mount(box, o = {}) {
       case 'h1': case 'h2': case 'h3': return ch.toggleHeading({ level: +c[1] }).run();
       case 'q': case 'quote': return ch.toggleBlockquote().run();
       case 'ul': return ch.toggleBulletList().run(); case 'ol': return ch.toggleOrderedList().run(); case 'task': return ch.toggleTaskList().run();
+      case 'sink': return ed.isActive('taskItem') ? ch.sinkListItem('taskItem').run() : ch.sinkListItem('listItem').run(); case 'lift': return ed.isActive('taskItem') ? ch.liftListItem('taskItem').run() : ch.liftListItem('listItem').run();
       case 'undo': return ch.undo().run(); case 'redo': return ch.redo().run();
       case 'img': return $('.nb-file').click(); case 'gal': return $('.nb-files').click(); case 'mdin': return $('.nb-mdf').click();
       case 'md': return download(safeName(title()) + '.md', api.toMd(), 'text/markdown;charset=utf-8');
@@ -233,7 +235,7 @@ export function mount(box, o = {}) {
   });
 
   // ---------- меню по правой кнопке ----------
-  const ctx = $('.nb-ctx'), ctxbg = $('.nb-ctxbg'), mq = window.matchMedia('(max-width:700px)');
+  const ctx = $('.nb-ctx'), ctxbg = $('.nb-ctxbg');
   const mi = (c, t, k = '') => `<button type="button" data-c="${c}" role="menuitem">${t}${k ? `<kbd>${k}</kbd>` : ''}</button>`;
   function openCtx(x, y, sheet) {
     sheet = sheet || mq.matches; const sel = !ed.state.selection.empty, inT = ed.isActive('table');
@@ -249,7 +251,7 @@ export function mount(box, o = {}) {
     ctx.style.top = Math.max(4, Math.min(y - r.top, window.innerHeight - r.top - h - 8)) + 'px';
   }
   $('.nb-ed').addEventListener('contextmenu', e => {
-    if (readOnly || e.ctrlKey || e.metaKey || e.target.closest('.nb-ch input')) return;
+    if (readOnly || mq.matches || e.ctrlKey || e.metaKey || e.target.closest('.nb-ch input')) return;
     e.preventDefault(); const p = ed.view.posAtCoords({ left: e.clientX, top: e.clientY }), { from, to } = ed.state.selection;
     if (p && (from === to || p.pos < from || p.pos > to)) ed.commands.setTextSelection(p.pos);
     openCtx(e.clientX, e.clientY);
@@ -280,6 +282,12 @@ export function mount(box, o = {}) {
 
   // ---------- экран телефона: клавиатура не перекрывает панель ----------
   const vv = () => { const v = window.visualViewport; if (!v) return; box.style.setProperty('--nb-kb', Math.max(0, window.innerHeight - v.height - v.offsetTop) + 'px'); };
+  // телефон: панель видна, пока пишешь; строка с курсором не прячется под ней
+  const see = () => { if (!mq.matches || !ed.isFocused) return; try { const v = window.visualViewport, bot = (v ? v.offsetTop + v.height : innerHeight) - 66, c = ed.view.coordsAtPos(ed.state.selection.head); if (c.bottom > bot) window.scrollBy(0, c.bottom - bot + 8); } catch {} };
+  ed.on('focus', () => { box.classList.add('mn-on'); setTimeout(see, 350); }); ed.on('blur', () => setTimeout(() => { if (!ed.isDestroyed && !ed.isFocused) box.classList.remove('mn-on'); }, 60)); ed.on('selectionUpdate', () => requestAnimationFrame(see)); ed.on('update', () => requestAnimationFrame(see));
+  $('.mn-tb').addEventListener('mousedown', e => e.preventDefault());
+  $('[data-mnkb]').addEventListener('click', () => ed.commands.blur());
+  $('[data-mnins]').addEventListener('click', () => { ed.commands.blur(); if (!o.sheet) return; const sh = o.sheet(`<div class="mn-ins">${slashItems(o).map(it => it.sep ? `<p>${esc(it.sep)}</p>` : `<button type="button" data-mi="${it.c}"><span>${it.icon}</span>${esc(it.title)}</button>`).join('')}</div>`); sh.addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b) return; const c = b.dataset.mi; sh.close(); run(c); }); });
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', vv); window.visualViewport.addEventListener('scroll', vv); } vv();
 
   // ---------- подвал: слова, время чтения, чек-лист ----------
@@ -324,7 +332,7 @@ export function mount(box, o = {}) {
   if (collab && collab.provider) { collab.provider.awareness.on('change', drawWho); drawWho(); }
 
   const api = {
-    editor: ed, headings, title, insertImages, insertMd,
+    editor: ed, run, headings, title, insertImages, insertMd,
     setDoc: d => ed.commands.setContent(d, { emitUpdate: false }),
     setReadOnly: ro => { ed.setEditable(!ro); box.classList.toggle('nb-ro', !!ro); sync(); counts(); },
     focusPos: p => { ed.chain().focus().setTextSelection(p + 1).run(); const n = ed.view.domAtPos(p + 1).node; (n.nodeType === 1 ? n : n.parentElement).scrollIntoView({ block: 'center', behavior: 'smooth' }); },
