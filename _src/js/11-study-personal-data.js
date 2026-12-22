@@ -9,7 +9,7 @@ function wLoadPersonal(){S.fav=store.get('fav',[]);S.course=store.get('course',{
  S.wallet=store.get('wallet',null)||{bal:0,log:[]};S.tg=store.get('tg',null)||{on:true,msgs:[]};S.props=store.get('props',null)||[];S.edits=store.get('edits',{});S.extra=store.get('extra',{});
  S.projects=store.get('projects2',null);if(!S.projects){S.projects=S.auth||S.adminSess?[SHOWCASE()]:[];if(S.auth||S.adminSess)_sset(wScope()+'::projects2',S.projects)}
  mk.n=Math.max(100,...S.projects.flatMap(x=>x.tasks.map(t=>t.id)),100);
- const v=store.get('vucChk',null);vucChk=v&&v.fri===nextFri()?v.c||{}:{}}
+}
 let wSyncT=null,wSyncing=false;
 /* личные данные (заметки, сроки, профиль…) уходят на сервер через 1,5 с после правки. Пока не ушли — помечены «грязными»:
    при следующей загрузке сервер их не перезапишет, а при закрытии вкладки отправляем сразу */

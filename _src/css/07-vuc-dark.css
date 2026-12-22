@@ -35,10 +35,10 @@ body.th-vuc.vk-dark{--peach:#0D110C;--card:#151B13;--ink:#E2E6D8;--ink-2:#A2AC96
 .vk-dark .vk-note{color:#7F8975}
 .vk-dark .ftr{border-top:0}
 /* навигация по разделам */
-.vk-jump{position:sticky;top:72px;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:14px 4px 10px;background:linear-gradient(var(--peach) 78%,transparent)}
-.vk-jump::-webkit-scrollbar{display:none}
-.vk-jump a{flex:none;font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;background:#1A2217;border:1px solid #2E3A29;color:#D3DAC6;text-decoration:none;white-space:nowrap}
-.vk-jump a:hover{border-color:#E8892B;color:#fff}
+
+
+
+
 .vk [id],#vkSch{scroll-margin-top:140px}
 .vk-editl{margin:10px 0 0}.vk-editl a{color:#BFD48F;text-decoration:underline}
 /* преподаватели военки */
@@ -59,7 +59,7 @@ body.th-vuc.vk-dark{--peach:#0D110C;--card:#151B13;--ink:#E2E6D8;--ink-2:#A2AC96
 .vk-tg3{display:grid;grid-template-columns:140px minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center}
 .vk-tsub{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.vk-tsub .ck{font-size:14px;padding:2px 0;border:0}
 @media(max-width:900px){.vk-tg{grid-template-columns:1fr 1fr}.vk-tg3{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.vk-tg{grid-template-columns:1fr}.vk-cats img{height:172px!important}.vk-jump{top:60px}.vk-dre{grid-template-columns:1fr auto!important}.vk-dre [name=dw]{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){.vk-tg{grid-template-columns:1fr}.vk-cats img{height:172px!important}.vk-dre{grid-template-columns:1fr auto!important}.vk-dre [name=dw]{grid-column:1/-1;grid-row:2}}
 .vk-dark .topbar{background:#070907}
 .vk-dark .ftr{background:#090C08;color:#D9DECF}
 .vk-dark .ftr a{color:#C7D0B5}
@@ -87,7 +87,7 @@ body.th-vuc.vk-dark{--peach:#18201A;--card:#222C21;--ink:#F3F5EE;--ink-2:#CDD5C3
 .vk-dark .vk-day.past{opacity:.8}
 .vk-dark .vk-facts p,.vk-dark .vk-card .small,.vk-dark .vk-tch .small{font-size:15px;line-height:1.45}
 .vk-dark .vk-rows{font-size:15px}
-.vk-dark .vk-jump a{background:#222C21;border-color:#3A4834;color:#EEF1E6}
+
 .vk-dark .vk-tch.tbd{background:repeating-linear-gradient(135deg,#222C21 0 14px,#252F23 14px 28px)}
 /* v11: светло-зелёная военка — новые блоки в светлой палитре */
 body.th-vuc:not(.vk-dark) .vk-tch{background:#fff;box-shadow:0 0 0 1px #D3DBC2,0 6px 20px rgba(40,50,20,.08)}
@@ -95,8 +95,8 @@ body.th-vuc:not(.vk-dark) .vk-tch.tbd{background:repeating-linear-gradient(135de
 body.th-vuc .vk-rank{color:#4A6A28}
 body.th-vuc:not(.vk-dark) .vk-chip{background:#E7EDD9;color:#2F4A18!important;border-color:#C9D5B0}
 body.th-vuc:not(.vk-dark) .vk-editl a{color:#3F5A23}
-body.th-vuc:not(.vk-dark) .vk-jump a{background:#fff;border-color:#C9D5B0;color:#2F3A24}
-body.th-vuc:not(.vk-dark) .vk-jump a:hover{border-color:#5B6B34;color:#1E2A12}
+
+
 body.th-vuc:not(.vk-dark) .vk-ch{background:#DCE4C8}
 [data-vp]{cursor:pointer;transition:transform .15s,box-shadow .15s}[data-vp]:hover{transform:translateY(-3px)}[data-vp]:focus-visible{outline:3px solid #E8892B;outline-offset:3px}
 .vk-ld[data-vp] .vk-li::after,.vk-tch[data-vp] .vk-tin::after{content:"Отзывы и подробнее →";font-size:13.5px;font-weight:700;color:#3F5A23;margin-top:6px}

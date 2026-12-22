@@ -12,15 +12,6 @@ const vbHead=(k,n)=>`<h3 class="vk-gh" data-g="${k||'all'}">${k?VB_I[k]:''}<span
 function vbTopics(s,tops,draw){const n={'':0,rhbz:0,vks:0},split=s.vuc&&tops.some(t=>vbKey(t.br)),all=tops.map((t,i)=>{const k=vbKey(t.br);return[k,draw(t,split?n[k]++:i)]});if(!split)return all.map(x=>x[1]).join('');
  const me=vucBr();return ['',me,me==='vks'?'rhbz':'vks'].map(k=>{const a=all.filter(x=>x[0]===k);return a.length?`<div class="vk-tgr">${vbHead(k,a.length)}${a.map(x=>x[1]).join('')}</div>`:''}).join('')}
 const vbTwo=(a,b)=>`<span data-br="rhbz">${a}</span><span data-br="vks">${b}</span>`;
-{const _r=R.vuc;R.vuc=p=>{const v=_r(p);if(p&&p.edit)return v;const t=document.createElement('template');t.innerHTML=v.html;const q=s=>t.content.querySelector(s),w=q('.vk-hero .wrap'),k=q('.vk-ht .kick'),s=q('.vk-ht .sub'),b=q('.vk-ht .cta [data-scroll="vkSch"]'),f=q('.vk-facts');
- if(w)w.insertAdjacentHTML('afterbegin',vbSw());if(k)k.innerHTML=vbTwo(k.innerHTML,'Военный учебный центр МГУ · ВКС');if(s)s.innerHTML=vbTwo(s.innerHTML,'Уставы, строевая и другие общие дисциплины, что говорить на разводе и как докладывать преподавателю.');
- if(b){b.dataset.br='rhbz';b.insertAdjacentHTML('afterend','<button class="btn vk-btnw" data-br="vks" data-scroll="vk-razv">Как проходит развод</button>')}
- const k0=q('.vk-cats');if(k0)k0.innerHTML='';
- t.content.querySelectorAll('.vk-card .vk-ch').forEach((x,i)=>{x.innerHTML=vbTwo(...['rhbz','vks'].map(b=>`<img class="vk-px" loading="lazy" decoding="async" src="${VC[VC_CARD[b][i%VC_CARD[b].length]]}" alt="" width="82" height="114">`))});
- {const dk=q('.vk-deck');if(dk){const cs=[...dk.querySelectorAll('.vk-card')],g={'':[],rhbz:[],vks:[]};VUC.disc.forEach((d,i)=>{if(cs[i])g[vbOf(d)].push(cs[i])});
-  ['','rhbz','vks'].forEach(k=>{const b=document.createElement('div');b.className='vk-grp';if(k)b.dataset.br=k;b.innerHTML=vbHead(k,g[k].length)+(g[k].length?'<div class="vk-deck"></div>':`<div class="card pad vk-ge"><b>${k?`Своих дисциплин ${VB_N[k]} пока нет`:'Общих дисциплин пока нет'}</b><p class="small muted">${k?'Когда их добавят, они появятся здесь. А пока готовься по общим.':'Дисциплина станет общей, если при правке выбрать «Общее для всех».'}</p></div>`);const n=b.querySelector('.vk-deck');if(n)n.append(...g[k]);dk.before(b)});dk.remove()}}
- if(f)f.insertAdjacentHTML('beforebegin','<div class="card pad vk-vn" data-br="vks"><b>Расписание, руководство и преподавателей ВКС пока не добавили</b><p>Ниже общее для всех: общие дисциплины, развод, порядок занятия, внешний вид и звания.</p></div>');
- v.html=t.innerHTML;return v}}
 function vbSet(){const on=document.body.classList.contains('th-vuc')&&vucBr()==='vks';document.body.classList.toggle('vk-vks',on)}
 {const _r=route;route=function(){const v=_r.apply(this,arguments);vbSet();if($('.vk-sw')){const o=vucBr()==='vks'?'rhbz':'vks';(window.requestIdleCallback||setTimeout)(()=>vsBg(o))}return v}}
 /* переключение: новая тема раскрывается кругом от кнопки, как смена светлой и тёмной */

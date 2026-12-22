@@ -130,15 +130,9 @@ const _pDraw=pDraw;pDraw=function(){_pDraw();const x=pById(pv.id);if(!x||pv.view
 
 /* ===== Военка: чек-лист до пятницы, расписание, тренажёр ===== */
 const nextFri=()=>{const d=parseD(T0);d.setDate(d.getDate()+(5-d.getDay()+7)%7);return iso(d)};
-{const v=store.get('vucChk',null);if(v&&v.fri===nextFri())vucChk=v.c||{}}
-const _vcd=vucChkDraw;vucChkDraw=function(){_vcd();store.set('vucChk',{fri:nextFri(),c:vucChk})};
 const VUC_S0=[];
-let vsEdit=false;const vsRows=()=>S.vucS||VUC_S0;
-function vucSchedHtml(){const r=vsRows(),nf=nextFri();return `<section class="sec" id="vkSch"><div class="sec-head"><h2 class="sec-t">Расписание пятниц</h2>${S.admin?`<button class="btn btn-oo btn-sm" data-vsed="1">${vsEdit?'Отменить':'Изменить'}</button>`:''}</div><div class="card pad vsch">${vsEdit?`<form id="vsF" novalidate>${r.map((x,i)=>`<div class="vs-e"><input type="date" name="d" value="${x[0]}" aria-label="Дата"><input type="text" name="t" value="${esc(x[1])}" aria-label="Тема"><input type="text" name="a" value="${esc(x[2])}" aria-label="Аудитория"><input type="text" name="b" value="${esc(x[3])}" aria-label="Что принести"></div>`).join('')}<div class="dlg-b"><button type="button" class="link" id="vsReset">Вернуть пример</button><button class="btn btn-o btn-sm">Сохранить расписание</button></div></form>`:`<div class="vs-h" aria-hidden="true"><span>Дата</span><span>Тема</span><span>Где</span><span>Что принести</span></div>${r.map(x=>`<div class="vs-r ${x[0]===nf?'nx':''} ${x[0]<T0?'past':''}"><span class="vs-d">${fmtD(x[0])}${x[0]===nf?'<em>ближайшая</em>':''}</span><span>${esc(x[1])}</span><span class="vs-a">${esc(x[2])}</span><span class="small">${esc(x[3])}</span></div>`).join('')}<p class="small muted" style="margin-top:8px">${EX} ${S.admin?'Расписание правит старшина: кнопка «Изменить».':'Ошибка в расписании? Напиши старшине.'}</p>`}</div></section>`}
+const vsRows=()=>S.vucS||VUC_S0;
 const VUC_QS=[];
-const vucQs=()=>shuf(VUC_QS).map(x=>({q:x[0],opts:x[1],a:x[2],why:x[3]}));
-function vucQuizHtml(){if(!QZ.vuc){const z=qzBuild('vuc',vucQs());z.rebuild=vucQs;z.done=z=>{const b=store.get('vucBest',0);if(z.ok>b)store.set('vucBest',z.ok)}}const b=store.get('vucBest',0);return `<section class="sec" id="vkQz"><div class="sec-head"><h2 class="sec-t">Тренажёр по уставам и званиям</h2></div><div class="card pad"><p class="muted small">${VUC_QS.length} вопросов: уставы, доклады и погоны. Выбери ответ, нажми «Проверить» и прочитай разбор.${b?` Лучший результат: ${b} из ${VUC_QS.length}.`:''}</p>${qzHtml('vuc')}</div></section>`}
-const _RV=R.vuc;R.vuc=(...a)=>{const v=_RV(...a);v.html=v.html.replace('<section class="sec"><div class="sec-head"><h2 class="sec-t">Руководство</h2>',vucSchedHtml()+'<section class="sec"><div class="sec-head"><h2 class="sec-t">Руководство</h2>').replace('<section class="sec" id="vk-fri">',vucQuizHtml()+'<section class="sec" id="vk-fri">').replace('<p class="muted small" id="vkC"></p>',`<p class="muted small" id="vkC"></p><p class="small muted vk-keep">Галочки сохраняются до пятницы, ${fmtD(nextFri())}, потом список начнётся заново.</p>`);return v};
 
 /* ===== Общие обработчики ===== */
 let propN=0;
@@ -163,8 +157,6 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  if(q('#ceReset')){delete S.cEdit[ceS];saveK('cEdit');applyCEdit(ceS);jlog(`Вернул исходный текст предмета «${byId(ceS).name}»`);rerender();toast('Исходный текст возвращён')}
  if(q('[data-mine]')){pv.mine=!pv.mine;pDraw()}
  if(q('[data-mineall]')){mineAll=!mineAll;$('#mine').outerHTML=homeMine();$('[data-mineall]').focus()}
- if(q('[data-vsed]')){vsEdit=!vsEdit;$('#vkSch').outerHTML=vucSchedHtml()}
- if(q('#vsReset')){S.vucS=null;store.set('vucS',null);vsEdit=false;$('#vkSch').outerHTML=vucSchedHtml();toast('Вернули пример расписания')}
  if(b=q('[data-fkeep],[data-fdrop]')){const f=S.fines.find(x=>x.id==(b.dataset.fkeep||b.dataset.fdrop));if(f&&(f.status==='active'||f.status==='cancelled'))jlog(`${f.status==='active'?'Оставил в силе':'Отменил'} штраф ${f.user} «${ftype(f.type)[1]}»`)}
 });
 document.addEventListener('change',e=>{const t=e.target;
@@ -187,7 +179,6 @@ document.addEventListener('submit',e=>{const f=e.target;
  if(f.matches('.bon-f')){e.preventDefault();const p=S.props.find(x=>x.id==f.dataset.bonf),a=Math.floor(+f.a.value),c=f.c.value.trim(),er=$('.bon-e',f);if(!(a>0)||a>5000){er.hidden=false;er.textContent='Сумма от 1 до 5 000 ₽';return}(p.bonus=p.bonus||[]).push({a,c,at:T0});if(p.by===ME){S.wallet.bal+=a;S.wallet.log.push([`Доначисление за правку «${propTitle(p)}»${c?': '+c:''}`,a,T0])}saveC();jlog(`Доначислил ${rub(a)} за правку «${propTitle(p)}» от ${p.by}${c?`: ${c}`:''}`);if(p.by===ME)tgPush(`За правку «${propTitle(p)}» доначислили ${rub(a)}${c?`: ${c}`:''}`);rerender();toast(`Доначислено ${rub(a)}`)}
  if(f.id==='ceF'){e.preventDefault();const sid=f.dataset.sid,tt=$$('[name=tt]',f).map(x=>x.value.trim()),tx=$$('[name=tx]',f).map(x=>x.value.trim()),topics=tt.map((x,i)=>[x,tx[i]]).filter(x=>x[0]),er=$('#ceE');if(!topics.length){er.hidden=false;er.textContent='Нужна хотя бы одна тема с названием';return}S.cEdit[sid]={about:f.about.value.trim(),topics,tasks:f.tasks.value.split('\n').map(x=>x.trim()).filter(Boolean)};saveK('cEdit');applyCEdit(sid);jlog(`Изменил предмет «${byId(sid).name}»: ${plural(topics.length,'тема','темы','тем')}`);rerender();toast('Предмет обновлён на всех страницах')}
  if(f.id==='ctF'){e.preventDefault();const id=f.dataset.id;S.tEdit[id]={...(S.tEdit[id]||{}),tag:f.tag.value.trim(),resp:f.resp.checked,lv:+f.lv.value};store.set('tEdit',S.tEdit);jlog(`Изменил карточку преподавателя «${T(id).name}»`);rerender();toast('Карточка преподавателя обновлена')}
- if(f.id==='vsF'){e.preventDefault();const g=n=>$$(`[name=${n}]`,f).map(x=>x.value.trim());const d=g('d'),t=g('t'),a=g('a'),b=g('b');S.vucS=d.map((x,i)=>[x,t[i],a[i],b[i]]).filter(x=>x[0]&&x[1]).sort((x,y)=>x[0]<y[0]?-1:1);store.set('vucS',S.vucS);vsEdit=false;jlog('Обновил расписание пятниц на «Военке»');$('#vkSch').outerHTML=vucSchedHtml();toast('Расписание сохранено')}
  if(f.id==='fineF'&&$('#fineE')&&$('#fineE').hidden){const x=S.fines[S.fines.length-1];if(x&&x.at===T0)jlog(`Назначил штраф ${x.user} «${ftype(x.type)[1]}», ${rub(x.amount)}`)}
  if(f.id==='dfF'){jlog(`Изменил сложность предмета «${byId(f.dataset.sid).name}»`)}
 });

@@ -18,7 +18,6 @@ R.note=(p,id)=>{const s=sById(id);if(!s)return R.notfound(p);const tid=p.t||'';
   $$('.note-full img',box).forEach(im=>{im.loading='lazy'});noteToc(box)};
  return{title:`Конспект — ${s.wTitle||s.name}`,after:draw,html:`<div class="wrap note-pg"><nav class="crumbs small">${s.vuc?'<a href="/vuc">Военка</a>':'<a href="/subjects">Предметы</a>'} / <a href="/subject/${s.id}?tab=topics">${esc(s.wTitle||s.name)}</a></nav><div class="phead"><p class="small muted" id="noteN"></p><h1 tabindex="-1" id="noteH">Конспект</h1></div><div id="noteBox"><div class="card pad"><p class="muted">Загружаю конспект…</p></div></div></div>`}};
 /* чек-лист к пятнице убран со страницы */
-const _vucChkDraw10=vucChkDraw;vucChkDraw=function(){if($('#vkC'))_vucChkDraw10()};
 
 /* ---------- новая версия сайта: плашка «Обновить» вместо ожидания кеша ---------- */
 (()=>{const mine=()=>{const j=document.querySelector('script[src*="/app."]'),c=document.querySelector('link[rel=stylesheet][href*="/app."]');const f=x=>x?(x.getAttribute('src')||x.getAttribute('href')||'').split('/').pop():'';return j?f(j)+'|'+f(c):''};
