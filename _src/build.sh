@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 T=/tmp/ltbuild; mkdir -p $T
-[ -x $T/node_modules/.bin/eslint ] || (cd $T && npm i -s terser@5 lightningcss-cli@1 eslint@9 >/dev/null 2>&1)
+[ -x $T/node_modules/.bin/eslint ] || (cd $T && npm i -s terser@5.51.4 lightningcss-cli@1.33.0 eslint@9.39.5 >/dev/null 2>&1)
 B=$T/node_modules/.bin
 cat _src/js/*.js > $T/src.js; cat _src/css/*.css > $T/src.css
 node --check $T/src.js
