@@ -2,11 +2,11 @@
 const VUC_DISC0=VUC.disc.map(d=>({...d}));
 const VUC_TCH0=[];
 const vucTeachers=()=>{const d=vucData();return Array.isArray(d.teachers)?d.teachers:VUC_TCH0};
-function vucApplyDisc(list,persist){if(!Array.isArray(list)||!list.length)return false;const was=VUC.disc.map(d=>d.id+'|'+d.name).join(';');
- VUC.disc=list.filter(d=>d&&/^[a-z0-9_-]{2,30}$/.test(d.id)&&d.name).map(d=>{const b=VUC_DISC0.find(x=>x.id===d.id)||{lv:2,points:[],tasks:[]};return{...b,id:d.id,name:String(d.name).slice(0,120),what:String(d.what||b.what||'').slice(0,300)}});
- VSUBJ.splice(0,VSUBJ.length,...VUC.disc.map(d=>({id:'vuc-'+d.id,vid:d.id,vuc:true,name:d.name,courses:[],sems:null,req:'o',control:'',full:false,topics:[],wTitle:d.name})));
- if(persist)try{store.set('vucDisc',VUC.disc.map(d=>({id:d.id,name:d.name,what:d.what})))}catch{}
- return was!==VUC.disc.map(d=>d.id+'|'+d.name).join(';')}
+function vucApplyDisc(list,persist){if(!Array.isArray(list)||!list.length)return false;const was=VUC.disc.map(d=>d.id+'|'+d.name+'|'+vbOf(d)).join(';');
+ VUC.disc=list.filter(d=>d&&/^[a-z0-9_-]{2,30}$/.test(d.id)&&d.name).map(d=>{const b=VUC_DISC0.find(x=>x.id===d.id)||{lv:2,points:[],tasks:[]};return{...b,id:d.id,name:String(d.name).slice(0,120),what:String(d.what||b.what||'').slice(0,300),...(d.br==null?{}:{br:vbOf(d)})}});
+ VSUBJ.splice(0,VSUBJ.length,...VUC.disc.map(d=>({id:'vuc-'+d.id,vid:d.id,vuc:true,name:d.name,courses:[],sems:null,req:'o',control:'',full:false,topics:[],wTitle:d.name,br:vbOf(d)})));
+ if(persist)try{store.set('vucDisc',VUC.disc.map(d=>({id:d.id,name:d.name,what:d.what,br:d.br})))}catch{}
+ return was!==VUC.disc.map(d=>d.id+'|'+d.name+'|'+vbOf(d)).join(';')}
 
 const vucSync=()=>{const d=vucData();return Array.isArray(d.disc)?vucApplyDisc(d.disc,true):false};
 /* страница незнакомой дисциплины военки: подгрузить список и перерисовать */
