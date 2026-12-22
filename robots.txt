@@ -7,5 +7,7 @@ Disallow: /thanks
 Disallow: /login
 Disallow: /forgot
 Disallow: /history
+Disallow: /vuc
+Disallow: /data/
 
 Sitemap: https://latisha.ru/sitemap.xml

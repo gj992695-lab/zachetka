@@ -3267,3 +3267,11 @@ input[type=text]:focus-visible,input[type=datetime-local]:focus-visible,input[ty
 .gf{display:grid;grid-template-columns:1fr 1fr;gap:16px}.gf-c{padding:24px}.gf-c>h3{font-size:24px;margin:0 0 14px}.gf-c ul{display:grid;gap:16px}.gf-c li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}
 .gf-i{width:40px;height:40px;border-radius:12px;background:#FBE7DA;color:#B84E14;display:grid;place-items:center}.gf-i .pi{width:22px;height:22px;vertical-align:0}.gf-c li b{font-size:18px;line-height:1.3}.gf-c li p{margin:2px 0 0;color:var(--ink-2);font-size:16px;line-height:1.45}
 #feat .cta-row{margin-top:18px}@media(max-width:800px){.gf{grid-template-columns:1fr}.gf-c{padding:20px 18px}}
+
+/* лианы: один пиксель рисунка = 3 точки экрана, на телефоне 2 — ровно, без размытия */
+img.vine{height:auto!important;max-width:none}img.v-h1{width:279px}img.v-f1{width:180px}img.v-h2{width:126px}img.v-nb{width:279px}img.v-nb2,img.v-f2{width:186px}
+.final img.v-f1{right:22px}.sell img.v-nb{top:0!important}
+@media(max-width:760px){img.v-h2{width:84px}img.v-nb{width:186px}img.v-f2{width:140px}}
+
+img.v-nb2,img.v-f2{display:none!important}
+@media(max-width:760px){img.v-h1,img.v-nb,img.v-f1{display:none!important}img.v-h2{right:4px!important;left:auto!important}.hero:has(.v-h2) .kick{max-width:calc(100% - 92px)}img.v-f2{display:block!important;width:140px;right:12px!important}}
