@@ -3228,3 +3228,42 @@ input[type=text]:focus-visible,input[type=datetime-local]:focus-visible,input[ty
 @media(max-width:760px){.ws-tabs .ws-un{margin-left:4px;min-width:18px;height:18px;padding:0 5px;font-size:12px}.ws-tabs{gap:5px}.ws-tsel{max-width:92px}}
 
 .nb-top summary svg{width:20px;height:20px;vertical-align:-4px}
+
+/* --- вход через Telegram --- */
+.tgl:empty{display:none}.tgl{display:grid;gap:12px;justify-items:stretch}.tgl-b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;font-size:18px}
+.tgl-or{display:flex;align-items:center;gap:12px;color:var(--ink-2);font-size:14.5px}.tgl-or::before,.tgl-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.tgl-on label,.tgl-on .cta1:not(.tgl-b),.tgl-on>p:not(#admE){display:none!important}.tgl-on .tgl{justify-items:center;text-align:center;padding:6px 0}.tgl-h{font-size:18px;margin:0;max-width:300px}
+.tgl-n{margin:0;font-size:72px;line-height:1;font-weight:700;color:var(--orange-btn);font-variant-numeric:tabular-nums}.tgl p.small{margin:0}
+.ws-demo{display:flex;gap:8px;flex-wrap:wrap}.wtx sup,.wtx sub{font-size:.72em;line-height:0}
+/* таблицы в конспектах */
+.wtx .tw{margin:14px 0 18px;border:1px solid var(--line);border-radius:14px;overflow-x:auto;background:#fff;-webkit-overflow-scrolling:touch}
+.wtx .tw table{display:table;width:100%;margin:0;border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.45}
+.wtx .tw th,.wtx .tw td{border:0;border-bottom:1px solid var(--line);padding:11px 14px;overflow-wrap:normal;word-break:normal;hyphens:manual;vertical-align:top;text-align:left}
+.wtx .tw tr>*+*{border-left:1px solid #F3EAE3}.wtx .tw tbody tr:last-child>*{border-bottom:0}.wtx .tw th{background:#F8F0EA;font-weight:700}.wtx .tw th p,.wtx .tw td p{margin:0 0 6px}.wtx .tw p:last-child{margin:0}
+.wtx .tw tbody tr:nth-child(even)>*{background:#FDFAF8}.wtx .tb-f td:first-child{white-space:nowrap}
+.wtx .tw .tb-mx th,.wtx .tw .tb-mx td{text-align:center;vertical-align:middle}.wtx .tw .tb-mx tr>*:first-child{text-align:left}
+.wtx blockquote{border-left:4px solid var(--orange);background:#FFF6EF;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0}.wtx blockquote p{margin:0 0 8px}.wtx blockquote p:last-child{margin:0}
+.wtx ol{list-style:decimal outside;padding-left:1.7em;margin:8px 0 12px}.wtx ul{list-style:disc outside;padding-left:1.4em;margin:8px 0 12px}.wtx li{margin:0 0 6px;padding-left:2px}.wtx li>p{margin:0}.wtx ol>li::marker{font-weight:700;color:var(--orange-btn)}
+
+@media(max-width:760px){
+ .wtx .tw table{font-size:15.5px}.wtx .tw th,.wtx .tw td{padding:9px 11px}
+ .wtx .tb-f:not(.tb-mx) td:first-child{white-space:normal}
+ .wtx .tw:has(.tb-st){border:0;border-radius:0;background:none;overflow:visible}
+ .wtx .tw .tb-st,.wtx .tb-st tbody,.wtx .tb-st tr,.wtx .tb-st td{display:block;width:auto}.wtx .tb-st thead{display:none}
+ .wtx .tw .tb-st tr{border:1px solid var(--line);border-radius:14px;margin:0 0 10px;padding:12px 14px;background:#fff}
+ .wtx .tw .tb-st td{border:0!important;background:none!important;padding:0 0 7px}.wtx .tw .tb-st td:last-child{padding-bottom:0}.wtx .tb-st td.emp{display:none}
+ .wtx .tb-st td:first-child{font-weight:700;font-size:17px}.wtx .tb-st td+td::before{content:attr(data-l);display:block;font-size:13px;line-height:1.3;color:var(--ink-2)}
+}
+/* страница конспекта */
+.note-g{display:grid;gap:22px;align-items:start}.note-toc[hidden]{display:none}.note-full{max-width:860px;min-width:0}
+.note-full .wtx{font-size:18px;line-height:1.65}.note-full .wtx h3{font-size:25px;line-height:1.25;margin:1.5em 0 .55em;scroll-margin-top:90px}.note-full .wtx>h3:first-child{margin-top:0}
+.note-full .wtx p{margin:0 0 .8em}.note-full .wtx img{display:block;margin:16px auto;max-width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fff;padding:8px;cursor:zoom-in}
+.note-toc summary{font-weight:700;cursor:pointer;font-size:17px}.note-toc ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.note-toc button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:7px 10px;border-radius:10px;font-size:15px;line-height:1.35;color:var(--ink-2)}.note-toc button:hover{background:#F6EDE7}.note-toc button.on{background:#FBE7DA;color:#9A3F10;font-weight:600}.note-toc button:focus-visible{outline:2px solid var(--orange-btn)}
+@media(min-width:1001px){.note-g{grid-template-columns:minmax(0,860px) minmax(200px,1fr)}.note-toc{order:2;position:sticky;top:84px;max-height:calc(100vh - 110px);overflow:auto}.note-toc[hidden]+.note-full{grid-column:1}}
+@media(max-width:1000px){.note-toc{background:#fff;border-radius:16px;padding:14px 16px}.note-g{gap:12px}}
+@media(max-width:760px){.note-full .wtx{font-size:17px;line-height:1.6}.note-full .wtx h3{font-size:22px}.note-full .wtx img{padding:4px}}
+/* список возможностей на главной */
+.gf{display:grid;grid-template-columns:1fr 1fr;gap:16px}.gf-c{padding:24px}.gf-c>h3{font-size:24px;margin:0 0 14px}.gf-c ul{display:grid;gap:16px}.gf-c li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}
+.gf-i{width:40px;height:40px;border-radius:12px;background:#FBE7DA;color:#B84E14;display:grid;place-items:center}.gf-i .pi{width:22px;height:22px;vertical-align:0}.gf-c li b{font-size:18px;line-height:1.3}.gf-c li p{margin:2px 0 0;color:var(--ink-2);font-size:16px;line-height:1.45}
+#feat .cta-row{margin-top:18px}@media(max-width:800px){.gf{grid-template-columns:1fr}.gf-c{padding:20px 18px}}
