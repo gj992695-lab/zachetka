@@ -1,10 +1,13 @@
 /* ===== видео-фон военки: один и тот же <video> переносится между отрисовками, поэтому не перезагружается; вне экрана — пауза ===== */
-const VUC_V={src:'/media/vuc-tos.672267.mp4',srcM:'/media/vuc-tos-m.cf2dac.mp4',poster:'/media/vuc-tos-poster.664c59.webp'};
+const VUC_VS={rhbz:{src:'/media/vuc-tos.672267.mp4',srcM:'/media/vuc-tos-m.cf2dac.mp4',poster:'/media/vuc-tos-poster.664c59.webp'},vks:{src:'/media/vuc-vks.c9fc18.mp4',srcM:'/media/vuc-vks-m.5fb2d9.mp4',poster:'/media/vuc-vks-poster.04c3f1.webp'}};
+/* род войск: РХБЗ по умолчанию, выбор помнит браузер */
+function vucBr(){return store.get('vucBr','rhbz')==='vks'?'vks':'rhbz'}
 /* на телефоне и медленной сети — лёгкая версия ролика (230 КБ вместо 3 МБ) */
-const vucSrc=()=>{const c=navigator.connection,slow=c&&/(^|-)2g|3g/.test(c.effectiveType||'');return innerWidth<=820||slow?VUC_V.srcM:VUC_V.src};let vucVid=null,vucIO=null;
+const vucSrc=()=>{const c=navigator.connection,slow=c&&/(^|-)2g|3g/.test(c.effectiveType||'');return innerWidth<=820||slow?VUC_VS[vucBr()].srcM:VUC_VS[vucBr()].src};let vucVid=null,vucIO=null;
 const vucCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData);
 function vucVideo(){const h=$('.vk-hero');if(!h)return;h.classList.add('has-vid');
- if(!vucVid){const v=document.createElement('video');v.className='vk-vid';v.muted=v.defaultMuted=true;v.loop=true;v.playsInline=true;['muted','playsinline','disablepictureinpicture','disableremoteplayback'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.preload='metadata';v.poster=VUC_V.poster;if(!vucCalm())v.src=vucSrc();vucVid=v}
+ if(!vucVid){const v=document.createElement('video');v.className='vk-vid';v.muted=v.defaultMuted=true;v.loop=true;v.playsInline=true;['muted','playsinline','disablepictureinpicture','disableremoteplayback'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.preload='metadata';vucVid=v}
+ if(vucVid.dataset.br!==vucBr()){vucVid.dataset.br=vucBr();vucVid.poster=VUC_VS[vucBr()].poster;if(!vucCalm()){vucVid.src=vucSrc();vucVid.load()}}
  if(vucVid.parentNode!==h)h.prepend(vucVid);
  if(vucCalm())return;
  if(vucIO)vucIO.disconnect();vucIO=new IntersectionObserver(es=>{const e=es[es.length-1];if(e.isIntersecting&&!document.hidden){vucVid.preload='auto';const p=vucVid.play();p&&p.catch(()=>{})}else vucVid.pause()},{threshold:0.01});vucIO.observe(h)}

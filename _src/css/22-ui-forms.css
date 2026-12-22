@@ -39,3 +39,4 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important}
  .sc2-dlg :is(input:not([type=checkbox],[type=radio]),select){min-height:50px;box-sizing:border-box;border-radius:14px;font-size:16.5px!important}.sc2-dlg textarea{border-radius:14px;resize:none;font-size:16.5px!important}.sc2-btns{position:sticky;bottom:0;background:var(--card,#fff);padding:8px 0 2px}
 }
 @media(max-width:760px){#wsNF .ws-df,#wsNF>div:last-child{display:flex;flex-direction:row-reverse;gap:10px}#wsNF>div:last-child>.btn{flex:1;min-height:50px}}
+.ow-ib:disabled{opacity:.35;cursor:default}
