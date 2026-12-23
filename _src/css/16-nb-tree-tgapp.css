@@ -1,6 +1,7 @@
 /* ===== Telegram Mini App ===== */
 .tgapp .topbar,.tgapp .ftr{display:none!important}
-.tgapp body{padding-bottom:0}
+/* подвала в Telegram нет, поэтому место под нижнее меню оставляем у самой страницы */
+.tgapp #main{padding-bottom:22px}
 /* ===== Блокнот: спокойное дерево заметок ===== */
 .nb-q{margin:4px 0 8px;position:relative}
 .nb-q::before{content:'';position:absolute;left:10px;top:50%;width:14px;height:14px;margin-top:-7px;background:currentColor;color:#B5A79B;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}

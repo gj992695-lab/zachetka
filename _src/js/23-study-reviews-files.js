@@ -6,9 +6,6 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-rvopen]')||!RV
 {const _rv=WB.review;WB.review=async function(...a){const r=await _rv.apply(WB,a);wsOvX();setTimeout(()=>{const b=$('#wkRev');if(b&&!curWk())loadRev(b.dataset.target)},400);return r}}
 
 /* ===================== v13 ===================== */
-/* мероприятия — для всех, без призывов к тарифу */
-{const _REv13=R.events;R.events=(...a)=>{const v=_REv13(...a);const t=document.createElement('template');t.innerHTML=v.html;const h=t.content.querySelector('.phead');if(h)[...h.children].slice(1).forEach(x=>x.remove());const d=t.content.querySelector('.phead .d');if(d)d.textContent='Анонсы школы, студсовета и карьерного центра в одной ленте.';v.html=t.innerHTML;return v}}
-
 /* 4-я карточка на главной: короткий рассказ о возможностях сайта, раз в 3 часа другой */
 /* [картинка, надзаголовок, заголовок (до 22 знаков), текст (до 75 знаков), ссылка, кнопка, с тарифа, по тариф] */
 const FEAT=[
