@@ -25,9 +25,9 @@ let VS_P=null,VS_N=0,VS_GO=0;
 /* слабый интернет: так сказал браузер (Android) или так вышло на деле: файл сайта качался медленно, сервер отвечал дольше двух секунд */
 function vsSlow(){const c=navigator.connection||{};if(c.saveData||/2g|3g/.test(c.effectiveType||''))return true;try{return performance.getEntriesByType('resource').some(r=>r.initiatorType==='script'&&r.transferSize>9000&&r.encodedBodySize*8/Math.max(1,r.responseEnd-r.responseStart)<900||/\/api\/wiki\/subject:vuc$/.test(r.name)&&r.duration>2000)}catch{return false}}
 const vsHas=u=>window.caches?caches.match(u).then(Boolean,()=>false):Promise.resolve(false);
-async function vsStart(){const n=++VS_N,box=$('#vbSc');if(!box){if(window.VSC)VSC.stop();return}const calm=vucCalm()&&!VS_GO,cap=$('.vh-c',box);
+async function vsStart(){const n=++VS_N,box=$('#vbSc');if(!box){if(window.VSC)VSC.stop();return}const calm=vucCalm()&&!VS_GO,cap=$('.vh-c',box);cap.className='vh-c';cap.textContent=vbLine();
  if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r,{once:true}));await new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:1500}));if(n!==VS_N)return;
- const off=!VS_GO&&vsSlow();if(off&&!await vsHas(VS_JS)){if(n===VS_N)cap.innerHTML='Интернет слабый, сцену не гружу <button type="button" data-vsgo>Показать</button>';return}
+ const off=!VS_GO&&vsSlow();if(off&&!await vsHas(VS_JS)){if(n===VS_N)cap.innerHTML='Интернет слабый, технику не гружу <button type="button" data-vsgo>Показать</button>';return}
  if(!window.VSC)await(VS_P=VS_P||new Promise(r=>{const s=document.createElement('script');s.src=VS_JS;s.onload=r;s.onerror=()=>{VS_P=null;r()};document.head.appendChild(s)}));
  if(n===VS_N&&window.VSC&&box.isConnected)VSC.play(box,vucBr(),{calm,off})}
 /*lite*/document.addEventListener('click',e=>{if(!e.target.closest('[data-vsgo]'))return;VS_GO=1;$('.vh-c').textContent='Загружаю…';vsStart()});

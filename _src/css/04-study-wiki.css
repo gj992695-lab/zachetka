@@ -123,7 +123,7 @@
 .wtx th,.wtx td,.te-ed th,.te-ed td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
 .wtx th,.te-ed th{background:var(--tag-bg);font-weight:600}
 .phero.bg-vuc{background:#3F4D22}
-.wk-varm{justify-self:center;align-self:end}.wk-varm img{height:auto;width:auto;zoom:2;image-rendering:pixelated}
+.wk-varm{justify-self:center;align-self:end}.wk-varm img{height:200px;width:auto}
 @media(max-width:760px){.wk-varm{display:none}}
 .vk-re{grid-template-columns:130px 1fr 40px}.vk-de .wk-tph input[type=date]{flex:0 0 170px;font-weight:600}
 .vk-de input[type=date]{font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
