@@ -3,7 +3,7 @@ const LOC={cur:location.pathname+location.search,
  set hash(v){v=String(v).replace(/^#/,'');if(!v.startsWith('/'))v='/'+v;if(v!==location.pathname+location.search)history.pushState(null,'',v);LOC.cur=v;route()},
  pop(){const k=location.pathname+location.search;if(k===LOC.cur)return;LOC.cur=k;route()}};
 if(location.hash.startsWith('#/')){history.replaceState(null,'',location.hash.slice(1)||'/');LOC.cur=location.pathname+location.search}
-const A={"lat": "/img/lat.ed7dc3.webp", "ste": "/img/ste.30fedc.webp", "latPh": "/img/latPh.730b6d.webp", "stePh": "/img/stePh.214af1.webp", "logo": "/img/logo.6b81ec.webp", "spr": {"lat_d_read": "/img/lat_d_read.37ef9e.webp", "lat_grad": "/img/lat_grad.0b2b27.webp", "lat_grump": "/img/lat_grump.d9b0f1.webp", "lat_heart": "/img/lat_heart.82efbc.webp", "lat_laptop": "/img/lat_laptop.132faa.webp", "lat_peek": "/img/lat_peek.9ddd77.webp", "lat_portrait": "/img/lat_portrait.1b2bd5.webp", "lat_read": "/img/lat_read.a08f49.webp", "lat_sad": "/img/lat_sad.5a0311.webp", "lat_sit": "/img/lat_sit.3cddf9.webp", "lat_sleep": "/img/lat_sleep.1cafb6.webp", "lat_wave": "/img/lat_wave.9a553d.webp", "ste_bow": "/img/ste_bow.61889e.webp", "ste_coin": "/img/ste_coin.2cd522.webp", "ste_crown": "/img/ste_crown.e74fe9.webp", "ste_d_king": "/img/ste_d_king.cbc77d.webp", "ste_grump": "/img/ste_grump.60c35a.webp", "ste_heart": "/img/ste_heart.5d8f55.webp", "ste_peek": "/img/ste_peek.934d99.webp", "ste_portrait": "/img/ste_portrait.9610b9.webp", "ste_rich": "/img/ste_rich.664cab.webp", "ste_sit": "/img/ste_sit.4a40f9.webp", "ste_sleep": "/img/ste_sleep.b8b324.webp", "ste_wave": "/img/ste_wave.3e1209.webp", "vine_a": "/img/vine_a.b09053.webp", "vine_b": "/img/vine_b.5a27ac.webp", "vine_c": "/img/vine_c.913e4e.webp", "ste_strict": "/img/ste_strict.69954a.webp", "lat_army": "/img/lat_army.fc4e18.webp", "ste_army": "/img/ste_army.926e99.webp", "lat_sit_army": "/img/lat_sit_army.511c2f.webp", "ste_sit_army": "/img/ste_sit_army.28e239.webp", "camo": "/img/camo.c3c269.webp", "ste_t0": "/img/ste_t0.8712f7.webp", "ste_t1": "/img/ste_t1.18801e.webp", "ste_t2": "/img/ste_t2.7721fe.webp", "ste_t3": "/img/ste_t3.df71f6.webp", "lat_vk_kit": "/img/lat_vk_kit.3b2f07.webp", "lat_vk_salute": "/img/lat_vk_salute.f57e58.webp", "lat_vk_cross": "/img/lat_vk_cross.356f64.webp", "lat_vk_read": "/img/lat_vk_read.2e43c3.webp", "lat_vk_peekh": "/img/lat_vk_peekh.ca93fc.webp", "ste_vk_kit": "/img/ste_vk_kit.34839f.webp", "ste_vk_salute": "/img/ste_vk_salute.815608.webp", "ste_vk_cross": "/img/ste_vk_cross.31f815.webp", "ste_vk_peekh": "/img/ste_vk_peekh.722de5.webp"}};;
+const A={"lat": "/img/lat.ed7dc3.webp", "ste": "/img/ste.30fedc.webp", "latPh": "/img/latPh.82dce1.webp", "stePh": "/img/stePh.ca2d2a.webp", "logo": "/img/logo.6b81ec.webp", "spr": {"lat_d_read": "/img/lat_d_read.37ef9e.webp", "lat_grad": "/img/lat_grad.0b2b27.webp", "lat_grump": "/img/lat_grump.d9b0f1.webp", "lat_heart": "/img/lat_heart.82efbc.webp", "lat_laptop": "/img/lat_laptop.132faa.webp", "lat_peek": "/img/lat_peek.9ddd77.webp", "lat_portrait": "/img/lat_portrait.1b2bd5.webp", "lat_read": "/img/lat_read.a08f49.webp", "lat_sad": "/img/lat_sad.5a0311.webp", "lat_sit": "/img/lat_sit.3cddf9.webp", "lat_sleep": "/img/lat_sleep.1cafb6.webp", "lat_wave": "/img/lat_wave.9a553d.webp", "ste_bow": "/img/ste_bow.61889e.webp", "ste_coin": "/img/ste_coin.2cd522.webp", "ste_crown": "/img/ste_crown.e74fe9.webp", "ste_d_king": "/img/ste_d_king.cbc77d.webp", "ste_grump": "/img/ste_grump.60c35a.webp", "ste_heart": "/img/ste_heart.5d8f55.webp", "ste_peek": "/img/ste_peek.934d99.webp", "ste_portrait": "/img/ste_portrait.9610b9.webp", "ste_rich": "/img/ste_rich.664cab.webp", "ste_sit": "/img/ste_sit.4a40f9.webp", "ste_sleep": "/img/ste_sleep.b8b324.webp", "ste_wave": "/img/ste_wave.3e1209.webp", "vine_a": "/img/vine_a.b09053.webp", "vine_b": "/img/vine_b.5a27ac.webp", "vine_c": "/img/vine_c.913e4e.webp", "ste_strict": "/img/ste_strict.69954a.webp", "lat_army": "/img/lat_army.fc4e18.webp", "ste_army": "/img/ste_army.926e99.webp", "lat_sit_army": "/img/lat_sit_army.511c2f.webp", "ste_sit_army": "/img/ste_sit_army.28e239.webp", "camo": "/img/camo.c3c269.webp", "ste_t0": "/img/ste_t0.8712f7.webp", "ste_t1": "/img/ste_t1.18801e.webp", "ste_t2": "/img/ste_t2.7721fe.webp", "ste_t3": "/img/ste_t3.df71f6.webp", "lat_vk_kit": "/img/lat_vk_kit.3b2f07.webp", "lat_vk_salute": "/img/lat_vk_salute.f57e58.webp", "lat_vk_cross": "/img/lat_vk_cross.356f64.webp", "lat_vk_read": "/img/lat_vk_read.2e43c3.webp", "lat_vk_peekh": "/img/lat_vk_peekh.ca93fc.webp", "ste_vk_kit": "/img/ste_vk_kit.34839f.webp", "ste_vk_salute": "/img/ste_vk_salute.815608.webp", "ste_vk_cross": "/img/ste_vk_cross.31f815.webp", "ste_vk_peekh": "/img/ste_vk_peekh.722de5.webp"}};;
 /* ЕДИНЫЙ ИСТОЧНИК ДАННЫХ. Название, цены, лимиты и контакты задаются только здесь. */
 const D = {
   brand: 'latisha.ru',
@@ -385,41 +385,8 @@ const HOME_REVIEWS = [
  ['3 курс','Вся команда ведёт проект на одной доске, и никто не спрашивает, кто что делает.'],
 ];
 
-const PERSONAS = [
- {name:'Аня',who:'1 курс',pain:'Не понимает, из чего складывается оценка и что учить в первую очередь',trigger:'Первая контрольная по математике и ссылка в чате потока',obj:'«Зачем платить, если можно спросить в чате»',pay:'Конспекты по всем предметам за минимальную цену',
-  path:[['Ссылка в чате потока','главная','/'],['Клик 1: «Зарегистрироваться бесплатно»','регистрация','/register'],['Клик 2: «Зарегистрироваться через Telegram»','аккаунт создан, открыт каталог','/thanks']]},
- {name:'Максим',who:'2 курс',pain:'До экзамена по бухучёту неделя, задачи не сходятся',trigger:'Посев в телеграм-канале потока за две недели до сессии',obj:'«Контрольные и так ходят по чатам»',pay:'Варианты прошлых потоков в одном месте и с разбором',
-  path:[['Пост в Telegram','главная','/'],['Клик 1: «Зарегистрироваться бесплатно»','регистрация','/register'],['Клик 2: «Зарегистрироваться через Telegram»','аккаунт создан','/thanks'],['Клик 3: «Посмотреть тарифы»','тарифы','/pricing']]},
- {name:'Катя',who:'участница проекта, 3 курс',pain:'Капитан ведёт проект, а она не понимает, какие задачи на ней и к какому сроку',trigger:'Ссылка-приглашение от капитана команды',obj:'«Не хочу платить ради одного проекта»',pay:'Участие бесплатно. Заплатит, когда понадобятся свои проекты или контрольные',
-  path:[['Ссылка от капитана','приглашение','/invite/brand'],['Клик 1: «Зарегистрироваться и вступить»','регистрация','/register?next=invite'],['Клик 2: «Зарегистрироваться через Telegram»','проект, без оплаты','/projects']]},
-];
 
 /* Аудит удобства: что мешало при прохождении сайта и как исправлено */
-const AUDIT = [
- ['Каталог на телефоне начинался почти с конца экрана','Дополнительные фильтры свёрнуты, главная кнопка перенесена под список.'],
- ['После возврата из предмета сбрасывались фильтры и позиция','Фильтры и прокрутка сохраняются.'],
- ['Поиск не находил «учет» без буквы ё','Поиск не различает е и ё.'],
- ['Вкладки предмета занимали на телефоне четыре строки','Одна лента с прокруткой, отзывы стоят вторыми.'],
- ['Шапка предмета занимала полэкрана телефона','Кнопки стоят рядом.'],
- ['Свои предметы приходилось искать каждый раз','Появились «Мои предметы».'],
- ['Задачу нельзя было открыть и отредактировать','Появилось окно задачи с датами и заметкой.'],
- ['Просроченные задачи не отличались от остальных','Метка «просрочено» и общий список дедлайнов.'],
- ['Дата в окне задачи вылезала за край телефона','Поля встали в одну колонку.'],
- ['Роль владельца вылезала за карточку участника','Роль перенесена на отдельную строку.'],
- ['Вкладка «Участники» пряталась за краем экрана','Все вкладки проекта помещаются в одну строку.'],
- ['Кнопка приглашения и демо-переключатель отодвигали доску','Кнопка на телефоне внизу, переключатель перенесён в участников.'],
- ['Приглашённому первым показывался Степан с тарифами','Сначала приглашения и проекты, тарифы в конце.'],
- ['На тарифах первым шёл бесплатный аккаунт','Сначала платные тарифы.'],
- ['Вернувшемуся пользователю негде было войти','В шапке появилась кнопка «Войти».'],
- ['После регистрации человек терял страницу, которую хотел открыть','Теперь он возвращается на неё.'],
- ['Перевод суммы больше баланса молча блокировался браузером','Появилось понятное сообщение об ошибке.'],
- ['Кнопка регистрации оставалась после регистрации','Кнопка меняется по состоянию аккаунта.'],
- ['После закрытия окна терялось место на странице','Фокус возвращается на кнопку, вкладки работают со стрелок.'],
- ['Подвал на телефоне был длиннее экрана','Разделы стоят в две колонки.'],
- ['Гость не понимал, что делать дальше','Регистрация в шапке, на первом экране, после разбора и закреплена снизу на телефоне.'],
- ['Регистрация молчала о запрете на передачу материалов','Условие и раздел о штрафах названы прямо у кнопки.'],
- ['Неоплаченный штраф можно было пропустить','Значок на кнопке «Кабинет», штрафы стоят первым блоком.'],
-];
 
 
 const SOURCES = [

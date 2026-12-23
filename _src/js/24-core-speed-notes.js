@@ -1,6 +1,6 @@
 /* ===================== v14: скорость и мобильная версия ===================== */
 /* один запрос /api/me и /api/catalog на загрузку: разные части сайта спрашивали одно и то же по 3 раза */
-{const _apiM=api,MEMO={};api=function(p,b,m){if(b===undefined&&(!m||m==='GET')&&(p==='/api/me'||p==='/api/catalog')){const k=p+'|'+apiTok(),c=MEMO[k];if(c&&Date.now()-c.t<5000)return c.p;const pr=_apiM(p).catch(x=>{delete MEMO[k];throw x});MEMO[k]={t:Date.now(),p:pr};return pr}if(b!==undefined)for(const k in MEMO)delete MEMO[k];return _apiM.apply(this,arguments)}}
+{const _apiM=api,MEMO={};api=function(p,b,m){if(b===undefined&&(!m||m==='GET')&&(p==='/api/me'||p==='/api/catalog'||/^\/api\/(wiki\/[\w:-]+|my\/edits|events|inbox|projects)$/.test(p))){/* остальное держим 1,5 с: ровно на время, пока разные части страницы открываются */const k=p+'|'+apiTok(),c=MEMO[k];if(c&&Date.now()-c.t<(/me$|catalog$/.test(p)?5000:1500))return c.p;const pr=_apiM(p).catch(x=>{delete MEMO[k];throw x});MEMO[k]={t:Date.now(),p:pr};return pr}if(b!==undefined)for(const k in MEMO)delete MEMO[k];return _apiM.apply(this,arguments)}}
 /* кэш в телефоне: повторный заход открывается без загрузки скрипта и картинок заново */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))addEventListener('load',()=>{setTimeout(()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),1500)});
 /* шапка: «Войти» ведёт сразу на вход; на телефоне вместо кнопки «Кабинет» — кружок с буквой (кабинет есть в нижнем меню) */

@@ -21,7 +21,7 @@
 .md-how{list-style:decimal;margin:10px 0;padding-left:24px;display:grid;gap:8px;line-height:1.4}.md-how li::marker{font-weight:600;color:var(--orange-ink)}.md p a,.md p .link{display:inline;min-height:0;padding:0}
 /* проект */
 .ws-actm{display:block}@media(min-width:761px){.ws-actm{position:relative}}.ws-actm>summary{list-style:none;min-width:44px;font-size:20px;line-height:1;justify-content:center}.ws-actm>summary::-webkit-details-marker{display:none}.ws-actl{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:6px;min-width:220px;padding:10px;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
-@media(max-width:760px){.cr-x{display:none}.ws-tabs .tab[data-wstab=board]{order:1!important}.ws-tabs .tab[data-wstab=chat]{order:2!important}.ws-tabs .tab[data-wstab=gantt]{order:3}.ws-tabs .tab[data-wstab=docs]{order:4!important}.ws-tabs .tab[data-wstab=notes]{order:5}.ws-tabs .tab[data-wstab=info]{order:6}
+@media(max-width:760px){.cr-x{display:none}.mb-pg .ws-actm{top:6px!important}.mb-pg .ws-h h1{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ws-tabs .tab[data-wstab=board]{order:1!important}.ws-tabs .tab[data-wstab=chat]{order:2!important}.ws-tabs .tab[data-wstab=gantt]{order:3}.ws-tabs .tab[data-wstab=docs]{order:4!important}.ws-tabs .tab[data-wstab=notes]{order:5}.ws-tabs .tab[data-wstab=info]{order:6}
  /* короткие формы: плашка с кнопками внизу формы, а не поверх полей */.wk-nw .wk-savebar{position:static;box-shadow:none;padding:0;background:none}}
 /* главная */
 .card p+.btn,.card p+a.btn,.card p+button.btn{margin-top:12px}.hr-c b{color:var(--orange-ink)}.hr-c p{margin:4px 0 0}
@@ -38,5 +38,9 @@
  .nb-bar .ow-ib{display:inline-grid;place-items:center;width:42px;height:42px;border:0;border-radius:10px;background:none;color:var(--ink-2)}}
 @media(pointer:coarse){.nb-ed .nb-dsk,.nb-ed .nb-insb,.nb-tools button{min-width:40px;min-height:40px}}
 @media(max-height:480px) and (orientation:landscape) and (max-width:1000px){.hdr{position:relative}.bbar a,.bbar button{flex-direction:row;gap:7px;min-height:42px}.bbar svg{width:20px;height:20px}.cabnav~.mg{height:calc(100dvh - 52px)}}
-/* короткая страница: подвал прижат к низу экрана */
-body.up:not(.mb-pg):not(.mg-pg){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}body.up:not(.mb-pg):not(.mg-pg)>#main{flex:1 0 auto;width:100%}
+/* подвал всегда ниже первого экрана: пока страница грузится, он не прыгает, а под короткой страницей нет пустой полосы */
+body:not(.mb-pg):not(.mg-pg)>#main{min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px)}
+/* окна: содержимое не шире самого окна, поэтому их нельзя утащить вбок */
+.sc2-dlg{grid-template-columns:minmax(0,1fr);overflow-x:hidden}.sc2-dlg .sc2-row>*{min-width:0}.sc2-dlg :is(input,select,textarea){max-width:100%;min-width:0}
+.dlg h2{padding-right:44px;overflow-wrap:anywhere}
+@media(max-width:380px){.mm-g2 a.mm-i{grid-template-columns:22px minmax(0,1fr) auto;padding:0 6px 0 11px;gap:7px}.mm-i b{font-size:14.5px}.sc2-dlg select{padding:0 28px 0 10px!important}}
