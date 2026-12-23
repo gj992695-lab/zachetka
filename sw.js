@@ -1,7 +1,7 @@
 /* latisha.ru: кэш для быстрой загрузки. Исходник — _src/sw.js, версию и списки файлов подставляет сборка.
    Файлы с хэшем в имени не меняются, их берём из памяти сразу; после обновления сайта качаются только изменившиеся.
    Страница: военка открывается из памяти сразу; остальные — из сети, а если она молчит 0,9 с, то из памяти. */
-const V='b2e388',ST='lt-static',PG='lt-pages',FULL=["/app1.23f616.js","/app2.a6e3ce.js","/app3.128cb8.js","/app4.011967.js","/app5.8dcfbd.js","/app1.98e3b7.css","/app2.0f9ad1.css","/app3.b8ec29.css"],LITE=["/vl.425913.js","/vl.2da21f.css","/fonts/jost.55a001.woff2"],SHELL='/404.html';
+const V='b08bac',ST='lt-static',PG='lt-pages',FULL=["/app1.23f616.js","/app2.a6e3ce.js","/app3.ca0223.js","/app4.011967.js","/app5.8dcfbd.js","/app1.98e3b7.css","/app2.0f9ad1.css","/app3.fd534d.css"],LITE=["/vl.425913.js","/vl.2da21f.css","/fonts/jost.55a001.woff2"],SHELL='/404.html';
 const slow=()=>{const c=navigator.connection||{};return !!(c.saveData||/2g|3g/.test(c.effectiveType||''))};
 const put=async(c,u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(u);await c.put(u,r)};
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(ST);for(const u of slow()?LITE:[...LITE,...FULL])if(!await c.match(u))await put(c,u);
@@ -10,7 +10,7 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await
  const p=await caches.open(PG);for(const r of await p.keys())if(new URL(r.url).pathname!==SHELL)await p.delete(r);
  const c=await caches.open(ST);for(const r of await c.keys()){const u=new URL(r.url).pathname;if(/^\/(app\d?|vl)\.[0-9a-f]+\.(js|css)$/.test(u)&&!FULL.includes(u)&&!LITE.includes(u)||/^\/fonts\/jost-\d/.test(u))await c.delete(r)}
  await self.clients.claim()})())});
-const HASHED=/^\/((app\d?|vl|scene)\.[0-9a-f]+\.(js|css)|img\/.+\.[0-9a-f]{6}\.\w+|img\/(vuc|ooe)\/.+|fonts\/.+|data\/.+\.[0-9a-f]{6}\.json|media\/.+\.webp)$/;
+const HASHED=/^\/((app\d?|vl|scene)\.[0-9a-f]+\.(js|css)|img\/.+\.[0-9a-f]{6}\.\w+|img\/(vuc|ooe|bzd)\/.+|fonts\/.+|data\/.+\.[0-9a-f]{6}\.json|media\/.+\.webp)$/;
 const VUC=/^\/(vuc\/?$|(subject|note)\/vuc-)/;
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin||u.pathname.startsWith('/tg/'))return;
  if(r.mode==='navigate'){e.respondWith((async()=>{const shell=await(await caches.open(PG)).match(SHELL);if(shell&&VUC.test(u.pathname))return shell;
