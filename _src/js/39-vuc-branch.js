@@ -18,42 +18,45 @@ function vbSet(){const c=document.body.classList,on=c.contains('th-vuc')&&vucBr(
 /* переключение: новая тема раскрывается кругом от кнопки, как смена светлой и тёмной */
 /*lite*/document.addEventListener('click',e=>{const b=e.target.closest('.vk-sw');if(!b||b.dataset.w)return;const r=b.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2,go=()=>{if(b._go)return;b._go=1;store.set('vucBr',vucBr()==='vks'?'rhbz':'vks');b.setAttribute('aria-checked',String(vucBr()==='vks'));vbSet();vsStart()};b._go=0;
  if(noMotion||!document.startViewTransition){go();return}b.dataset.w=1;const h=document.documentElement;h.classList.add('vb-go');const t=document.startViewTransition(go);/* кадры не рисуются (вкладка в фоне) — меняем без анимации */setTimeout(()=>{if(!b._go){go();t.skipTransition();h.classList.remove('vb-go');delete b.dataset.w}},500);t.ready.then(()=>{const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));h.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:620,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{});t.finished.finally(()=>{h.classList.remove('vb-go');delete b.dataset.w})});
-/* ---------- ролики на первом экране ----------
-   Сначала текст и коты, потом неподвижный кадр, потом ролики по одному: пока идёт первый, второй не качается.
-   На слабом интернете нет ни кадра, ни роликов — размытый кадр зашит в стили. Коты к роликам не привязаны, они просто сидят и говорят.
-   Ролики нарисованы отдельно: 3D-модели в Blender, небо и дым своей программой; в репозитории лежит только готовое видео. s и m — размер для компьютера и телефона; say — кто и что говорит. */
+/* ---------- первый экран: пиксельное поле ----------
+   Облака плывут, техника выезжает и пролетает строго по одной. Видео нет: вся техника рода войск лежит в одной картинке на 4–8 КБ, поле и облака зашиты в стили.
+   Двигает её сам браузер (transform), поэтому на слабом телефоне не дёргается и не тратит трафик. Картинки собирает _src/pix/pix.py: он же печатает w,h,n,y — размер кадра, число кадров и строку в картинке.
+   v — скорость в точках рисунка за секунду, b — высота полёта, t — кто и что говорит. */
 const VS_C={
- tos:{s:'c3e65c',m:'ec5605',say:[['lat','ТОС на позиции. Закрой уши'],['ste','Ракета пошла, вторая готова'],['lat','Все три ушли за горизонт. Красиво']]},
- ars:{s:'dafaa2',m:'70223f',say:[['ste','АРС-14 едет, обрабатывает местность'],['lat','Держись с наветренной стороны']]},
- tms:{s:'210b37',m:'f7f01d',say:[['lat','ТМС-65 греет турбину'],['ste','Горячая струя, и машина чистая']]},
- jet:{s:'316959',m:'3747f6',say:[['lat','БПЛА на маршруте, видимость отличная'],['ste','Истребитель прошёл рядом, держи фуражку'],['lat','Борт к вылету готов']]},
- fpv:{s:'8a5362',m:'378a4d',say:[['ste','FPV пошёл низко, над самой дорогой'],['lat','Картинка чистая, веду']]},
- egg:{s:'57725f',m:'151f29',say:[['lat','Неопознанный борт прямо по курсу'],['ste','Это же… звездолёт. Огромный'],['lat','Истребителю сближаться. БПЛА, снимай всё']]}};
-const VS_L={rhbz:['tos','ars','tms'],vks:['jet','fpv']};
-let VS_N=0,VS_GO=0,VS_X=null;
+ tos:{w:114,h:79,n:6,y:0,v:46,t:[['lat','ТОС на позиции. Закрой уши'],['ste','Все ушли за горизонт. Красиво']]},
+ ars:{w:125,h:46,n:6,y:79,v:52,t:[['ste','АРС-14 едет, отойди с дороги']]},
+ tms:{w:132,h:57,n:6,y:125,v:50,t:[['lat','ТМС-65: горячая струя, и машина чистая']]},
+ jet:{w:138,h:41,n:1,y:0,v:135,b:.62,t:[['ste','Истребитель! Держи фуражку']]},
+ uav:{w:67,h:26,n:1,y:41,v:58,b:.8,t:[['lat','БПЛА на маршруте, видимость отличная']]},
+ il:{w:168,h:48,n:1,y:67,v:72,b:.58,t:[['ste','Транспортник пошёл на посадку']]},
+ fpv:{w:60,h:23,n:2,y:115,v:62,b:.16,t:[['lat','FPV идёт низко, картинка чистая']]},
+ egg:{w:213,h:66,n:1,y:138,v:62,b:.6,t:[['lat','Неопознанный борт прямо по курсу'],['ste','Это же… звездолёт. Огромный']]}};
+const VS_L={rhbz:['tos','ars','tms'],vks:['jet','uav','il','fpv']},VS_IM={rhbz:'/img/px_rz.082a00.webp',vks:'/img/px_vks.7b787b.webp'};
+let VS_X=null;
 /* слабый интернет: так сказал браузер (Android) или так вышло на деле: файл сайта качался медленно, сервер отвечал дольше двух секунд */
 function vsSlow(){const c=navigator.connection||{};if(c.saveData||/2g|3g/.test(c.effectiveType||''))return true;try{return performance.getEntriesByType('resource').some(r=>r.initiatorType==='script'&&r.transferSize>9000&&r.encodedBodySize*8/Math.max(1,r.responseEnd-r.responseStart)<900||/\/api\/wiki\/subject:vuc$/.test(r.name)&&r.duration>2000)}catch{return false}}
-const vsHas=u=>window.caches?caches.match(u).then(Boolean,()=>false):Promise.resolve(false);
-const vsUrl=(k,e)=>{const m=innerWidth<=720;return `/media/vz-${k}${m?'-m':''}.${VS_C[k][m?'m':'s']}.${e}`};
 /* реплика: облачко встаёт над тем, кто говорит */
 function vsSay(x){const c=$('.vh-c');if(!c)return;c.classList.remove('in');if(!x){c.textContent='';return}void c.offsetWidth;c.className='vh-c in'+(x[0]==='ste'?' r':'');c.textContent=x[1]}
-function vsStop(){if(!VS_X)return;const x=VS_X;VS_X=null;clearInterval(x.tm);x.io&&x.io.disconnect();x.v.forEach(v=>{v.pause();v.removeAttribute('src');v.load();v.remove()})}
-/* что показывать: на каждый третий заход в ВКС первым показываем звездолёт */
+function vsStop(){const x=VS_X;VS_X=null;if(!x)return;x.io&&x.io.disconnect();x.a.forEach(a=>a.cancel());x.a.clear()}
+/* что показывать: на каждый третий заход в ВКС первым пролетает звездолёт */
 function vsList(){const b=vucBr(),L=[...VS_L[b]];if(b==='vks'){const n=(store.get('vksN',0)||0)+1;store.set('vksN',n);if(n%3===0)L.unshift('egg')}return L}
-async function vsStart(){const n=++VS_N,box=$('#vbSc');vsStop();if(!box)return;box.innerHTML='';const own=(vbS('hero').rows||[]).filter(r=>r&&r[1]&&(!r[2]||r[2]===vucBr())),L=vsList();let q=0;
- const say=(k,i)=>{const a=own.length?own:VS_C[k].say;vsSay(a[(own.length?q++:i)%a.length])};say(L[0],0);
- if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r,{once:true}));await new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:1500}));if(n!==VS_N)return;
- const weak=!VS_GO&&vsSlow(),post=vsUrl(L[0],'webp');if(weak&&!await vsHas(post)){if(n===VS_N)$('.vh-c').innerHTML='Интернет слабый, ролик не гружу <button type="button" data-vsgo>Показать</button>';return}
- const im=new Image();im.alt='';im.className='vz-p';im.dataset.k=L[0];im.src=post;try{await im.decode()}catch{return}if(n!==VS_N||!box.isConnected)return;box.append(im);
- if(weak||vucCalm()&&!VS_GO){let i=1;VS_X={v:[],tm:setInterval(()=>{if(!box.isConnected)return vsStop();say(L[0],i++)},7000)};return}
- const X=VS_X={v:[],i:0,on:1,tm:0},mk=k=>{const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.disablePictureInPicture=true;v._k=v.dataset.k=k;v.src=vsUrl(k,'mp4');box.append(v);X.v.push(v);return v};
- const go=v=>{v.currentTime=0;v._s=-1;const p=v.play();p&&p.then(()=>{if(VS_X===X)v.classList.add('on')},()=>{});X.c=v};
- let nx=null;go(mk(L[0]));
- X.tm=setInterval(()=>{if(!box.isConnected){vsStop();return}const v=X.c,d=v.duration;if(!X.on||v.paused&&!v.ended||!d)return;const t=v.currentTime,a=VS_C[v._k].say,s=Math.min(a.length-1,Math.floor(t/d*a.length));if(s!==v._s){v._s=s;say(v._k,s)}
-  /* следующий ролик просим под конец текущего, меняем плавно */
-  if(!nx&&t>d*.45){let i=(X.i+1)%L.length;if(L[i]==='egg')i=(i+1)%L.length;X.i=i;nx=X.v.find(w=>w._k===L[i]&&w!==v)||(L[i]===v._k?v:mk(L[i]))}
-  if(nx&&t>d-.9&&nx.readyState>2){const w=nx;nx=null;if(w===v){if(v.ended||t>d-.12)go(v);else nx=v;return}box.append(w);go(w);setTimeout(()=>{v.classList.remove('on');v.pause()},1000)}},120);
- const see=()=>{const on=X.vis!==false&&!document.hidden;if(on===X.on)return;X.on=on;on?X.c.play().catch(()=>{}):X.c.pause()};
- X.io=new IntersectionObserver(e=>{X.vis=e[e.length-1].isIntersecting;see()});X.io.observe(box);X.see=see}
+const vsSay2=(X,k,i)=>{const o=(vbS('hero').rows||[]).filter(r=>r&&r[1]&&(!r[2]||r[2]===vucBr())),a=o.length?o:VS_C[k].t;vsSay(a[(o.length?X.q++:i)%a.length])};
+async function vsStart(){vsStop();const box=$('#vbSc');if(!box)return;const L=vsList(),X=VS_X={a:new Set(),q:0,on:1},live=()=>VS_X===X&&box.isConnected,im=new Image();
+ box.innerHTML='<i class="pz-c"></i><i class="pz-c"></i><i class="pz-c"></i><i class="pz-c"></i><i class="pz-c"></i><i class="pz-f"></i>';vsSay2(X,L[0],0);
+ im.src=VS_IM[vucBr()];try{await im.decode()}catch{return}if(!live())return;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches,el=(c,p,h='')=>{const e=document.createElement('i');e.className=c;e.innerHTML=h;p.append(e);return e};
+ /* одно движение; пауза — тоже движение, только на месте: так всё вместе замирает, когда экран не видно */
+ const go=(e,k,ms,o={})=>{const a=e.animate(k,{duration:ms,fill:'both',...o});X.a.add(a);if(!X.on)a.pause();return a.finished.then(()=>{X.a.delete(a)})},rest=ms=>go(box,[{},{}],ms),tr=(x,y=0,z='')=>({transform:`translate(${x}px,${y}px)${z}`});
+ const mk=k=>{const c=VS_C[k],m=el('pz-m'+(c.b==null?' pz-g':''),box,'<i class="pz-s"></i>'),s=m.firstChild;m.dataset.k=k;m.style.setProperty('--w',c.w);m.style.setProperty('--h',c.h);if(c.b!=null)m.style.setProperty('--b',c.b);s.style.setProperty('--y',c.y);s.style.setProperty('--n',c.n);if(k==='jet'||k==='egg')el('pz-fl',m);if(c.b==null)el('pz-d',m);return m};
+ /* залп: вспышка, ракета уходит по направлению пакета, сзади клуб дыма */
+ const shot=(m,z)=>{const r=el('pz-r',m),R=Math.max(box.offsetWidth,700);go(r,[tr(0,0,' rotate(-27deg)'),tr(R*.89,-R*.454,' rotate(-27deg)')],1500,{easing:'cubic-bezier(.5,.1,.8,.6)'}).then(()=>r.remove(),()=>{});
+  for(let i=0;i<9;i++){const f=i<3,p=el('pz-p'+(f?' pz-b':''),m),d=(6+i*5)*z,u=Math.random()*8*z;go(p,[{...tr(0,0,' scale(.6)'),opacity:1},{...tr((f?1:-1)*d*.9,(f?-.45:.3)*d-u,' scale(1.9)'),opacity:.9,offset:.55},{...tr((f?1:-1)*d*1.1,(f?-.5:.2)*d-u*2.4,' scale(2.6)'),opacity:0}],1300+i*130,{easing:'ease-out',delay:i*35}).then(()=>p.remove(),()=>{})}
+  return go(m.firstChild,[tr(0),tr(-2*z,z*.5),tr(0)],260)};
+ try{if(still){const m=mk(L[0]),c=VS_C[L[0]];m.style.transform=`translateX(${(box.offsetWidth-m.offsetWidth)*.5}px)`;m.classList.add('pz-st');return}
+  X.io=new IntersectionObserver(e=>{X.vis=e[e.length-1].isIntersecting;X.see()});X.see=()=>{const on=X.vis!==false&&!document.hidden;if(on===X.on)return;X.on=on;box.classList.toggle('pz-off',!on);X.a.forEach(a=>on?a.play():a.pause())};X.io.observe(box);
+  for(let i=0;live();i++){const k=L[i%L.length];if(k==='egg'&&i)continue;const c=VS_C[k],m=mk(k),W=box.offsetWidth,w=m.offsetWidth,z=w/c.w,back=c.b==null&&i%2===1,A=-w-12*z,B=W+16*z,V=c.v*z,t=k=>k?' scaleX(-1)':'';
+   if(i||L.length===1)vsSay2(X,k,0);
+   if(k==='tos'){/* выехал, встал, дал три выстрела, уехал */const M=W>720?W*.53-w*.4:(W-w)*.42,f=back?W-M-w:M,a=back?B:A,b=back?A:B;await go(m,[tr(a,0,t(back)),tr(f,0,t(back))],Math.abs(f-a)/V*1250,{easing:'cubic-bezier(.3,.3,.4,1)'});m.classList.add('pz-st');await rest(500);for(let q=0;q<3;q++){shot(m,z);await rest(q<2?1050:1700);if(q===1)vsSay2(X,k,1)}m.classList.remove('pz-st');await go(m,[tr(f,0,t(back)),tr(b,0,t(back))],Math.abs(b-f)/V*1200,{easing:'cubic-bezier(.6,0,.7,.7)'})}
+   else await go(m,[tr(back?B:A,0,t(back)),tr(back?A:B,0,t(back))],(B-A)/V*1000,{easing:'linear'}).then(()=>{},x=>{throw x});
+   if(k==='egg'&&live())vsSay2(X,k,1);m.remove();await rest(600)}}catch(e){if(e&&e.name!=='AbortError')throw e}}
 /*lite*/document.addEventListener('visibilitychange',()=>{if(VS_X&&VS_X.see)VS_X.see()});
-/*lite*/document.addEventListener('click',e=>{if(!e.target.closest('[data-vsgo]'))return;VS_GO=1;$('.vh-c').textContent='Загружаю…';vsStart()});

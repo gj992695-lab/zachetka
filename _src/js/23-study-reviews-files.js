@@ -1,7 +1,7 @@
 /* ---------- отзыв: большая кнопка, форма во всплывающем окне ---------- */
 let RV_FORM='';
-const _loadRev12=loadRev;loadRev=async function(key){await _loadRev12(key);const box=$('#wkRev');if(!box)return;const f=$('form.wk-rf',box);if(!f)return;const mine=/Обновить/.test($('button',f).textContent);RV_FORM=f.outerHTML;
- f.outerHTML=`<div class="rv-cta"><button type="button" class="btn btn-o btn-xl" data-rvopen>${mine?'Изменить мой отзыв':'Оставить отзыв'}</button><span class="small muted">${mine?'Твой отзыв уже учтён в оценке.':'Несколько оценок от 1 до 5 и пара слов для тех, кто только начнёт.'}</span></div>`};
+function rvForm(box){const f=$('form.wk-rf',box);if(!f)return;const mine=/Обновить/.test($('button',f).textContent);RV_FORM=f.outerHTML;
+ f.outerHTML=`<div class="rv-cta"><button type="button" class="btn btn-o btn-xl" data-rvopen>${mine?'Изменить мой отзыв':'Оставить отзыв'}</button><span class="small muted">${mine?'Твой отзыв уже учтён в оценке.':'Несколько оценок от 1 до 5 и пара слов для тех, кто только начнёт.'}</span></div>`}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-rvopen]')||!RV_FORM)return;const o=wsOv(`<h2>Твой отзыв</h2>${RV_FORM}`);o.classList.add('rv-ov');const t=$('textarea',o);t&&t.blur()});
 {const _rv=WB.review;WB.review=async function(...a){const r=await _rv.apply(WB,a);wsOvX();setTimeout(()=>{const b=$('#wkRev');if(b&&!curWk())loadRev(b.dataset.target)},400);return r}}
 

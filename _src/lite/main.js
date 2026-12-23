@@ -38,8 +38,8 @@ function fail(e,at,box){if(e.status===401){store.set('after_to',{to:location.pat
 /* ---------- страницы ---------- */
 const topicUrl=(id,t)=>`/note/vuc-${id}?t=${encodeURIComponent(t.id)}`;
 function pgVuc(){document.title='Военная кафедра — latisha.ru';const c=store.get('vucD',null),m=$('#main');let at=0;if(!VUC_OK&&c&&vucFill(c.base)){VB_C=c.x;if(c.disc)vucApplyDisc(c.disc,false);vucSync();at=c.at||1}
- const J=()=>JSON.stringify([vbPick(vucData()),VUC.disc,VUC.facts,VUC.lesson]),show=()=>{m.innerHTML=vbPage();const b=new URLSearchParams(location.search).get('b');if(b)vbGo(b);vsStart()};if(VUC_OK)show();else m.innerHTML='<div class="wrap vl-w">Загружаю раздел…</div>';const was=VUC_OK?J():'';
- return vucFresh().then(r=>{if(!r.data||!vucFill(r.data.base))throw new Error();vucSync();vucKeep();note('');if(route.id!=='vuc')return;if(!was)show();else if(J()!==was)vbDraw();setTimeout(vlAhead,2500)}).catch(e=>{if(route.id==='vuc')fail(e,at||(VUC_OK?Date.now():0),m)})}
+ const J=()=>JSON.stringify([vbPick(vucData()),VUC.disc,VUC.facts,VUC.lesson]),show=()=>{m.innerHTML=vbPage();const b=new URLSearchParams(location.search).get('b');if(b)vbGo(b);vsStart()};if(VUC_OK)show();else{m.innerHTML=vbPage('<p class="vl-w">Загружаю раздел…</p>');$('#vbNx').textContent='Уставы, тактика, расписание и порядок занятий';vsStart()}const was=VUC_OK?J():'';
+ return vucFresh().then(r=>{if(!r.data||!vucFill(r.data.base))throw new Error();vucSync();vucKeep();note('');if(route.id!=='vuc')return;if(!was){vbDraw();const b=new URLSearchParams(location.search).get('b');if(b)vbGo(b)}else if(J()!==was)vbDraw();setTimeout(vlAhead,2500)}).catch(e=>{if(route.id==='vuc')fail(e,at||(VUC_OK?Date.now():0),m)})}
 /* дисциплина и тема: сохранённая копия сразу, свежая — следом */
 function pgDisc(id,draw){const c=vlGet(id),m=$('#main'),me=route.id;let shown='';const show=d=>{const k=JSON.stringify(d);if(k===shown)return;shown=k;draw(d)};if(!VUC_OK){const v=store.get('vucD',null);if(v&&vucFill(v.base)){VB_C=v.x;if(v.disc)vucApplyDisc(v.disc,false);vucSync()}}
  if(c)show(c.data);else m.innerHTML='<div class="wrap vl-w">Загружаю конспект…</div>';
