@@ -4,7 +4,7 @@
 .aud-l{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .aud-l li{display:flex;gap:8px;align-items:baseline;min-width:0}.aud-l b{flex:none;font-variant-numeric:tabular-nums;color:var(--ink)}.aud-l span{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .aud-tip{display:block;margin-top:auto;padding:10px 12px;border-radius:12px;background:var(--peach);font-size:13.5px;line-height:1.4;color:var(--ink-2)}
-.aud-tip b{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--orange-ink);margin-bottom:3px}
+.aud-tip b{display:block;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--orange-ink);margin-bottom:3px}
 .aud-tip+.more{margin-top:10px}
 @media(max-width:700px){.aud-tip,.aud-l{display:none}}
 /* ровные кружки очков */

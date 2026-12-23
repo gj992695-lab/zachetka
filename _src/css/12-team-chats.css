@@ -7,7 +7,7 @@
 .ws-m.me .ws-mb{border-radius:16px 16px 6px 16px}
 .ws-m.cont .ws-mb{border-top-left-radius:6px}.ws-m.me.cont .ws-mb{border-top-left-radius:16px;border-top-right-radius:6px}
 .ws-mb p{display:inline;margin:0}
-.ws-mb small{display:inline-block;float:right;margin:6px 0 -4px 10px;font-size:11.5px;line-height:1;opacity:.75}
+.ws-mb small{display:inline-block;float:right;margin:6px 0 -4px 10px;font-size:12.5px;line-height:1;opacity:.75}
 .ws-mb{display:flow-root}
 .ch-by{display:block;font-size:13px;margin-bottom:1px;color:var(--orange-ink)}
 /* медиа */
@@ -25,7 +25,7 @@
 .ch-aud{display:block;width:min(300px,100%);margin:4px 0}
 .ch-file{display:flex;align-items:center;gap:10px;padding:6px 8px;margin:2px 0;border-radius:12px;text-decoration:none;color:inherit;min-width:200px}
 .ch-file:hover{background:rgba(0,0,0,.05)}
-.ch-fi{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--orange-btn);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em}
+.ch-fi{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--orange-btn);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.02em}
 .ch-fn{display:grid;min-width:0}.ch-fn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}.ch-fn small{float:none;margin:2px 0 0;opacity:.7;font-size:12.5px}
 /* поле ввода */
 .ch-f{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)*0)}
@@ -47,7 +47,7 @@
 .ch-pi>img,.ch-pi>.ch-pvv,.ch-pi>.ch-fi{width:76px;height:76px;border-radius:12px;object-fit:cover;background:#2E2E31;color:#fff}
 .ch-pi>.ch-fi{background:var(--orange-btn);font-size:14px}
 .ch-pvv{display:grid;place-items:center;font-size:22px}
-.ch-pi small{max-width:76px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.ch-pi small{max-width:76px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
 .ch-pi.err>img,.ch-pi.err>.ch-fi{opacity:.4}
 .ch-pg{position:absolute;top:22px;left:22px;width:32px;height:32px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.3) 0);-webkit-mask:radial-gradient(circle,transparent 11px,#000 12px);mask:radial-gradient(circle,transparent 11px,#000 12px)}
 .ch-pe{position:absolute;top:24px;left:26px;width:28px;height:28px;border-radius:50%;background:#C8322C;color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center}

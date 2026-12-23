@@ -18,5 +18,5 @@ const _route10=route;route=function(){_route10();let n='',a='',pp={};try{const r
 /* на странице дисциплины военки — кто её ведёт */
 const _subjTab10=subjTab;subjTab=function(s,d,tab){const h=_subjTab10(s,d,tab);if(!s.vuc||(tab&&tab!=='over'))return h;
  const tt=vucTeachers().filter(t=>(t.subj||[]).includes(s.vid));
- return h+`<section class="card pad"><h2>Преподаватели</h2>${tt.length?`<div class="wk-tg">${tt.map((t,i)=>`<a class="wk-tc" href="/vuc"><span class="wk-ini vk-ini">${spr(i%2?'ste_vk_peekh':'lat_vk_peekh','')}</span><span><b>${esc(t.name)}</b><small class="muted">${esc([t.rank,t.post].filter(Boolean).join(', '))}</small></span></a>`).join('')}</div>`:`<p class="muted">Преподаватель не указан. Его добавляют на странице военки: «Править страницу» → «Преподаватели».</p>`}</section>`};
+ return h+`<section class="card pad"><h2>Преподаватели</h2>${tt.length?`<div class="wk-tg">${tt.map((t,i)=>`<a class="wk-tc" href="/vuc"><span class="wk-ini vk-ini">${spr(i%2?'ste_vk_peekh':'lat_vk_peekh','')}</span><span><b>${esc(t.name)}</b><small class="muted">${esc([t.rank,t.post].filter(Boolean).join(', '))}</small></span></a>`).join('')}</div>`:`<p class="muted">Преподаватель не указан. Его добавляют на странице военки: карандаш у раздела «Преподаватели».</p>`}</section>`};
 

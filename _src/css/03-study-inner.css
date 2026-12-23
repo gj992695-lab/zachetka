@@ -140,7 +140,7 @@ a.kpi:hover{box-shadow:0 0 0 2px var(--orange-btn)}
 .th-vuc .qz-b:hover:not([disabled]){border-color:#556535}
 @media (max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.mine-g,.dash2{grid-template-columns:1fr}.ct-g{grid-template-columns:1fr}.ct-prev{max-width:260px}}
 @media (max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:23px}.np2{grid-template-columns:1fr}.bs{grid-template-columns:1fr}.ce-row{grid-template-columns:minmax(0,1fr) 44px}.ce-row textarea{grid-column:1}.ce-row .ib{grid-row:1;grid-column:2}
-.mrow{grid-template-columns:minmax(0,1fr) 70px 40px}.hb{grid-template-columns:minmax(0,1fr) 80px 32px}.mass{top:64px}.jl{grid-template-columns:64px minmax(0,1fr)}.vbars{gap:5px}.vb small{font-size:10.5px}}
+.mrow{grid-template-columns:minmax(0,1fr) 70px 40px}.hb{grid-template-columns:minmax(0,1fr) 80px 32px}.mass{top:64px}.jl{grid-template-columns:64px minmax(0,1fr)}.vbars{gap:5px}.vb small{font-size:12.5px}}
 .prow>div.prow-a{display:flex;flex:none;align-items:center;gap:8px;min-width:0}
 .tform label.ck0{display:flex;align-items:center;gap:10px;font-weight:600}
 .tform label.tf-add{display:inline-flex;align-items:center;gap:6px;color:var(--orange-ink);justify-self:start}

@@ -80,7 +80,7 @@ export function mount(box, o = {}) {
     TaskList, TaskItem.configure({ nested: true }), Image.configure({ allowBase64: true }),
     Tags.configure({ onTag: o.onTag || null }),
     Placeholder.configure({
-      includeChildren: true,
+      includeChildren: true, showOnlyCurrent: false,
       placeholder: ({ node, pos, editor }) => {
         const d = editor.state.doc, first = d.firstChild;
         if (node.type.name === 'detailsSummary') return 'Вопрос или заголовок блока';

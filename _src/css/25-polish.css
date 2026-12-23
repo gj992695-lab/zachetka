@@ -1,0 +1,42 @@
+/* ===================== обход сайта глазами студента: что мешало ===================== */
+/* шапка предмета и преподавателя: «Править» рядом с кнопками, а не поверх текста */
+.wk-edb{display:inline-flex;align-items:center;gap:8px}.wk-edb svg{width:18px;height:18px}
+@media(max-width:760px){.phero .cta .btn.wk-edb{position:absolute;top:12px;right:16px;flex:none;width:44px;min-height:44px;height:44px;padding:0;justify-content:center;z-index:2}.wk-edb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* готовность, сроки и «как считается» — только в «Обзоре»: под каждой вкладкой на телефоне они повторялись */
+@media(max-width:900px){.subj[data-t]:not([data-t=over])>.side{display:none}}
+/* каталог: фильтры в две колонки, «Добавить» в одной строке с «Найдено» */
+.flv-w{position:relative;max-width:none;margin:0}.res{margin-top:6px}.res .wk-add{order:2;margin-left:auto}.res #cnt{order:0}.res #reset{order:1}
+@media(min-width:1081px){.filters.f3{grid-template-columns:minmax(0,1.6fr) auto minmax(0,1.3fr) minmax(0,1fr)}}
+@media(max-width:760px){.filters,.filters.f3{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.filters .wide{grid-column:1/-1!important}.filters.f3>.wide:nth-child(3){grid-column:auto!important}.ct .flv-w{margin:0;width:auto;min-width:0}.fbtn{justify-self:start}.res{min-height:46px;margin-top:2px}}
+/* карточка без оценок и конспектов: нули не показываем */
+.gc-st.z{display:none}
+@media(max-width:760px){.tc .tc-resp{max-width:none;overflow:visible;font-size:12px;letter-spacing:0;padding:3px 8px}}
+/* кабинет на телефоне: круг аватара не закрывает имя */
+@media(max-width:1000px){.phead.mp-m{padding-top:58px!important}}
+.cb-h.cb-sub{min-height:0;margin-bottom:10px}.cb-h.cb-sub~.sec{margin-top:18px}.cb-h.cb-sub~.sec:first-of-type{margin-top:0}
+/* плитки кабинета на компьютере: без одинокой плитки в последней строке */
+@media(min-width:1101px){.ow-tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
+@media(min-width:1101px) and (max-width:1560px){.ow-tile small{display:none}}
+/* сроки из Moodle: шаги с номерами */
+.md-how{list-style:decimal;margin:10px 0;padding-left:24px;display:grid;gap:8px;line-height:1.4}.md-how li::marker{font-weight:600;color:var(--orange-ink)}.md p a,.md p .link{display:inline;min-height:0;padding:0}
+/* проект */
+.ws-actm{display:block}@media(min-width:761px){.ws-actm{position:relative}}.ws-actm>summary{list-style:none;min-width:44px;font-size:20px;line-height:1;justify-content:center}.ws-actm>summary::-webkit-details-marker{display:none}.ws-actl{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:6px;min-width:220px;padding:10px;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+@media(max-width:760px){.cr-x{display:none}.ws-tabs .tab[data-wstab=board]{order:1!important}.ws-tabs .tab[data-wstab=chat]{order:2!important}.ws-tabs .tab[data-wstab=gantt]{order:3}.ws-tabs .tab[data-wstab=docs]{order:4!important}.ws-tabs .tab[data-wstab=notes]{order:5}.ws-tabs .tab[data-wstab=info]{order:6}
+ /* короткие формы: плашка с кнопками внизу формы, а не поверх полей */.wk-nw .wk-savebar{position:static;box-shadow:none;padding:0;background:none}}
+/* главная */
+.card p+.btn,.card p+a.btn,.card p+button.btn{margin-top:12px}.hr-c b{color:var(--orange-ink)}.hr-c p{margin:4px 0 0}
+@media(max-width:760px){.dark-cat{top:-58px!important}.hp-dl .pg-h{flex-wrap:nowrap}.hp-dl .pg-h h2{font-size:21px;white-space:nowrap}.tr-li{grid-template-columns:minmax(0,1fr) auto}.tr-li .btn{justify-self:end}}
+.mn-bar .nb-st.on{color:#2E8B57}
+/* мелкий текст и маленькие кнопки */
+.sc2-hr span,.sc2-tm span{font-size:12.5px}summary{min-height:40px}.wk-how>summary,.pt-how>summary{display:flex;align-items:center;min-height:44px}
+/* планшет и телефон боком */
+@media(min-width:761px){.ws-h{flex-wrap:nowrap}.ws-h>div:first-child{min-width:0}}
+@media(min-width:701px) and (max-width:800px){.ws-board{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+@media(max-width:1000px){.cn-row{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px}.cn-row .tab{flex:none}.tabsbar .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabsbar .wrap::-webkit-scrollbar{display:none}.tabsbar .tab{flex:none}}
+@media(min-width:761px) and (max-width:1000px){.wk-edb{padding-inline:15px}.wk-edb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ /* поле ввода чата было под нижним меню */.cabnav~.mg{height:calc(100dvh - 64px - 76px - 78px);min-height:340px}
+ .nb-bar .ow-ib{display:inline-grid;place-items:center;width:42px;height:42px;border:0;border-radius:10px;background:none;color:var(--ink-2)}}
+@media(pointer:coarse){.nb-ed .nb-dsk,.nb-ed .nb-insb,.nb-tools button{min-width:40px;min-height:40px}}
+@media(max-height:480px) and (orientation:landscape) and (max-width:1000px){.hdr{position:relative}.bbar a,.bbar button{flex-direction:row;gap:7px;min-height:42px}.bbar svg{width:20px;height:20px}.cabnav~.mg{height:calc(100dvh - 52px)}}
+/* короткая страница: подвал прижат к низу экрана */
+body.up:not(.mb-pg):not(.mg-pg){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}body.up:not(.mb-pg):not(.mg-pg)>#main{flex:1 0 auto;width:100%}

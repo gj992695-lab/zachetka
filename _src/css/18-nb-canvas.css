@@ -95,7 +95,7 @@
 .cv-tpls button{display:flex;align-items:center;gap:12px;width:200px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;transition:transform .12s,box-shadow .12s}
 .cv-tpls button:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(60,30,10,.12)}.cv-tpls .ow-ic{width:38px;height:38px;border-radius:10px}.cv-tpls span{display:flex;flex-direction:column;gap:2px}.cv-tpls b{font:600 15.5px/1.2 var(--font)}.cv-tpls small{font-size:12.5px;color:var(--ink-2)}
 .cv-help{width:min(620px,100%)}.cv-hl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;overflow:auto}.cv-hl kbd{font:500 13px/1.3 var(--font);padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:rgba(49,49,53,.04)}.cv-hl span{font-size:14px}
-@media (max-width:700px){.cv-add{left:8px;right:8px;transform:none;justify-content:space-between;bottom:8px;gap:0}.cv-add button{flex-direction:column;gap:3px;height:56px;padding:4px 2px;flex:1;font-size:11px}.cv-add .ow-ic{width:24px;height:24px}.cv-tt{font-size:22px}.cv-zoom{right:8px;top:8px}.cv-zoom [data-z="undo"],.cv-zoom [data-z="redo"],.cv-zoom .cv-zs:first-of-type{display:none}.cv-tpls button{width:100%}}
+@media (max-width:700px){.cv-add{left:8px;right:8px;transform:none;justify-content:space-between;bottom:8px;gap:0}.cv-add button{flex-direction:column;gap:3px;height:56px;padding:4px 2px;flex:1;font-size:12.5px}.cv-add .ow-ic{width:24px;height:24px}.cv-tt{font-size:22px}.cv-zoom{right:8px;top:8px}.cv-zoom [data-z="undo"],.cv-zoom [data-z="redo"],.cv-zoom .cv-zs:first-of-type{display:none}.cv-tpls button{width:100%}}
 .nb-tools .nb-who{display:none!important}
 @media (max-width:700px){.nb-bar{flex-wrap:wrap}.nb-bar .nb-fsel{flex:1 1 100%;order:-1}.nb-bar .sp{display:none}.nb-bar .nb-st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.cv-view{height:calc(100dvh - 400px);min-height:360px}}
 /* пиксельные иконки в блокноте */
@@ -103,7 +103,7 @@
 .nb-tools button:has(.px),.nb-bub button:has(.px){display:inline-grid;place-items:center}
 .nb-popi i .px{width:15px;height:15px;color:#B84E1A}
 .nb-insm button span .px{color:var(--ink-2)}
-.nb-co::before{text-transform:uppercase;letter-spacing:.05em;font-size:11.5px}
+.nb-co::before{text-transform:uppercase;letter-spacing:.05em;font-size:12.5px}
 .nb-fmt{display:inline-grid;place-items:center;min-width:30px;height:20px;padding:0 4px;margin-right:2px;border-radius:5px;color:#fff;font:700 10px/1 var(--font);letter-spacing:.03em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .nb-fmt-pdf{background:#D9534F}.nb-fmt-doc{background:#3E7FD6}.nb-fmt-md{background:#313135}
 .nb-ki{width:14px;height:14px;color:#3F8E86;flex:none}.nb-ks{display:inline-grid;color:var(--ink-2)}.nb-ks .px{width:13px;height:13px}

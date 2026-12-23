@@ -65,7 +65,7 @@ body.sc2-selecting,body.sc2-selecting *{user-select:none;cursor:ns-resize!import
 .sc2-qs{font:inherit;font-size:14px;padding:9px 12px;border:1.5px solid #EF7E44;border-radius:11px;outline:0}
 .sc2-ql{display:grid;gap:4px;max-height:240px;overflow:auto}
 .sc2-qi{display:flex;align-items:center;gap:9px;text-align:left;border:0;background:#FBF6F2;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#313135}
-.sc2-qi i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}.sc2-qi span{flex:1}.sc2-qi em{font-style:normal;font-size:11px;color:#8a7d76}
+.sc2-qi i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}.sc2-qi span{flex:1}.sc2-qi em{font-style:normal;font-size:12.5px;color:#8a7d76}
 .sc2-qi:hover,.sc2-qi:focus-visible{background:color-mix(in srgb,var(--c) 18%,#fff);outline:0}
 .sc2-qi.own{background:#fff;border:1.5px dashed var(--c)}
 .sc2-qm{border:0;background:none;font:inherit;font-size:13px;color:#B84E1A;font-weight:700;cursor:pointer;text-align:left;padding:2px}

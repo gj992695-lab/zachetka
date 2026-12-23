@@ -32,7 +32,7 @@
 .tr-card>div{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:6px;padding:20px;text-align:center;border-radius:18px;background:#fff;box-shadow:0 2px 10px rgba(49,49,53,.1);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .tr-card p{margin:0;font-size:19px;font-weight:700;line-height:1.35}
 .tr-card .tr-cb p{font-weight:500;font-size:16.5px}
-.tr-card small{text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;color:var(--ink-2)}
+.tr-card small{text-transform:uppercase;letter-spacing:.06em;font-size:12.5px;color:var(--ink-2)}
 .tr-cb{transform:rotateY(180deg);background:#FFF4EC!important}
 .tr-card.flip .tr-cf{transform:rotateY(-180deg)}.tr-card.flip .tr-cb{transform:rotateY(0)}
 .tr-card:focus-visible>div{box-shadow:0 0 0 3px var(--orange-btn)}

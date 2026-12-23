@@ -78,7 +78,7 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=datetime-local]::
 /* плашка тега — лентой сверху, не обрезается и не накрывает имя */
 .tc .tc-resp{top:0;border-top:0;border-radius:0 0 9px 9px;padding:4px 14px;max-width:calc(100% - 36px);overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .tc.resp .tc-in,.tc.tagged .tc-in{padding-top:24px}
-@media(max-width:760px){.tc .tc-resp{left:50%;right:auto;transform:translateX(-50%);font-size:11px;letter-spacing:.3px;padding:3px 9px;border-radius:0 0 8px 8px;max-width:calc(100% - 20px)}.tc.resp .tc-in,.tc.tagged .tc-in{padding-top:22px}}
+@media(max-width:760px){.tc .tc-resp{left:50%;right:auto;transform:translateX(-50%);font-size:12.5px;letter-spacing:.3px;padding:3px 9px;border-radius:0 0 8px 8px;max-width:calc(100% - 20px)}.tc.resp .tc-in,.tc.tagged .tc-in{padding-top:22px}}
 
 /* --- правки вёрстки по итогам аудита --- */
 .tag .pi,.mp-tag .pi,.sc2-star .pi{margin-right:4px}.ws-mem .pi{margin-left:4px}

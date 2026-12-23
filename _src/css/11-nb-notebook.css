@@ -173,7 +173,7 @@ body.ow-lc .ow-l,body.ow-rc .ow-r{visibility:hidden;overflow:hidden;padding:0;bo
 /* меню по правой кнопке */
 .nb-ctx{position:absolute;z-index:45;width:250px;max-height:70vh;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 14px 34px rgba(49,49,53,.18)}
 .nb-ctx[hidden]{display:none}
-.nb-ctx p{margin:6px 8px 3px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.nb-ctx p{margin:6px 8px 3px;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
 .nb-ctx hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
 .nb-ctx>button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:7px 9px;border-radius:8px;font:400 14.5px/1.2 var(--font);color:var(--ink);cursor:pointer}
 .nb-ctx>button:hover,.nb-ctx>button:focus-visible{background:color-mix(in srgb,var(--orange) 12%,transparent)}
