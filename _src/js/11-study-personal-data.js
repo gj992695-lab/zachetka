@@ -56,7 +56,7 @@ function subjTeachers(id){const pg=WCAT.pages['subject:'+id];return pg&&pg.teach
 function teachSubjects(tid){return SUBJECTS.filter(s=>subjTeachers(s.id).includes(tid))}
 S.sDiff=new Proxy({},{get:(o,id)=>typeof id!=='string'?undefined:{lv:WLV[id]||0,note:''},set:()=>true,has:()=>true});
 function wApplyCatalog(){WLV={};SUBJECTS.forEach(s=>{const pg=WCAT.pages['subject:'+s.id];WLV[s.id]=lvFromScore(subjScore(s.id));s.topics=pg?(pg.topics||[]).map(t=>[t,'']):[];if(pg&&pg.title)s.wTitle=pg.title;const rt=WCAT.ratings['subject:'+s.id];S.reviews[s.id]=rt?Array(rt.n).fill({}):[]});
- TEACH.forEach(t=>{t.lv=lvFromScore(teachScore(t.id));const rt=WCAT.ratings['teacher:'+t.id];t.stars=rt&&rt.n?rt.avg.stars:0;t.nrev=rt?rt.n:0})}
+ TEACH.forEach(t=>{t.lv=lvFromScore(teachScore(t.id));const rt=tAdm(t.id)?null:WCAT.ratings['teacher:'+t.id];t.stars=rt&&rt.n?rt.avg.stars:0;t.nrev=rt?rt.n:0})}
 /* каталог (оценки, темы) кешируется: пока сервер перезапускается, оценки не пропадают; при сбое — повтор */
 {const c=store.get('wcat',null);if(c&&c.pages&&c.ratings){WCAT=c;queueMicrotask(()=>{try{wApplyCatalog()}catch{}})}}
 let wCatTry=0;
