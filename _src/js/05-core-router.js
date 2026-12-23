@@ -21,7 +21,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.note!==undefined){pById(pv.id).notes[+t.dataset.note].t=t.value;save()}
  if(t.dataset.step!==undefined){const d=S.course[curS.id]||(S.course[curS.id]=[]);d[+t.dataset.step]=t.checked;store.set('course',S.course);tabSet('course')}
 });
-document.addEventListener('input',e=>{const t=e.target;if($('#frows')){if(t.id==='q'){fc.q=t.value;fc.n=12;fcDraw()}if(t.id==='fd'){fc.d=t.value;fc.n=12;fcDraw()}}if(!$('#rows'))return;if(t.id==='fdf'){cat.diff=t.value;cat.n=12;catDraw()}if(t.id==='q'){cat.q=t.value;cat.n=12;catDraw()}if(t.id==='fs'){cat.sem=t.value;cat.n=12;catDraw()}if(t.id==='fc'){cat.ctrl=t.value;cat.n=12;catDraw()}});
+document.addEventListener('input',e=>{const t=e.target;if($('#frows')){if(t.id==='q'){fc.q=t.value;fc.n=12;fcDraw()}if(t.id==='fd'){fc.d=t.value;fc.n=12;fcDraw()}}if(!$('#rows'))return;if(t.id==='fdf'){cat.diff=t.value;cat.n=12;catDraw()}if(t.id==='fso'){cat.ord=t.value;cat.n=12;catDraw()}if(t.id==='q'){cat.q=t.value;cat.n=12;catDraw()}if(t.id==='fs'){cat.sem=t.value;cat.n=12;catDraw()}if(t.id==='fc'){cat.ctrl=t.value;cat.n=12;catDraw()}});
 document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
  if(f.id==='newP'){const n=f.n.value.trim();if(!n){f.n.focus();toast('Напиши название проекта');return}const x=addProject(n,'');if(x)LOC.hash='/project/'+x.id}
  if(f.id==='addT'){const v=f.t.value.trim();if(!v)return;const x=pById(pv.id);x.tasks.push(mk(v,0,pv.as,0,7));save();pDraw();$('#addT input').focus()}

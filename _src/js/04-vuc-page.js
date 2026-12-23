@@ -53,7 +53,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  if(b=q('.seg button[data-c]')){cat.course=b.dataset.c;cat.n=12;store.set('catCourse',cat.course);catDraw()}
  if(q('#more')){if($('#frows')){fc.n+=12;fcDraw()}else{cat.n+=12;catDraw()}}
  if(q('#reset')&&$('#frows')){fc.q=fc.d=fc.c='';fc.n=12;$('#q').value='';$('#fd').value='';fcDraw()}
- else if(q('#reset')){cat.q=cat.course=cat.sem=cat.ctrl=cat.diff='';cat.n=12;store.set('catCourse','');$('#q').value='';$('#fs').value='';$('#fc').value='';$('#fdf').value='';catDraw()}
+ else if(q('#reset')){cat.q=cat.course=cat.sem=cat.ctrl=cat.diff=cat.ord='';cat.n=12;store.set('catCourse','');$('#q').value='';$('#fs').value='';$('#fc').value='';$('#fdf').value='';$('#fso').value='';catDraw()}
  if(b=q('[data-tab]'))tabSet(b.dataset.tab);
  if(b=q('[data-tabgo]'))tabSet(b.dataset.tabgo);
  if(b=q('[data-fav]')){const id=b.dataset.fav,i=S.fav.indexOf(id);if(i<0)S.fav.push(id);else S.fav.splice(i,1);store.set('fav',S.fav);b.textContent=favLabel(id);toast(i<0?'Добавлено в «Мои предметы»':'Убрано из «Моих предметов»')}

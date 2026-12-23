@@ -1,0 +1,15 @@
+
+/* ===================== сложность в процентах ===================== */
+.df{display:inline-flex;align-items:center;gap:12px;max-width:100%;margin:12px 0 0;padding:6px 20px 6px 6px;border:0;border-radius:99px;background:rgba(18,14,26,.42);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.26);color:#fff;font:600 18px/1.2 var(--font);text-align:left;cursor:pointer;transition:background-color .18s}.df:hover{background:rgba(18,14,26,.6)}.df:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.df small{display:block;margin-top:2px;font-size:14.5px;font-weight:400;line-height:1.25;color:rgba(255,255,255,.88)}
+.df-r{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:18px;letter-spacing:-.02em;background:radial-gradient(closest-side,#1d1826 0 78%,transparent 79%),conic-gradient(var(--c,#8c8794) calc(var(--p,0)*1%),rgba(255,255,255,.22) calc(var(--p,0)*1%))}
+.phero .df+.tags{margin-top:12px}
+.gc-p{font-size:19px!important}.tc-top .tc-pts{width:46px;height:46px;font-size:14.5px}
+/* разбор расчёта */
+.dfc{display:grid;gap:2px}.dfc h3{margin:14px 0 2px;font-size:16.5px}.dfc p{margin:10px 0 0}
+.dfc-s{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:12px 0 10px}.dfc-s i{height:12px}.dfc-s i:first-child{border-radius:8px 0 0 8px}.dfc-s i:nth-child(5){border-radius:0 8px 8px 0}.dfc-s b{position:absolute;top:-5px;width:8px;height:22px;margin-left:-4px;border-radius:5px;background:#2F2F33;box-shadow:0 0 0 2.5px #fff}
+.dfc-l{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;color:var(--ink-2)}.dfc-l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.dfc-r{display:grid;grid-template-columns:minmax(0,1fr) 84px 46px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);line-height:1.3}.dfc-r small,.dfc-t small{display:block;font-size:14px;color:var(--ink-2);font-weight:400}.dfc-r i{height:8px;border-radius:5px;background:linear-gradient(var(--c),var(--c)) 0/var(--w) 100% no-repeat,#ECE6E1}.dfc-r b{text-align:right;font-variant-numeric:tabular-nums}
+.dfc-t{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--peach);font-weight:600;font-size:18px}.dfc-t b{font-size:28px;letter-spacing:-.02em}
+@media(max-width:720px){.df{width:100%;font-size:19px;padding-right:14px}.df-r{width:64px;height:64px;font-size:20px}.df small{font-size:15px}}
+@media(min-width:1081px){.filters:not(.f2,.f3):has(#fso){grid-template-columns:minmax(0,1.5fr) auto repeat(4,minmax(0,1fr))}}

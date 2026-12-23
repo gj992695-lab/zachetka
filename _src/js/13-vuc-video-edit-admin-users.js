@@ -1,4 +1,4 @@
-/* ===== первый экран военки: сцена рисуется на canvas (_src/scene/vuc.js, грузится отдельно) ===== */
+/* ===== первый экран военки: ролики грузятся отдельно, см. 39-vuc-branch.js ===== */
 /* род войск: РХБЗ по умолчанию, выбор помнит браузер */
 function vucBr(){return store.get('vucBr','rhbz')==='vks'?'vks':'rhbz'}
 const vucCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData);

@@ -38,7 +38,7 @@ function fail(e,at,box){if(e.status===401){store.set('after_to',{to:location.pat
 /* ---------- страницы ---------- */
 const topicUrl=(id,t)=>`/note/vuc-${id}?t=${encodeURIComponent(t.id)}`;
 function pgVuc(){document.title='Военная кафедра — latisha.ru';const c=store.get('vucD',null),m=$('#main');let at=0;if(!VUC_OK&&c&&vucFill(c.base)){VB_C=c.x;if(c.disc)vucApplyDisc(c.disc,false);vucSync();at=c.at||1}
- const J=()=>JSON.stringify([vbPick(vucData()),VUC.disc,VUC.facts,VUC.lesson]),show=()=>{m.innerHTML=vbPage();if(store.get('adminSess',0))$('#vbBox').insertAdjacentHTML('beforebegin','<p class="vl-ad"><a class="btn btn-oo btn-sm" href="/vuc?full=1">Скрыть или переставить разделы</a></p>');const b=new URLSearchParams(location.search).get('b');if(b)vbGo(b);vsStart()};if(VUC_OK)show();else m.innerHTML='<div class="wrap vl-w">Загружаю раздел…</div>';const was=VUC_OK?J():'';
+ const J=()=>JSON.stringify([vbPick(vucData()),VUC.disc,VUC.facts,VUC.lesson]),show=()=>{m.innerHTML=vbPage();const b=new URLSearchParams(location.search).get('b');if(b)vbGo(b);vsStart()};if(VUC_OK)show();else m.innerHTML='<div class="wrap vl-w">Загружаю раздел…</div>';const was=VUC_OK?J():'';
  return vucFresh().then(r=>{if(!r.data||!vucFill(r.data.base))throw new Error();vucSync();vucKeep();note('');if(route.id!=='vuc')return;if(!was)show();else if(J()!==was)vbDraw();setTimeout(vlAhead,2500)}).catch(e=>{if(route.id==='vuc')fail(e,at||(VUC_OK?Date.now():0),m)})}
 /* дисциплина и тема: сохранённая копия сразу, свежая — следом */
 function pgDisc(id,draw){const c=vlGet(id),m=$('#main'),me=route.id;let shown='';const show=d=>{const k=JSON.stringify(d);if(k===shown)return;shown=k;draw(d)};if(!VUC_OK){const v=store.get('vucD',null);if(v&&vucFill(v.base)){VB_C=v.x;if(v.disc)vucApplyDisc(v.disc,false);vucSync()}}
@@ -62,7 +62,7 @@ function pgNote(id,tid){return pgDisc(id,d=>{const T=d.topics,i=T.findIndex(t=>S
 const LITE_RE=/^\/(vuc\/?$|(?:subject|note)\/vuc-[a-z0-9_-]+\/?$)/,inLite=u=>u.origin===location.origin&&LITE_RE.test(u.pathname)&&!/[?&](edit|full|tab)=/.test(u.search);
 const POS={};
 function route(back){const p=location.pathname.replace(/\/$/,''),q=new URLSearchParams(location.search);menu(false);note('');let r;route.id=p==='/vuc'?'vuc':p+'?'+(q.get('t')||'');const m=p.match(/^\/(subject|note)\/vuc-(.+)$/);
- if(!m)r=pgVuc();else{if(window.VSC)VSC.stop();r=m[1]==='note'?pgNote(m[2],q.get('t')||''):pgSubj(m[2])}vbSet();const y=back?POS[location.href]||0:0;if(!q.get('b')||back)scrollTo(0,y);if(back&&y)r.then(()=>{if(Math.abs(scrollY-y)>4&&scrollY<y)scrollTo(0,y)});return r}
+ if(!m)r=pgVuc();else{vsStop();r=m[1]==='note'?pgNote(m[2],q.get('t')||''):pgSubj(m[2])}vbSet();const y=back?POS[location.href]||0:0;if(!q.get('b')||back)scrollTo(0,y);if(back&&y)r.then(()=>{if(Math.abs(scrollY-y)>4&&scrollY<y)scrollTo(0,y)});return r}
 try{history.scrollRestoration='manual'}catch{}
 let href=location.href;
 addEventListener('scroll',()=>{POS[href]=scrollY},{passive:true});

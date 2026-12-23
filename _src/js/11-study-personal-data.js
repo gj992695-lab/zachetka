@@ -52,12 +52,6 @@ S.reviews={};
 const W_DEF_TEACH={};TEACH.forEach(t=>(t.disc||[]).forEach(dn=>{const s=SUBJECTS.find(x=>norm(x.name)===norm(dn));if(s)(W_DEF_TEACH[s.id]=W_DEF_TEACH[s.id]||[]).push(t.id)}));
 let WCAT={pages:{},ratings:{}},WLV={},WTLV={};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function lvFromScore(x){return x==null?0:x>=4.2?5:x>=3.4?4:x>=2.6?3:x>=1.8?2:1}
-/* один отзыв не должен сразу давать крайний уровень: тянем к середине, пока отзывов мало */
-const wShrink=(R,n)=>(n*R+2*3)/(n+2);
-function bdScore(bd,pass){bd=bd||[];const tot=bd.reduce((a,r)=>a+(+r.weight||0),0);if(!tot&&!pass)return null;const ex=bd.filter(r=>/экзам|зач[её]т|итог/i.test(r.name)).reduce((a,r)=>a+(+r.weight||0),0),E=tot?ex/tot:0.5,P=pass?clamp((pass-40)/40,0,1):0.5;return 1+4*clamp(0.6*E+0.4*P,0,1)}
-function subjScore(id){const pg=WCAT.pages['subject:'+id]||{},rt=WCAT.ratings['subject:'+id],B=bdScore(pg.breakdown,pg.pass),R=rt&&rt.n?wShrink(0.45*(rt.avg.difficulty||3)+0.25*(rt.avg.workload||3)+0.30*(rt.avg.exam||rt.avg.difficulty||3),rt.n):null;return R!=null&&B!=null?0.65*R+0.35*B:R!=null?R:B}
-function teachScore(tid){const rt=WCAT.ratings['teacher:'+tid],R=rt&&rt.n?wShrink(rt.avg.fair?0.4*(rt.avg.strictness||3)+0.4*(rt.avg.difficulty||3)+0.2*(6-rt.avg.fair):((rt.avg.strictness||3)+(rt.avg.difficulty||3))/2,rt.n):null;const subs=teachSubjects(tid).map(s=>subjScore(s.id)).filter(x=>x!=null),C=subs.length?subs.reduce((a,b)=>a+b,0)/subs.length:null;return R!=null&&C!=null?0.7*R+0.3*C:R!=null?R:C}
 function subjTeachers(id){const pg=WCAT.pages['subject:'+id];return pg&&pg.teachers?pg.teachers:(W_DEF_TEACH[id]||[])}
 function teachSubjects(tid){return SUBJECTS.filter(s=>subjTeachers(s.id).includes(tid))}
 S.sDiff=new Proxy({},{get:(o,id)=>typeof id!=='string'?undefined:{lv:WLV[id]||0,note:''},set:()=>true,has:()=>true});

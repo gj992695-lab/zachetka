@@ -1,7 +1,6 @@
 /* Сборка сайта. Запускает _src/build.sh.
    Полная версия режется на куски app1…app5 (.js) и app1…app3 (.css): после правки человек качает заново только изменившийся кусок.
      Куски выполняются по порядку номеров и делят одну область имён, поэтому порядок частей в _src/js важен.
-   Сцена военки (_src/scene/vuc.js) — отдельный файл, его грузит сама страница военки.
    Лёгкая версия военки (vl.*.js, vl.*.css) собирается из тех же частей: _src/lite/pick.mjs берёт только нужные объявления и правила.
    Шапка всех HTML-страниц (шрифт, ранние запросы, список файлов) пишется отсюда — руками её не правим. */
 import fs from 'fs';import path from 'path';import {execFileSync} from 'child_process';import {createHash} from 'crypto';import {pick,purge,touch} from './lite/pick.mjs';
@@ -15,18 +14,16 @@ function out(name,ext,buf){const f=`${name}.${sha(buf)}.${ext}`;fs.writeFileSync
 function js(name,src,o=[]){const a=`${T}/${name}.in.js`,b=`${T}/${name}.js`;fs.writeFileSync(a,src);run('terser',[a,'-c','passes=2,keep_fargs=true','-m','--ecma','2020',...o,'-o',b]);return rd(b)}
 function css(name,src){const a=`${T}/${name}.in.css`,b=`${T}/${name}.css`;fs.writeFileSync(a,touch(src));run('lightningcss',['--minify',a,'-o',b]);return rd(b)}
 
-/* сцена военки: её имя вписываем в код страницы */
-const scene=out('scene','js',js('scene',rd('_src/scene/vuc.js'),['--toplevel']));
-const part=f=>rd('_src/js/'+f).replace('/scene.000000.js',scene);
+const part=f=>rd('_src/js/'+f);
 const A=JS.map(([a,b],i)=>out('app'+(i+1),'js',js('app'+(i+1),jsF.filter(f=>num(f)>=a&&num(f)<=b).map(part).join(''))));
 const C=CSS.map(([a,b],i)=>out('app'+(i+1),'css',css('app'+(i+1),cssF.filter(f=>num(f)>=a&&num(f)<=b).map(f=>rd('_src/css/'+f)).join(''))));
 
 /* лёгкая военка */
 const main=rd('_src/lite/main.js'),KEEP=JSON.parse(rd('_src/lite/keep.json')),liteSrc=pick(jsF.map(part).join(''),main,KEEP);
-const LJ=js('vl',liteSrc,['--toplevel']),liteCss=purge(cssF.map(f=>rd('_src/css/'+f)).join('')+rd('_src/lite/lite.css'),LJ+rd('_src/lite/keep.json')+rd('_src/scene/vuc.js'));
+const LJ=js('vl',liteSrc,['--toplevel']),liteCss=purge(cssF.map(f=>rd('_src/css/'+f)).join('')+rd('_src/lite/lite.css'),LJ+rd('_src/lite/keep.json'));
 const L=[out('vl','js',LJ),out('vl','css',css('vl',liteCss))];
 
-const V=sha([...A,...C,scene,...L].join('|'));
+const V=sha([...A,...C,...L].join('|'));
 /* ---------- шапка страниц ---------- */
 const FONT='/fonts/'+fs.readdirSync('fonts').find(f=>/^jost\.\w+\.woff2$/.test(f));
 const EARLY=`<script>try{(function(){var g=function(k){try{return JSON.parse(localStorage.getItem("latisha_"+k)||"null")||""}catch(e){return ""}},B=g("apiBase")||"https://api.latisha.ru",L=g("apiTok"),T=g("apiSess")?"cookie":(/^[0-9a-f]{48}$/.test(L)?L:"");window.__EH=fetch(B+"/api/health").then(function(r){return r.ok?r.json().then(function(j){return{ok:1,j:j}}):{ok:0}}).catch(function(){return null});if(T)window.__EM=fetch(B+"/api/me",{credentials:"include",headers:T==="cookie"?{"x-lt":"1"}:{"x-lt":"1",authorization:"Bearer "+T}}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j,t:T}},function(){return{s:r.status,t:T}})}).catch(function(){return null})})()}catch(e){}</script>`;
@@ -50,4 +47,4 @@ fs.writeFileSync('version.json',JSON.stringify({v:V,m:APP_M})+'\n');
 /* убрать старые сборки */
 for(const f of fs.readdirSync('.'))if(/^(app\d?|scene|vl)\.[0-9a-f]{6}\.(js|css)$/.test(f)&&!live.has(f))fs.rmSync(f);
 const kb=f=>(execFileSync('gzip',['-9c','.'+f]).length/1024).toFixed(1);
-console.log('версия',V,'\nполная:',[...A,...C].map(f=>f.slice(1,5)+f.slice(-3)+' '+kb(f)).join(', '),'\nсцена:',kb(scene),'\nлёгкая военка:',L.map(f=>f.slice(-3)+' '+kb(f)).join(', '),'КБ (gzip)');
+console.log('версия',V,'\nполная:',[...A,...C].map(f=>f.slice(1,5)+f.slice(-3)+' '+kb(f)).join(', '),'\nлёгкая военка:',L.map(f=>f.slice(-3)+' '+kb(f)).join(', '),'КБ (gzip)');

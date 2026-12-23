@@ -50,7 +50,7 @@ const TIPS=[
  ['gen','Рублями из «Моего вклада» можно поделиться с другом.',0],
  ['gen','Отмечай темы «Прочитал»: прогресс по предмету виден в «Моих предметах».',350],
  ['gen','Добавь предмет в «Мои предметы», и главная будет показывать его сроки.',0],
- ['gen','Отзыв о преподавателе меняет его очки сложности. Оценивай строгость и сложность сдачи по делу.',0],
+ ['gen','Отзыв о преподавателе меняет процент сложности и у него, и у предмета. Оценивай строгость и сложность сдачи по делу.',0],
  ['gen','Отзыв можно оставить анонимно: имя увидит только администратор.',0],
  ['gen','Нажми на ник автора отзыва — откроется его профиль и кнопка «Написать».',0],
  ['gen','Анонсы школы собираются из трёх каналов, повторы склеены в одну карточку.',0],
@@ -92,8 +92,4 @@ const _RHome10=R.home;R.home=(...a)=>{const v=_RHome10(...a);if(!homePro()||!v.h
  {const all=TIPS.filter(tipOk),n=tipSlot(),tip=all.length?all[(n*7)%all.length][1]:'',TS=['lat_wave','ste_wave','lat_read','ste_t3','lat_laptop','ste_coin','lat_heart','ste_heart','lat_grad','ste_crown'];if(tip)aud.insertAdjacentHTML('afterend',`<aside class="tipbar" aria-label="Совет">${spr(TS[n%TS.length],'')}<span class="tipbar-k">Совет</span><p>${esc(tip)}</p></aside>`)}
  v.html=tpl.innerHTML;return v};
 
-/* ---------- кружок очков сложности: цвет уровня, ровный круг ---------- */
-const lvColor=sc=>{const l=lvl(lvFromScore(sc));return l?l.c2:'#6F6A64'};
-const _fcDraw10=fcDraw;fcDraw=function(){_fcDraw10();$$('#frows .tc[data-tinfo]').forEach(c=>{const b=$('.tc-pts',c);if(b)b.style.background=lvColor(teachScore(c.dataset.tinfo))})};
-const _teachRead10=teachRead;teachRead=function(id,pg){const h=_teachRead10(id,pg),sc=teachScore(id);return sc?h.replace('<span class="pt-n ',`<span style="background:${lvColor(sc)}" class="pt-n `):h};
 

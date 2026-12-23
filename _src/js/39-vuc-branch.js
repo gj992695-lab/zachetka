@@ -18,16 +18,42 @@ function vbSet(){const c=document.body.classList,on=c.contains('th-vuc')&&vucBr(
 /* переключение: новая тема раскрывается кругом от кнопки, как смена светлой и тёмной */
 /*lite*/document.addEventListener('click',e=>{const b=e.target.closest('.vk-sw');if(!b||b.dataset.w)return;const r=b.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2,go=()=>{if(b._go)return;b._go=1;store.set('vucBr',vucBr()==='vks'?'rhbz':'vks');b.setAttribute('aria-checked',String(vucBr()==='vks'));vbSet();vsStart()};b._go=0;
  if(noMotion||!document.startViewTransition){go();return}b.dataset.w=1;const h=document.documentElement;h.classList.add('vb-go');const t=document.startViewTransition(go);/* кадры не рисуются (вкладка в фоне) — меняем без анимации */setTimeout(()=>{if(!b._go){go();t.skipTransition();h.classList.remove('vb-go');delete b.dataset.w}},500);t.ready.then(()=>{const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));h.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:620,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{});t.finished.finally(()=>{h.classList.remove('vb-go');delete b.dataset.w})});
-/* ---------- сцена на первом экране: отдельный файл, грузится последним ----------
-   На слабом интернете её не качаем: рисуем спокойную картинку из того, что уже есть. Если сцена уже лежит в памяти телефона — играем без сети. */
-const VS_JS='/scene.000000.js';
-let VS_P=null,VS_N=0,VS_GO=0;
+/* ---------- ролики на первом экране ----------
+   Сначала текст и коты, потом неподвижный кадр, потом ролики по одному: пока идёт первый, второй не качается.
+   На слабом интернете нет ни кадра, ни роликов — размытый кадр зашит в стили. Коты к роликам не привязаны, они просто сидят и говорят.
+   Ролики нарисованы отдельно: 3D-модели в Blender, небо и дым своей программой; в репозитории лежит только готовое видео. s и m — размер для компьютера и телефона; say — кто и что говорит. */
+const VS_C={
+ tos:{s:'c3e65c',m:'ec5605',say:[['lat','ТОС на позиции. Закрой уши'],['ste','Ракета пошла, вторая готова'],['lat','Все три ушли за горизонт. Красиво']]},
+ ars:{s:'dafaa2',m:'70223f',say:[['ste','АРС-14 едет, обрабатывает местность'],['lat','Держись с наветренной стороны']]},
+ tms:{s:'210b37',m:'f7f01d',say:[['lat','ТМС-65 греет турбину'],['ste','Горячая струя, и машина чистая']]},
+ jet:{s:'316959',m:'3747f6',say:[['lat','БПЛА на маршруте, видимость отличная'],['ste','Истребитель прошёл рядом, держи фуражку'],['lat','Борт к вылету готов']]},
+ fpv:{s:'8a5362',m:'378a4d',say:[['ste','FPV пошёл низко, над самой дорогой'],['lat','Картинка чистая, веду']]},
+ egg:{s:'57725f',m:'151f29',say:[['lat','Неопознанный борт прямо по курсу'],['ste','Это же… звездолёт. Огромный'],['lat','Истребителю сближаться. БПЛА, снимай всё']]}};
+const VS_L={rhbz:['tos','ars','tms'],vks:['jet','fpv']};
+let VS_N=0,VS_GO=0,VS_X=null;
 /* слабый интернет: так сказал браузер (Android) или так вышло на деле: файл сайта качался медленно, сервер отвечал дольше двух секунд */
 function vsSlow(){const c=navigator.connection||{};if(c.saveData||/2g|3g/.test(c.effectiveType||''))return true;try{return performance.getEntriesByType('resource').some(r=>r.initiatorType==='script'&&r.transferSize>9000&&r.encodedBodySize*8/Math.max(1,r.responseEnd-r.responseStart)<900||/\/api\/wiki\/subject:vuc$/.test(r.name)&&r.duration>2000)}catch{return false}}
 const vsHas=u=>window.caches?caches.match(u).then(Boolean,()=>false):Promise.resolve(false);
-async function vsStart(){const n=++VS_N,box=$('#vbSc');if(!box){if(window.VSC)VSC.stop();return}const calm=vucCalm()&&!VS_GO,cap=$('.vh-c',box);cap.className='vh-c';cap.textContent=vbLine();
+const vsUrl=(k,e)=>{const m=innerWidth<=720;return `/media/vz-${k}${m?'-m':''}.${VS_C[k][m?'m':'s']}.${e}`};
+/* реплика: облачко встаёт над тем, кто говорит */
+function vsSay(x){const c=$('.vh-c');if(!c)return;c.classList.remove('in');if(!x){c.textContent='';return}void c.offsetWidth;c.className='vh-c in'+(x[0]==='ste'?' r':'');c.textContent=x[1]}
+function vsStop(){if(!VS_X)return;const x=VS_X;VS_X=null;clearInterval(x.tm);x.io&&x.io.disconnect();x.v.forEach(v=>{v.pause();v.removeAttribute('src');v.load();v.remove()})}
+/* что показывать: на каждый третий заход в ВКС первым показываем звездолёт */
+function vsList(){const b=vucBr(),L=[...VS_L[b]];if(b==='vks'){const n=(store.get('vksN',0)||0)+1;store.set('vksN',n);if(n%3===0)L.unshift('egg')}return L}
+async function vsStart(){const n=++VS_N,box=$('#vbSc');vsStop();if(!box)return;box.innerHTML='';const own=(vbS('hero').rows||[]).filter(r=>r&&r[1]&&(!r[2]||r[2]===vucBr())),L=vsList();let q=0;
+ const say=(k,i)=>{const a=own.length?own:VS_C[k].say;vsSay(a[(own.length?q++:i)%a.length])};say(L[0],0);
  if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r,{once:true}));await new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:1500}));if(n!==VS_N)return;
- const off=!VS_GO&&vsSlow();if(off&&!await vsHas(VS_JS)){if(n===VS_N)cap.innerHTML='Интернет слабый, технику не гружу <button type="button" data-vsgo>Показать</button>';return}
- if(!window.VSC)await(VS_P=VS_P||new Promise(r=>{const s=document.createElement('script');s.src=VS_JS;s.onload=r;s.onerror=()=>{VS_P=null;r()};document.head.appendChild(s)}));
- if(n===VS_N&&window.VSC&&box.isConnected)VSC.play(box,vucBr(),{calm,off})}
+ const weak=!VS_GO&&vsSlow(),post=vsUrl(L[0],'webp');if(weak&&!await vsHas(post)){if(n===VS_N)$('.vh-c').innerHTML='Интернет слабый, ролик не гружу <button type="button" data-vsgo>Показать</button>';return}
+ const im=new Image();im.alt='';im.className='vz-p';im.dataset.k=L[0];im.src=post;try{await im.decode()}catch{return}if(n!==VS_N||!box.isConnected)return;box.append(im);
+ if(weak||vucCalm()&&!VS_GO){let i=1;VS_X={v:[],tm:setInterval(()=>{if(!box.isConnected)return vsStop();say(L[0],i++)},7000)};return}
+ const X=VS_X={v:[],i:0,on:1,tm:0},mk=k=>{const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.disablePictureInPicture=true;v._k=v.dataset.k=k;v.src=vsUrl(k,'mp4');box.append(v);X.v.push(v);return v};
+ const go=v=>{v.currentTime=0;v._s=-1;const p=v.play();p&&p.then(()=>{if(VS_X===X)v.classList.add('on')},()=>{});X.c=v};
+ let nx=null;go(mk(L[0]));
+ X.tm=setInterval(()=>{if(!box.isConnected){vsStop();return}const v=X.c,d=v.duration;if(!X.on||v.paused&&!v.ended||!d)return;const t=v.currentTime,a=VS_C[v._k].say,s=Math.min(a.length-1,Math.floor(t/d*a.length));if(s!==v._s){v._s=s;say(v._k,s)}
+  /* следующий ролик просим под конец текущего, меняем плавно */
+  if(!nx&&t>d*.45){let i=(X.i+1)%L.length;if(L[i]==='egg')i=(i+1)%L.length;X.i=i;nx=X.v.find(w=>w._k===L[i]&&w!==v)||(L[i]===v._k?v:mk(L[i]))}
+  if(nx&&t>d-.9&&nx.readyState>2){const w=nx;nx=null;if(w===v){if(v.ended||t>d-.12)go(v);else nx=v;return}box.append(w);go(w);setTimeout(()=>{v.classList.remove('on');v.pause()},1000)}},120);
+ const see=()=>{const on=X.vis!==false&&!document.hidden;if(on===X.on)return;X.on=on;on?X.c.play().catch(()=>{}):X.c.pause()};
+ X.io=new IntersectionObserver(e=>{X.vis=e[e.length-1].isIntersecting;see()});X.io.observe(box);X.see=see}
+/*lite*/document.addEventListener('visibilitychange',()=>{if(VS_X&&VS_X.see)VS_X.see()});
 /*lite*/document.addEventListener('click',e=>{if(!e.target.closest('[data-vsgo]'))return;VS_GO=1;$('.vh-c').textContent='Загружаю…';vsStart()});
