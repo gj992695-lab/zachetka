@@ -12,8 +12,6 @@ const vucSync=()=>{const d=vucData();vbApply();return Array.isArray(d.disc)?vucA
 /* страница незнакомой дисциплины военки: подгрузить список и перерисовать */
 const _RSubj10=R.subject;R.subject=(p,id)=>{{const s0=sById(id);if(s0&&s0.vuc&&!VNOTES)vucNotes().then(()=>{if(curWk()==='subject:'+id&&!(WPG['subject:'+id]&&WPG['subject:'+id].data))wRerender()})}if(id&&/^vuc-/.test(id)&&!sById(id)&&API_ON!==false){wLoad(VUC_KEY).then(()=>{if(vucSync()&&sById(id))route()}).catch(()=>{})}return _RSubj10(p,id)};
 
-let vkTeachCard=(t,i)=>{const subs=(t.subj||[]).map(id=>VUC.disc.find(d=>d.id===id)).filter(Boolean),tbd=!t.rank&&/уточня/i.test(t.post||'');
- return `<article class="vk-tch ${tbd?'tbd':''}"><div class="vk-tav ${t.photo&&okUrl(t.photo)?'ph':''}">${t.photo&&okUrl(t.photo)?`<img loading="lazy" decoding="async" src="${t.photo}" alt="" loading="lazy">`:spr(i%2?'ste_vk_peekh':'lat_vk_peekh','')}</div><div class="vk-tin">${t.rank?`<span class="vk-rank">${esc(t.rank)}</span>`:''}<b>${esc(t.name)}</b><span class="small vk-tp">${esc(t.post||'')}</span>${subs.length?`<span class="vk-ts">${subs.map(d=>`<a class="vk-chip" href="/subject/vuc-${d.id}">${esc(d.name)}</a>`).join('')}</span>`:''}${t.note?`<span class="small vk-tnote">${esc(t.note)}</span>`:''}</div></article>`};
 /* тема военки и на страницах её дисциплин */
 const _route10=route;route=function(){_route10();let n='',a='',pp={};try{const r=parse();n=r.name;a=String(r.arg||'');pp=r.p||{}}catch{}const vs=n==='vuc'||n==='vp'||((n==='subject'||n==='note')&&/^vuc-/.test(a));document.body.classList.toggle('th-vuc',vs);document.body.classList.remove('vk-dark');if(!document.body.style.getPropertyValue('--camo'))document.body.style.setProperty('--camo',`url('${A.spr.camo}')`)};
 

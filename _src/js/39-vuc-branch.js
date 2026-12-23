@@ -12,11 +12,22 @@ const vbHead=(k,n)=>`<h3 class="vk-gh" data-g="${k||'all'}">${k?VB_I[k]:''}<span
 function vbTopics(s,tops,draw){const n={'':0,rhbz:0,vks:0},split=s.vuc&&tops.some(t=>vbKey(t.br)),all=tops.map((t,i)=>{const k=vbKey(t.br);return[k,draw(t,split?n[k]++:i)]});if(!split)return all.map(x=>x[1]).join('');
  const me=vucBr();return ['',me,me==='vks'?'rhbz':'vks'].map(k=>{const a=all.filter(x=>x[0]===k);return a.length?`<div class="vk-tgr">${vbHead(k,a.length)}${a.map(x=>x[1]).join('')}</div>`:''}).join('')}
 const vbTwo=(a,b)=>`<span data-br="rhbz">${a}</span><span data-br="vks">${b}</span>`;
-function vbSet(){const on=document.body.classList.contains('th-vuc')&&vucBr()==='vks';document.body.classList.toggle('vk-vks',on)}
-{const _r=route;route=function(){const v=_r.apply(this,arguments);vbSet();if($('.vk-sw')){const o=vucBr()==='vks'?'rhbz':'vks';(window.requestIdleCallback||setTimeout)(()=>vsBg(o))}return v}}
+/* тема страницы по роду войск; у расписания, людей и дисциплин свои списки — перерисовываем, когда он сменился */
+function vbSet(){const c=document.body.classList,on=c.contains('th-vuc')&&vucBr()==='vks',was=c.contains('vk-vks');c.toggle('vk-vks',on);if(was!==on)vbDraw()}
+{const _r=route;route=function(){const v=_r.apply(this,arguments);vbSet();return v}}
 /* переключение: новая тема раскрывается кругом от кнопки, как смена светлой и тёмной */
-document.addEventListener('click',e=>{const b=e.target.closest('.vk-sw');if(!b||b.dataset.w)return;const r=b.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2,go=()=>{if(b._go)return;b._go=1;store.set('vucBr',vucBr()==='vks'?'rhbz':'vks');b.setAttribute('aria-checked',String(vucBr()==='vks'));vbSet();vucVideo()};b._go=0;
+/*lite*/document.addEventListener('click',e=>{const b=e.target.closest('.vk-sw');if(!b||b.dataset.w)return;const r=b.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2,go=()=>{if(b._go)return;b._go=1;store.set('vucBr',vucBr()==='vks'?'rhbz':'vks');b.setAttribute('aria-checked',String(vucBr()==='vks'));vbSet();vsStart()};b._go=0;
  if(noMotion||!document.startViewTransition){go();return}b.dataset.w=1;const h=document.documentElement;h.classList.add('vb-go');const t=document.startViewTransition(go);/* кадры не рисуются (вкладка в фоне) — меняем без анимации */setTimeout(()=>{if(!b._go){go();t.skipTransition();h.classList.remove('vb-go');delete b.dataset.w}},500);t.ready.then(()=>{const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));h.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:620,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{});t.finished.finally(()=>{h.classList.remove('vb-go');delete b.dataset.w})});
-/* ---------- коты в форме ---------- */
-const VC={"lat_rz":"/img/lat_rz.817d8a.webp","lat_ozk":"/img/lat_ozk.ade19b.webp","lat_fpv":"/img/lat_fpv.ce7681.webp","lat_vks":"/img/lat_vks.7dd369.webp","ste_rz":"/img/ste_rz.429689.webp","ste_ozk":"/img/ste_ozk.4b9ab7.webp","ste_pil":"/img/ste_pil.cd67bb.webp","ste_vks":"/img/ste_vks.5ba218.webp","lat_c_fpv":"/img/lat_c_fpv.1f8c4e.webp","lat_c_ozk":"/img/lat_c_ozk.71e6f8.webp","lat_c_pilo":"/img/lat_c_pilo.b8c333.webp","lat_c_rhbz":"/img/lat_c_rhbz.d787b2.webp","lat_c_vks":"/img/lat_c_vks.ea8b46.webp","ste_c_fpv":"/img/ste_c_fpv.01b100.webp","ste_c_ozk":"/img/ste_c_ozk.de3f3e.webp","ste_c_pilo":"/img/ste_c_pilo.1fa90d.webp","ste_c_rhbz":"/img/ste_c_rhbz.d1bc3f.webp","ste_c_vks":"/img/ste_c_vks.616bf3.webp"};
-const VC_CARD={rhbz:['lat_c_rhbz','ste_c_ozk','lat_c_ozk','ste_c_rhbz'],vks:['ste_c_pilo','lat_c_vks','lat_c_pilo','ste_c_fpv','ste_c_vks','lat_c_fpv']};
+/* ---------- сцена на первом экране: отдельный файл, грузится последним ----------
+   На слабом интернете её не качаем: рисуем спокойную картинку из того, что уже есть. Если сцена уже лежит в памяти телефона — играем без сети. */
+const VS_JS='/scene.000000.js';
+let VS_P=null,VS_N=0,VS_GO=0;
+/* слабый интернет: так сказал браузер (Android) или так вышло на деле: файл сайта качался медленно, сервер отвечал дольше двух секунд */
+function vsSlow(){const c=navigator.connection||{};if(c.saveData||/2g|3g/.test(c.effectiveType||''))return true;try{return performance.getEntriesByType('resource').some(r=>r.initiatorType==='script'&&r.transferSize>9000&&r.encodedBodySize*8/Math.max(1,r.responseEnd-r.responseStart)<900||/\/api\/wiki\/subject:vuc$/.test(r.name)&&r.duration>2000)}catch{return false}}
+const vsHas=u=>window.caches?caches.match(u).then(Boolean,()=>false):Promise.resolve(false);
+async function vsStart(){const n=++VS_N,box=$('#vbSc');if(!box){if(window.VSC)VSC.stop();return}const calm=vucCalm()&&!VS_GO,cap=$('.vh-c',box);
+ if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r,{once:true}));await new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:1500}));if(n!==VS_N)return;
+ const off=!VS_GO&&vsSlow();if(off&&!await vsHas(VS_JS)){if(n===VS_N)cap.innerHTML='Интернет слабый, сцену не гружу <button type="button" data-vsgo>Показать</button>';return}
+ if(!window.VSC)await(VS_P=VS_P||new Promise(r=>{const s=document.createElement('script');s.src=VS_JS;s.onload=r;s.onerror=()=>{VS_P=null;r()};document.head.appendChild(s)}));
+ if(n===VS_N&&window.VSC&&box.isConnected)VSC.play(box,vucBr(),{calm,off})}
+/*lite*/document.addEventListener('click',e=>{if(!e.target.closest('[data-vsgo]'))return;VS_GO=1;$('.vh-c').textContent='Загружаю…';vsStart()});

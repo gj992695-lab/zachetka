@@ -20,8 +20,8 @@ R.note=(p,id)=>{const s=sById(id);if(!s)return R.notfound(p);const tid=p.t||'';
 /* чек-лист к пятнице убран со страницы */
 
 /* ---------- новая версия сайта: плашка «Обновить» вместо ожидания кеша ---------- */
-(()=>{const mine=()=>{const j=document.querySelector('script[src*="/app."]'),c=document.querySelector('link[rel=stylesheet][href*="/app."]');const f=x=>x?(x.getAttribute('src')||x.getAttribute('href')||'').split('/').pop():'';return j?f(j)+'|'+f(c):''};
- const V=mine();if(!V||location.hostname==='localhost'&&!/[?&]vtest/.test(location.search))return;let shown=false,busy=false,last=0;
+(()=>{const V=window.__V||'';/* версия сборки: её пишет в страницу _src/pack.mjs */
+ if(!V||location.hostname==='localhost'&&!/[?&]vtest/.test(location.search))return;let shown=false,busy=false,last=0;
  const show=()=>{if(shown)return;shown=true;const b=document.createElement('div');b.className='upd';b.setAttribute('role','status');b.innerHTML='<span>Сайт обновился</span><button type="button" class="btn btn-o btn-sm" id="updGo">Обновить</button><button type="button" class="ib" id="updX" aria-label="Позже">'+I.x+'</button>';document.body.appendChild(b)};
  const check=async()=>{if(busy||shown||document.visibilityState!=='visible'||Date.now()-last<55e3)return;busy=true;last=Date.now();try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.v&&j.v!==V){if((+j.m||0)>(typeof APP_M!=='undefined'?APP_M:0))show();else verSoft()}}}catch{}busy=false};
  setInterval(check,60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});setTimeout(check,8e3);
@@ -38,7 +38,7 @@ R.needtrust=()=>({title:`Нужно 5 принятых правок — ${D.bran
 {const _ns=R.newsubject,_nt=R.newteacher;R.newsubject=(...a)=>wCanEdit()&&!wTrusted()?R.needtrust():_ns(...a);R.newteacher=(...a)=>wCanEdit()&&!wTrusted()?R.needtrust():_nt(...a)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-weditall]')&&!wTrusted()){e.stopImmediatePropagation();e.preventDefault()}},true);
 {const _r=route;route=function(){_r();wTrustLoad()}}
-setTimeout(()=>wTrustLoad(true),1500);
+BOOT.then(()=>setTimeout(()=>wTrustLoad(true),1500));
 
 /* ---------- правка одной темы прямо из конспекта ---------- */
 const _topicView11=topicView;topicView=function(s,t,i,canNotes,canTr){const h=_topicView11(s,t,i,canNotes,canTr);if(!wCanEdit())return h;return h.replace('<div class="wk-tf">',`<div class="wk-tf"><a class="link note-ed" href="/note/${s.id}?t=${encodeURIComponent(t.id)}&edit=1">${PEN}<span>Править тему</span></a>`)};

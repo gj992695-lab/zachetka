@@ -25,7 +25,9 @@ const meFetch=async()=>{const em=window.__EM;window.__EM=null;if(em){const x=awa
    сайт навсегда уходил в режим «без сервера» и показывал пустые оценки. Теперь «сервер лежит» — только при настоящей
    сетевой ошибке, а не по таймауту, и ждём ответа до 8 с (страница рисуется сразу, ожидание её не тормозит). */
 const PROD_SITE=/(^|\.)latisha\.ru$/.test(location.hostname);
-const API_READY=(async()=>{const down=Date.now()-apiDownAt()<60000,tmo=down?3000:8000,eh=window.__EH;window.__EH=null;let timedOut=false;
+/* сайт собран из нескольких файлов, они выполняются по очереди. Ответ сервера не должен обгонять последний из них: ждём старта (99-start.js) */
+let bootGo;const BOOT=new Promise(r=>bootGo=r);
+const API_READY=(async()=>{await BOOT;const down=Date.now()-apiDownAt()<60000,tmo=down?3000:8000,eh=window.__EH;window.__EH=null;let timedOut=false;
  if(eh){const x=await Promise.race([eh,new Promise(ok=>setTimeout(()=>ok('to'),tmo))]);timedOut=x==='to';API_ON=!!(x&&x.ok);if(x&&x.j)window.API_H=x.j;if(timedOut)eh.then(y=>{if(y&&y.ok&&!API_ON)apiLate(y.j)})}
  else try{const c=new AbortController(),tt=setTimeout(()=>{timedOut=true;c.abort()},tmo);const r=await fetch(API+'/api/health',{signal:c.signal});clearTimeout(tt);API_ON=r.ok;try{window.API_H=await r.json()}catch{}}catch{API_ON=false}
  try{API_ON?(sessionStorage.removeItem('apiDown'),sessionStorage.removeItem('apiLate')):timedOut?0:sessionStorage.setItem('apiDown',Date.now())}catch{}

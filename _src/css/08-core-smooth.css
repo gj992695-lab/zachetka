@@ -10,7 +10,6 @@ a,button,summary,label,[role=button],.tab,.btn,input[type=checkbox],select{touch
 }
 /* смена страницы: мягкое появление вместо резкой подмены */
 @keyframes pgIn{from{opacity:0}to{opacity:1}}
-#main.pg-in{animation:pgIn .22s ease-out}
 /* раскрывающиеся темы и блоки */
 @keyframes dtIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 details[open]>:not(summary){animation:dtIn .22s ease both}
@@ -43,5 +42,6 @@ img{transition:opacity .25s ease}
 }
 /* прочитанная тема получала общий стиль экрана «.done» (по центру, с отступами) — сбрасываем */
 details.done,.wk-topic.done{max-width:none;margin:0;text-align:left;display:block;padding:0;gap:0;justify-items:normal}
-
 @media (max-width:720px){:root{--hero:url('/img/hero-m.7c836a.webp')}}
+/* пока сайт не нарисован, пустые подвал и нижнее меню не показываем: иначе страница дёргается */
+body:not(.up):not(.vl) :is(#ftr,#bbar){display:none}

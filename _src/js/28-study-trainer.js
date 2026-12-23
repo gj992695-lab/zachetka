@@ -81,7 +81,7 @@ document.addEventListener('click',e=>{let b;
  if(b=e.target.closest('[data-trall]')){const sid=b.dataset.trall,pg=WPG[wKey('subject',sid)],d=(pg&&pg.data)||subjDefault(sById(sid)),slot=$('#trs-all');$$('.tr-slot').forEach(x=>{if(x!==slot)x.innerHTML=''});slot.innerHTML=trStart('w_'+sid+'_all',(d.topics||[]).flatMap(t=>t.questions||[]),null);return}
 });
 
-window.addEventListener('popstate',LOC.pop);shell();route();
+window.addEventListener('popstate',LOC.pop);
 
 /* (см. CSS .dark-cat) */
 /* Пиксель-арт читается, только если каждый пиксель спрайта = целое число экранных пикселей (1x, 2x, 3x) и не меньше 1x.

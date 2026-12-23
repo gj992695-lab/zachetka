@@ -4,7 +4,6 @@ main input:is([type=text],[type=search],[type=url],[type=email],[type=password],
 :is(main,.ws-dlg,.dlg,.nbs) :is(input,select,textarea):focus{outline:0}
 :is(main,.ws-dlg,.dlg,.nbs) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea):focus-visible{border-color:var(--orange-btn)}
 /* зона загрузки: одинаковая на всём сайте */
-.up-z{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border:2px dashed #D9C6B9;border-radius:16px;color:var(--orange-ink);font-weight:600;cursor:pointer;transition:border-color .16s,background-color .16s}.up-z:hover,.up-z.on{border-color:var(--orange-btn);background:#FDF3EC}
 @media(max-width:760px){
  .phead{margin-top:0!important;padding-top:14px!important}.crumbs{padding-top:14px}.cn-back{margin-top:0}
  /* поля одной высоты, шрифт не меньше 16 — телефон не приближает страницу при вводе */

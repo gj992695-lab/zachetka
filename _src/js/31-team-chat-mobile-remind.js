@@ -1,5 +1,4 @@
 /* страховка: если первая отрисовка упала до загрузки всех модулей, рисуем страницу ещё раз */
-try{if($('#main .hero-pre'))route()}catch(x){console.error(x)}
 /* ===== напоминания в Telegram: настройки проекта ===== */
 var WS_NT_L=[[168,'за 7 дней'],[72,'за 3 дня'],[24,'за сутки'],[3,'за 3 часа']];
 function wsNtOf(p){const n=p.nt||{};return{on:n.on!==false,lead:Array.isArray(n.lead)&&n.lead.length?n.lead.map(Number):[24],who:n.who==='all'?'all':'own',chat:n.chat!==false}}

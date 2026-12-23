@@ -65,7 +65,6 @@ body.sc2-lock{overflow:hidden}
 .sc2-dlg input:focus,.sc2-dlg select:focus,.sc2-dlg textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(239,126,68,.18)}
 .sc2-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sc2-row>[hidden]{display:none}
 .sc2-info{margin:0;line-height:1.55}
-.sc2-gr{border:0;padding:0;margin:0;display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14.5px}.sc2-gr legend{font-size:13.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;padding:0}.sc2-gr label{display:flex;gap:6px;align-items:center}.sc2-gr small{flex-basis:100%;font-size:12.5px}
 .sc2-sw{display:flex;gap:6px;flex-wrap:wrap}.sc2-sw label{cursor:pointer}.sc2-sw input{position:absolute;opacity:0}
 .sc2-sw i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);font-style:normal;font-size:12px;font-weight:800;color:var(--ink-2)}
 .sc2-sw i.auto{background:#F1E8E1}

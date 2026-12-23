@@ -5,7 +5,6 @@
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))addEventListener('load',()=>{setTimeout(()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),1500)});
 /* шапка: «Войти» ведёт сразу на вход; на телефоне вместо кнопки «Кабинет» — кружок с буквой (кабинет есть в нижнем меню) */
 {const _hdr14=hdr;hdr=function(){_hdr14.apply(this,arguments);const l=$('#hdr .hlog');if(l)l.setAttribute('href','/login');const b=$('#hdr .cab-b');if(b){const n=(whoAmI()||'?').trim();b.dataset.ini=(n[0]||'?').toUpperCase()}};}
-hdr();
 
 /* ===================== v15: готовые конспекты для обычных предметов ===================== */
 /* Пока на сервере нет своей версии страницы, предмет показывает конспект из файла. Первая же принятая правка сохраняет его на сервер целиком. */

@@ -300,7 +300,6 @@ document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.clo
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#mdDrop');if(d){e.preventDefault();d.classList.remove('over');mdAddFiles([...(e.dataTransfer.files||[])])}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||!MD.ans||!MD.ans.dirty||a.target==='_blank'||a.closest('#mdAns')||!$('#mdAns'))return;if(!yes('Ответ ещё не сохранён в Moodle. Уйти со страницы?')){e.preventDefault();e.stopImmediatePropagation()}else MD.ans.dirty=false},true);
 window.addEventListener('beforeunload',e=>{if(MD.ans&&MD.ans.dirty&&$('#mdAns')){e.preventDefault();e.returnValue=''}});
-if(location.pathname.startsWith('/moodle'))mdRe();
 ;/* ===================== Группы и расписание потока =====================
    Группа (BA28-1) выбирается в профиле. Расписание группы составляет её староста и публикует кнопкой «Опубликовать».
    Студенту пара попадает в календарь, когда предмет есть в «Моих предметах» (и выбрана подгруппа, если их несколько).

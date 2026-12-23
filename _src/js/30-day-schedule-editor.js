@@ -207,7 +207,7 @@ API_READY.then(async ok=>{if(!ok||!apiTok()||!S.auth)return;try{const u=(await a
 {const _uc=userCard;userCard=function(u){let h=_uc(u);h=h.replace('<div class="au-tags">',`<div class="au-tags">${u.star?`<span class="mp-tag star">${pi('star')} Староста ${esc(u.star)}</span>`:''}`);return h.replace('<label class="fl">Тариф<select class="f" data-autier>',`<label class="fl">Староста группы<select class="f" data-austar="${esc(u.login)}"><option value="">нет</option>${GRP.list().map(g=>`<option ${u.star===g.id?'selected':''}>${g.id}</option>`).join('')}${u.star&&!grpOf(u.star)?`<option selected>${esc(u.star)}</option>`:''}</select></label><label class="fl">Тариф<select class="f" data-autier>`)}}
 document.addEventListener('change',async e=>{const s=e.target.closest&&e.target.closest('[data-austar]');if(!s)return;try{await api(`/api/admin/users/${s.dataset.austar}/star`,{group:s.value});toast(s.value?`${s.dataset.austar} — староста группы ${s.value}. Ему пришло сообщение в Telegram`:'Роль старосты снята')}catch(x){toast(x.message)}});
 /* страницы, открытые до загрузки этого блока, перерисовываем с новым расписанием и профилем */
-if(/^\/account/.test(location.pathname)||location.pathname==='/')rerender();
+
 ;/* ===================== Telegram Mini App: сайт внутри Telegram =====================
    Вход без пароля по подписи Telegram, цвета и кнопка «Назад» Telegram, внешние ссылки открываются через Telegram. */
 const TGA=(()=>{try{const w=window.Telegram&&Telegram.WebApp;return w&&w.initData?w:null}catch{return null}})();

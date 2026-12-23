@@ -1,4 +1,4 @@
-/* ===== первый экран военки: сцена рисуется на canvas (40-vuc-scene.js) ===== */
+/* ===== первый экран военки: сцена рисуется на canvas (_src/scene/vuc.js, грузится отдельно) ===== */
 /* род войск: РХБЗ по умолчанию, выбор помнит браузер */
 function vucBr(){return store.get('vucBr','rhbz')==='vks'?'vks':'rhbz'}
 const vucCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData);
@@ -6,7 +6,7 @@ const vucCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||!!(nav
 /* ===================== v3: военка (расписание и правка страницы), пользователи в админке ===================== */
 const VUC_KEY='subject:vuc';
 /* разделы страницы: VB_K — какой список VUC за каким разделом, VB_B — исходные списки, VB_C — копия правок из браузера до ответа сервера */
-var VB_K={day:'facts',razv:'morning',les:'lesson',case:'cases',look:'look',roles:'roles'},VB_B=null,VB_C=null,VB_RDY=0;
+var VB_K={day:'facts',razv:'morning',les:'lesson',case:'cases',look:'look',roles:'roles'},VB_B=null,VB_C=null;
 const VUC_T=['9:00–10:30','10:45–12:15','12:30–14:00','15:00–15:30'];
 const vDay=(d,room,a)=>({d,room,rows:a.map((x,i)=>[VUC_T[i],x])});
 const VUC_PAGE0={note:'',sched:[]};
