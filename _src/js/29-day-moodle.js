@@ -323,7 +323,7 @@ async function gsLoad(k,force){if(!k||!API_ON||!apiTok())return gsGet(k);const c
 function scGrpHas(){const g=myGrp(),d=g&&gsGet(g.id);return !!(d&&d.items&&d.items.length)}
 /* какие пары группы человеку нужны: предмет в «Моих предметах», своя подгруппа, свой курс по выбору */
 /* предмет пары: по sid, а у старых пар без sid — по названию из каталога */
-const SC_SID={};const scSid=x=>x.sid||(x.title in SC_SID?SC_SID[x.title]:(SC_SID[x.title]=(SUBJECTS.find(s=>!s.vuc&&norm(s.name)===norm(x.title))||{}).id||''));
+var SC_SID={};const scSid=x=>x.sid||(x.title in SC_SID?SC_SID[x.title]:(SC_SID[x.title]=(SUBJECTS.find(s=>!s.vuc&&(norm(s.name)===norm(x.title)||norm(s._nm0||'')===norm(x.title)))||{}).id||''));
 const scKey=x=>scSid(x)||x.title.toLowerCase();
 function scWanted(x,fav,sgp,pick){const sid=scSid(x);return (!sid||fav.has(sid))&&(!x.sg||sgp[scKey(x)]===x.sg)&&(!x.el||sid||pick[x.el]===x.title)}
 const SC_OVK=['title','time','end','room','kind','note','color','day','date'];

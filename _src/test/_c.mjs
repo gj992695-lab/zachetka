@@ -1,0 +1,24 @@
+/* Цепочки: создал → показалось везде → изменил → изменилось везде → убрал → пропало везде.
+   LATISHA_SERVER=<папка сервера> node _src/test/chains.mjs */
+import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
+const ROOT = path.resolve(import.meta.dirname, '../..'), MT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png' };
+const web = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!fs.existsSync(f)) f = path.join(ROOT, '404.html'); r.setHeader('content-type', MT[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+await new Promise(r => web.listen(0, '127.0.0.1', r)); const BASE = 'http://127.0.0.1:' + web.address().port;
+const { stand } = createRequire(import.meta.url)(path.join(path.resolve(process.env.LATISHA_SERVER), 'src/test/stand.js')), S = await stand(BASE), b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(`${v ? 'OK  ' : 'НЕТ '} ${n}${v ? '' : ' :: ' + JSON.stringify(x).slice(0, 400)}`); };
+const tk = {}; for (const u of ['boss', 'maxi', 'base']) tk[u] = await S.login(u); const A = async (u, p, d) => { const r = await S.api('/api/' + p, d, { as: tk[u] }); return r.j; };
+const who = async (u, mobile) => { const c = await b.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 860 }, locale: 'ru-RU', serviceWorkers: 'block' }); await c.route(x => !x.href.startsWith(BASE) && !x.href.startsWith(S.base), r => r.abort()); await c.addInitScript(a => { try { localStorage.setItem('latisha_apiBase', JSON.stringify(a)); } catch {} }, S.base);
+  const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(p.url() + ' ' + e.message)); p.go = async (u, w = 1300) => { await p.goto(BASE + u); await p.waitForTimeout(w); }; p.tx = () => p.evaluate("document.querySelector('main,#app,body').innerText"); await p.go('/login', 900);
+  await p.fill('#admF input[name=u]', u); await p.fill('#admF input[name=p]', S.PASS); await p.press('#admF input[name=p]', 'Enter'); await p.waitForFunction('!!S.auth', null, { timeout: 8000 }); await p.waitForTimeout(500); return p; };
+const B = await who('boss'), M = await who('maxi'), N = await who('base');
+const step = async (n, f) => { try { await f(); } catch (e) { ok(n + ': цепочка оборвалась', false, e.message.split('\n')[0]); } };
+const save = async p => { await p.locator('.wk-savebar .btn-o:not([type=button])').click(); await p.waitForTimeout(1500); };
+const sel = (p, n, v) => p.evaluate(([n, v]) => { const s = document.querySelector(`.wk-form [name=${n}]`); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }, [n, v]);
+const cards = (p, k) => p.evaluate(k => { if (k === 's') { cat.n = 999; catDraw(); return [...document.querySelectorAll('#rows .gc h3,#rows .gc b,#rows h3')].map(x => x.textContent.replace(/\u00ad/g, '')); } fc.n = 999; fcDraw(); return [...document.querySelectorAll('#frows .tc h3')].map(x => x.textContent.replace(/\u00ad/g, '')); }, k);
+
+await step('личный срок', async () => {
+  const due = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10); await M.go('/account?tab=dl'); await M.evaluate(due => { S.fav = [...new Set([...(S.fav || []), 's40'])]; saveK('fav'); rerender(); }, due); await M.waitForTimeout(700); await M.evaluate(due => { const f = document.querySelector('.dl-f'); if (f.sid) f.sid.value = 's40'; f.t.value = 'Сдать отчёт'; f.d.value = due; f.requestSubmit(); }, due); await M.waitForTimeout(2500);
+  const M2 = await who('maxi', true); await M2.go('/account?tab=dl', 1800); ok('срок: виден на втором устройстве', /Сдать отчёт/.test(await M2.tx()), (await M2.tx()).slice(0, 500)); await M.locator('[data-dldel]').first().click(); await M.waitForTimeout(2500); await M2.go('/account?tab=dl', 1800); console.log('M2',await M2.evaluate("JSON.stringify([S.dl,store.get('dl'),store.get(wDirtyK()),wSyncing,!!wSyncT,document.hidden])"),JSON.stringify((await A('maxi','me/data')).data.dl), (await M2.tx()).match(/.{80}Сдать отчёт.{80}/s));ok('срок: удалён и там', !/Сдать отчёт/.test(await M2.tx())); ok('без ошибок на телефоне', !M2.errs.length, M2.errs); await M2.context().close();
+});
+for (const [n, p] of [['админ', B], ['студент', M], ['второй студент', N]]) ok('без ошибок в коде: ' + n, !p.errs.length, p.errs);
+await b.close(); await S.stop(); web.closeAllConnections(); web.close(); console.log(bad ? `\nНе прошло: ${bad}` : '\nВсё прошло'); process.exit(bad ? 1 : 0);

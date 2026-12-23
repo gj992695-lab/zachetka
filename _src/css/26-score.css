@@ -17,5 +17,6 @@
 .wk-rate.miss legend{color:#8A3B0E}.wk-rate.miss label span{border-color:#C9662B;background:#FFF0E2}
 /* администрация: красная карточка и шапка */
 .tc.adm{background:linear-gradient(135deg,#6E1210 0%,#B3261E 24%,#E0604F 40%,#A5201A 58%,#CF4436 76%,#5E0F0D 100%);box-shadow:0 0 0 2px #E58A78,0 12px 30px rgba(110,18,16,.38)}.tc.adm .tc-in{background:#FDF1EE}.tc.adm .tc-art{box-shadow:inset 0 0 0 3px #B3261E}
-.phero.bg-adm::before{display:none}.phero.bg-adm{background:linear-gradient(120deg,#B3261E 0%,#9A1C16 60%,#7E1410 100%)}.subj.one{grid-template-columns:minmax(0,860px)}.wk-tadm{margin-top:4px}
+.phero.bg-adm::before{display:none}.phero.bg-adm{background:linear-gradient(120deg,#B3261E 0%,#9A1C16 60%,#7E1410 100%)}.subj.one{grid-template-columns:minmax(0,860px)}.tadm-n{margin:-4px 0 0}.cc.adm{background:linear-gradient(135deg,#6E1210,#B3261E 30%,#E0604F 50%,#A5201A 75%,#5E0F0D)}.cc.adm .cc-k{color:#8E1F1A;font-weight:700}
 .tc.adm .tc-in,.tc.tagged .tc-in{padding-top:32px}@media(max-width:760px){.tc.adm .tc-in,.tc.tagged .tc-in{padding-top:27px}}
+.wk-gone{margin:18px 0 0;text-align:center}.wk-gl .wk-row{justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.wk-gl summary{cursor:pointer;font-weight:600}
