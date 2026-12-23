@@ -20,7 +20,7 @@ a{color:var(--link)}
 .ib{border:0;background:none;padding:8px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--link)}
 .ib:active{background:var(--bg2)}
 .ib svg{width:22px;height:22px}
-.site{display:flex;align-items:center;gap:12px;margin:10px 12px 4px;padding:10px 14px 10px 10px;min-height:60px;border-radius:16px;background:var(--acc2);color:#fff;text-decoration:none}.site:active{opacity:.85}.site img{width:40px;height:40px;border-radius:11px;background:#fff}.site span{flex:1;min-width:0}.site b{display:block;font-size:16.5px;line-height:1.25}.site small{display:block;font-size:13.5px;line-height:1.3;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.site i svg{display:block;width:22px;height:22px}
+.site.fr{background:#3E7CB1;margin-top:0}.site .q{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:22px;flex:none}.site{display:flex;align-items:center;gap:12px;margin:10px 12px 4px;padding:10px 14px 10px 10px;min-height:60px;border-radius:16px;background:var(--acc2);color:#fff;text-decoration:none}.site:active{opacity:.85}.site img{width:40px;height:40px;border-radius:11px;background:#fff}.site span{flex:1;min-width:0}.site b{display:block;font-size:16.5px;line-height:1.25}.site small{display:block;font-size:13.5px;line-height:1.3;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.site i svg{display:block;width:22px;height:22px}
 .pill{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
 .pill.g{background:var(--bg2);color:var(--tx)}
 .srch{padding:8px 12px 4px}
@@ -97,6 +97,7 @@ const link=s=>esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)»"])/g,'<a href="$
 const I={next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.99.99 0 00-1.38.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>',plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>',file:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>'};
 /* сайт открывается тут же, внутри Telegram */
 const SITE=`<a class="site" href="/?tgapp=1"><img src="/favicon.png" alt=""><span><b>Открыть сайт</b><small>Предметы, расписание, военка</small></span><i aria-hidden="true">${I.next}</i></a>`;
+const FORUM=`<a class="site fr" href="/forum?tgapp=1"><b class="q" aria-hidden="true">?</b><span><b>Форум</b><small>Вопросы и ответы по предметам</small></span><i aria-hidden="true">${I.next}</i></a>`;
 const CLR=['#e0844f','#5aa36b','#5b8bd6','#b06fc9','#d6a03b','#d0607a','#4aa8a8'];
 const clr=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return CLR[h%CLR.length]};
 const ini=s=>String(s||'?').replace(/^@/,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
@@ -136,12 +137,12 @@ function drawList(loading){
  const row=x=>{const last=x.last,who=last&&last.by===(ME&&ME.login)?'Ты':last&&x.k!=='d'&&!last.sys?(last.name||last.by):'';const pv=x.status==='inv'?esc(x.by)+' приглашает в группу':x.k==='d'&&x.status==='pending'?(x.mine?'Запрос отправлен, ждём ответа':'Хочет написать тебе'):last?(who?`<b>${esc(who)}:</b> `:'')+esc(last.text||'Вложение'):(x.k!=='d'?'Сообщений пока нет':'');
   return `<button class="it" data-open="${x.k}/${x.id}">${av(x.title,x.av,x.k==='p')}<span class="b"><span class="r1"><span class="t">${esc(x.title)}</span><span class="tm">${tmShort(last?last.at:x.at)}</span></span><span class="r2"><span class="pv">${pv}</span>${x.unread?`<span class="badge">${x.unread>99?'99+':x.unread}</span>`:''}</span></span></button>`};
  app.innerHTML=`<header class="top"><h1>Чаты${un?` <span class="badge">${un}</span>`:''}</h1><button class="pill" id="newB">Написать</button></header>
- ${SITE}
+ ${SITE}${FORUM}
  <div class="srch"><input type="search" placeholder="Поиск" value="${esc(Q)}" aria-label="Поиск по чатам"></div>
  <div class="chips">${[['all','Все'],['d','Личные'],['g','Группы'],['p','Проекты']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${FILTER===k}">${l}</button>`).join('')}</div>
  <div class="list">${loading&&!INBOX.length?'<div class="ld">Загружаю чаты…</div>':!it.length?`<div class="empty"><img src="/img/lat_d_read.37ef9e.webp" alt=""><b>${Q?'Ничего не нашлось':'Пока тихо'}</b>${Q?'Попробуй другое имя.':'Здесь будут переписки с однокурсниками и чаты твоих проектов. Нажми «Написать», чтобы начать.'}</div>`:(req.length?`<div class="sec">Запросы</div>${req.map(row).join('')}<div class="sec">Чаты</div>`:'')+rest.map(row).join('')}</div>`;
  const s=$('.srch input');s.oninput=()=>{Q=s.value;drawList()};if(focus){s.focus();s.setSelectionRange(s.value.length,s.value.length)}
- $('#newB').onclick=()=>go('new');$('.site').onclick=()=>hap();
+ $('#newB').onclick=()=>go('new');document.querySelectorAll('.site').forEach(x=>x.onclick=()=>hap());
 }
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){hap();return go(o.dataset.open)}const f=e.target.closest('[data-f]');if(f){FILTER=f.dataset.f;return drawList()}const x=e.target.closest('a[data-ext]');if(x){e.preventDefault();openExt(x.href)}});
 
