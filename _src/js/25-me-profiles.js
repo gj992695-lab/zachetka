@@ -2,7 +2,7 @@
 
 /* ---------- расписание: свой выпадающий список предметов (datalist на телефонах почти не работает) ---------- */
 const SC={i:-1,list:[]};
-function scMatch(q){q=norm(q.trim());let V=[];try{V=VSUBJ.filter(s=>!S.fav.includes(s.id))}catch{}const all=[...myFav(),...subjList().filter(s=>!S.fav.includes(s.id)),...V];if(!q)return myFav().slice(0,8);
+function scMatch(q){q=norm(q.trim());let V=[];try{V=VSUBJ.filter(s=>!S.fav.includes(s.id))}catch{}const all=[...myFav(),...SUBJECTS.filter(s=>!S.fav.includes(s.id)),...V];if(!q)return myFav().slice(0,8);
  const hit=all.map(s=>{const n=norm(s.name),a=norm(s.alias||'');const w=n.split(/[\s()«»,.-]+/);const sc=n.startsWith(q)?0:w.some(x=>x.startsWith(q))?1:n.includes(q)?2:a.split(/\s+/).some(x=>x.startsWith(q))?3:-1;return[sc,s]}).filter(x=>x[0]>=0);
  return hit.sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1])}
 function scDraw(inp){const box=inp.parentElement.querySelector('.sc-sug');if(!box)return;SC.list=scMatch(inp.value);SC.i=-1;

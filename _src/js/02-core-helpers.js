@@ -10,6 +10,8 @@ const shy=w=>w.length<11?w:w.replace(new RegExp(`([${V}][${C}])(?=[${C}][${V}])`
 const hy=t=>t.split(' ').map(shy).join(' ');
 const range=a=>{const u=[...new Set(a)].sort((x,y)=>x-y);return u.length>1&&u[u.length-1]-u[0]===u.length-1?`${u[0]}–${u[u.length-1]}`:u.join(', ')};
 const cLabel=s=>s.vuc?'По пятницам':`${range(s.courses)} курс`,sLabel=s=>`${range(s.sems)} семестр`;
+/* предмет, которого больше нет на сайте: старые записи о нём не ломают страницу */
+const NOS={id:'',name:'предмет убран'};
 const byId=id=>SUBJECTS.find(s=>s.id===id)||(String(id).startsWith('vuc-')?(()=>{try{return VSUBJ.find(s=>s.id===id)}catch{return undefined}})():undefined);
 const nk=t=>norm(t).replace(/\(.*?\)/g,'').replace(/[^а-яa-z]+/g,' ').trim();
 const byName=n=>{const k=nk(n);return SUBJECTS.find(s=>nk(s.name)===k)||SUBJECTS.find(s=>k.length>5&&(nk(s.name).startsWith(k)||k.startsWith(nk(s.name))))};
@@ -72,8 +74,5 @@ const FAQ=[
  ['Сколько людей можно добавить в проект?','Сколько нужно. Каждому участнику задаётся доступ: владелец, редактор или наблюдатель.'],
  ['Это официальный сайт ВШБ МГУ?','Нет. Это независимый студенческий проект, он не связан с МГУ и Высшей школой бизнеса МГУ.'],
 ];
-/* Каталог показывает только предметы с обложкой: старый список учебного плана устарел, остальные добавляем по мере готовности.
-   SUBJ_ON — что показать, пока оценки и обложки не приехали с сервера. Скрытый предмет открывается по прямой ссылке, остаётся в «Моих предметах» и в расписании. */
-const SUBJ_ON=['pm','fin','im','s35','s2','s15'];
-const subjOn=s=>SUBJ_ON.includes(s.id)||!!(WCAT.pages['subject:'+s.id]||{}).cover;
-const subjList=()=>SUBJECTS.filter(subjOn);
+/* Пустые предметы, которые убрали с сайта, а их страницы на сервере остались: в каталог их не возвращаем */
+const SUBJ_DEL=['n-4tiak1q'];
