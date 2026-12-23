@@ -34,3 +34,11 @@ export function purge(css,text){const ct=req('css-tree');const W=new Set(text.ma
  ct.walk(ast,{visit:'Atrule',enter(n,item,list){if(/keyframes$/.test(n.name)&&!anim.has(ct.generate(n.prelude)))list.remove(item);if(n.name==='font-face'&&!/'?Jost/.test(ct.generate(n.block)))list.remove(item)}});
  for(let k=0;k<3;k++)ct.walk(ast,{visit:'Atrule',enter(n,item,list){if(/^(media|supports|container)$/.test(n.name)&&n.block&&n.block.children.isEmpty)list.remove(item)}});
  return ct.generate(ast)}
+/* на телефоне нет наведения: без этого кнопка после нажатия остаётся в цвете «наведено», пока не тронешь другое место.
+   Правила, где наведение на блок показывает что-то внутри него, не трогаем. */
+export function touch(css){const ct=req('css-tree'),ast=ct.parse(css);const own=sel=>{const t=ct.generate(sel);return /:hover/.test(t)&&!/:hover[^ >+~]*[ >+~]/.test(t)&&!/\([^)]*:hover/.test(t)};
+ ct.walk(ast,{visit:'Rule',enter(n,it,list){if(!list||n.prelude.type!=='SelectorList'||this.atrule&&/hover|keyframes/.test(this.atrule.name+ct.generate(this.atrule.prelude||{type:'Raw',value:''})))return;
+  const h=[],r=[];n.prelude.children.forEach(s=>(own(s)?h:r).push(s));if(!h.length)return;
+  const m=ct.parse('@media(hover:hover){a{}}').children.first,k=ct.clone(n);k.prelude.children=new ct.List().fromArray(h.map(x=>ct.clone(x)));m.block.children=new ct.List().fromArray([k]);
+  if(r.length){n.prelude.children=new ct.List().fromArray(r);list.insert(list.createItem(m),it)}else list.replace(it,list.createItem(m))}});
+ return ct.generate(ast)}

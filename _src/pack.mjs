@@ -4,7 +4,7 @@
    Сцена военки (_src/scene/vuc.js) — отдельный файл, его грузит сама страница военки.
    Лёгкая версия военки (vl.*.js, vl.*.css) собирается из тех же частей: _src/lite/pick.mjs берёт только нужные объявления и правила.
    Шапка всех HTML-страниц (шрифт, ранние запросы, список файлов) пишется отсюда — руками её не правим. */
-import fs from 'fs';import path from 'path';import {execFileSync} from 'child_process';import {createHash} from 'crypto';import {pick,purge} from './lite/pick.mjs';
+import fs from 'fs';import path from 'path';import {execFileSync} from 'child_process';import {createHash} from 'crypto';import {pick,purge,touch} from './lite/pick.mjs';
 const T=process.env.LTB,BIN=T+'/node_modules/.bin/',rd=f=>fs.readFileSync(f,'utf8'),sha=b=>createHash('sha1').update(b).digest('hex').slice(0,6);
 const jsF=fs.readdirSync('_src/js').sort(),cssF=fs.readdirSync('_src/css').sort(),num=f=>parseInt(f,10);
 const JS=[[1,8],[9,17],[18,25],[26,30],[31,99]],CSS=[[1,7],[8,18],[19,99]];
@@ -13,7 +13,7 @@ const live=new Set();
 /* файл с хэшем: старые версии того же имени убираем */
 function out(name,ext,buf){const f=`${name}.${sha(buf)}.${ext}`;fs.writeFileSync(f,buf);live.add(f);return '/'+f}
 function js(name,src,o=[]){const a=`${T}/${name}.in.js`,b=`${T}/${name}.js`;fs.writeFileSync(a,src);run('terser',[a,'-c','passes=2,keep_fargs=true','-m','--ecma','2020',...o,'-o',b]);return rd(b)}
-function css(name,src){const a=`${T}/${name}.in.css`,b=`${T}/${name}.css`;fs.writeFileSync(a,src);run('lightningcss',['--minify',a,'-o',b]);return rd(b)}
+function css(name,src){const a=`${T}/${name}.in.css`,b=`${T}/${name}.css`;fs.writeFileSync(a,touch(src));run('lightningcss',['--minify',a,'-o',b]);return rd(b)}
 
 /* сцена военки: её имя вписываем в код страницы */
 const scene=out('scene','js',js('scene',rd('_src/scene/vuc.js'),['--toplevel']));

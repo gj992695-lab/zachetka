@@ -67,6 +67,8 @@ try{history.scrollRestoration='manual'}catch{}
 let href=location.href;
 addEventListener('scroll',()=>{POS[href]=scrollY},{passive:true});
 addEventListener('popstate',()=>{href=location.href;route(true)});
+/* шапка и нижнее меню прячутся при прокрутке вниз и возвращаются, как только листаешь вверх */
+{let y0=0,acc=0,q=0;const b=document.body,go=()=>{q=0;const H=document.documentElement.scrollHeight-innerHeight,y=Math.max(0,Math.min(scrollY,H)),d=y-y0,f=document.activeElement;y0=y;if(innerWidth>760||y<72){b.classList.remove('hd-up','bb-hide');acc=0;return}acc=d>0===acc>0?acc+d:d;if(acc>24){if(!(f&&f.closest('.hdr')))b.classList.add('hd-up');b.classList.add('bb-hide')}else if(acc<-14)b.classList.remove('hd-up','bb-hide');if(y>H-40)b.classList.remove('bb-hide')};addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(go)},{passive:true})}
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  if(q('[data-vlm]')){menu($('#vlM').hidden);return}if(!q('.vl-mb'))menu(false);
  if(q('[data-vlre]')){route();return}

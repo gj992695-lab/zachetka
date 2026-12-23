@@ -44,3 +44,8 @@ body:not(.mb-pg):not(.mg-pg)>#main{min-height:calc(100vh - 64px);min-height:calc
 .sc2-dlg{grid-template-columns:minmax(0,1fr);overflow-x:hidden}.sc2-dlg .sc2-row>*{min-width:0}.sc2-dlg :is(input,select,textarea){max-width:100%;min-width:0}
 .dlg h2{padding-right:44px;overflow-wrap:anywhere}
 @media(max-width:380px){.mm-g2 a.mm-i{grid-template-columns:22px minmax(0,1fr) auto;padding:0 6px 0 11px;gap:7px}.mm-i b{font-size:14.5px}.sc2-dlg select{padding:0 28px 0 10px!important}}
+/* шапка уехала вверх — прилипающие панели едут за ней, а не висят посреди экрана */
+@media(max-width:760px){.tabsbar,.te-bar,.sc2-pal,.mass,.wk-livebar{transition:top .26s var(--ease)}body.hd-up :is(.tabsbar,.te-bar,.sc2-pal){top:0}body.hd-up :is(.mass,.wk-livebar){top:8px}}
+@media(max-height:480px) and (orientation:landscape) and (max-width:1000px){.tabsbar,.te-bar,.sc2-pal{top:0}.mass,.wk-livebar{top:8px}}
+.bbar.mo a[aria-current=page]{color:var(--ink-2)}.bbar.mo a[aria-current=page] svg{background:none}
+@media(max-width:760px){body.th-vuc.hd-up .hdr{transform:translateY(calc(-101% - 12px))}}
