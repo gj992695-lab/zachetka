@@ -42,7 +42,7 @@ const FR=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>'
 const SUBJ_DIFF = {omi:{lv:2,note:'Спокойно, если вовремя собрать анкету'},
  fin:{lv:5,note:''},
  im:{lv:4,note:'Сложно, но интересно'},
- 'Иностранный язык':{lv:4,note:''},
+ 'Английский язык':{lv:4,note:''},
  pm:{lv:3,note:''},
  'Безопасность жизнедеятельности':{lv:3,note:''},
  'Деловая переписка':{lv:3,note:''},
@@ -65,7 +65,7 @@ const SUBJECTS = [
 {about:'',topics:[],grade:[],errors:[],tasks:[],reviews:[],id:'omi',name:'Основы маркетинговых исследований',courses:[3],sems:[5],req:'o',alias:'Fundamentals of Marketing Research FMR маркетинговые исследования ресерч',control:'Экзамен',formats:['Кейс'],load:4,full:true},
 {about:'',topics:[],grade:[],errors:[],tasks:[],reviews:[],id:'im',name:'Интернет-маркетинг',courses:[3],sems:[5],req:'v',alias:'digital SEO Директ юзабилити',control:'Зачёт',formats:['Кейс'],load:3,full:true},
 {about:'',topics:[],grade:[],errors:[],tasks:[],reviews:[],id:'pm',name:'Проектный менеджмент',courses:[4],req:'o',alias:'PM проекты управление проектами диаграмма Ганта PMBoK',control:'Зачёт',formats:['Кейс'],load:3,full:true,sems:[7,8]},
-{about:'',topics:[],grade:[],errors:[],tasks:[],reviews:[],id:'s2',name:'Иностранный язык',courses:[1,2,3],req:'o',sems:[1,2,3,4,5,6],alias:'английский english',full:true,lite:true,control:'Экзамен',formats:['Устно','Письменно'],load:3},
+{about:'',topics:[],grade:[],errors:[],tasks:[],reviews:[],id:'s2',name:'Английский язык',courses:[1,2,3],req:'o',sems:[1,2,3,4,5,6],alias:'иностранный язык english',full:true,lite:true,control:'Экзамен',formats:['Устно','Письменно'],load:3},
 {about:'',topics:[],grade:[],errors:[],tasks:[],reviews:[],id:'s3',name:'Безопасность жизнедеятельности',courses:[1],req:'o',sems:[1],alias:'бжд',full:true,lite:true,control:'Экзамен',formats:['Тест','Устно'],load:3},
 {about:'',topics:[],grade:[],errors:[],tasks:[],reviews:[],id:'s15',name:'Деловая переписка',courses:[1],req:'v',sems:[2],alias:'',full:true,lite:true,control:'Зачёт',formats:['Устно','Письменно'],load:3},
 {about:'',topics:[],grade:[],errors:[],tasks:[],reviews:[],id:'s34',name:'Основы отраслевой экономики',courses:[3],req:'o',sems:[5,6],alias:'',full:true,lite:true,control:'Экзамен',formats:['Тест','Устно'],load:3},
@@ -75,7 +75,7 @@ const SUBJECTS = [
 SUBJECTS.forEach(s=>{if(s.lite){const d=SUBJ_DIFF_RAW[s.name];s.load=d?Math.max(1,d.lv):3}});
 /* Форма контроля по семестрам: графики сессий учебного офиса для BA28 (зима и лето 2024/25, зима 2025/26).
    Где семестр не указан — берётся общая форма контроля предмета. */
-const CTL_SEM={'Иностранный язык':{1:'Зачёт',2:'Зачёт',3:'Зачёт'},
+const CTL_SEM={'Английский язык':{1:'Зачёт',2:'Зачёт',3:'Зачёт'},
  'Безопасность жизнедеятельности':{1:'Зачёт'},
  'Деловая переписка':{2:'Зачёт'}};
 SUBJECTS.forEach(s=>{const m=CTL_SEM[s.id]||CTL_SEM[s.name];if(!m)return;s.ctlSem=m;const ks=Object.keys(m).map(Number).sort((a,b)=>a-b);s.control=m[ks[ks.length-1]]});
@@ -184,7 +184,7 @@ const T_MAP = {fin:['Заверский Сергей Михайлович'],
  pm:['Полковников Владимир Алексеевич'],
  'Основы отраслевой экономики':['Заверский Сергей Михайлович','Чуркина Наталья Михайловна'],
  'Деловая переписка':['Акимова Ольга Александровна'],
- 'Иностранный язык':['Шарабарина Наталья Эдуардовна','Горшкова Ирина Валентиновна','Смирнова Наталия Александровна','Уваров Валерий Игоревич']};
+ 'Английский язык':['Шарабарина Наталья Эдуардовна','Горшкова Ирина Валентиновна','Смирнова Наталия Александровна','Уваров Валерий Игоревич']};
 
 
 
