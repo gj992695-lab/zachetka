@@ -13,3 +13,5 @@
 .dfc-t{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--peach);font-weight:600;font-size:18px}.dfc-t b{font-size:28px;letter-spacing:-.02em}
 @media(max-width:720px){.df{width:100%;font-size:19px;padding-right:14px}.df-r{width:64px;height:64px;font-size:20px}.df small{font-size:15px}}
 @media(min-width:1081px){.filters:not(.f2,.f3):has(#fso){grid-template-columns:minmax(0,1.5fr) auto repeat(4,minmax(0,1fr))}}
+
+.wk-rate.miss legend{color:#8A3B0E}.wk-rate.miss label span{border-color:#C9662B;background:#FFF0E2}.cat-hid{margin:26px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}

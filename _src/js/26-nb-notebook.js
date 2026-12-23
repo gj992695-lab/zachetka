@@ -318,7 +318,7 @@ function nbAppend(cur,id,nodes,html,move){let t=id?NB.list.find(x=>x.id===id):nu
  const k=$$('#nbQ').map(i=>i.closest('.ow-kids, .nb-mk')).filter(Boolean);k.forEach(x=>x.innerHTML=nbTreeKids());return true}
 /* «С сайта»: конспекты тем и файлы предметов прямо в заметку */
 let NBS=null;
-function nbSiteImport(insert){NBS={insert,sid:null};const fav=myFav(),rest=SUBJECTS.filter(s=>!S.fav.includes(s.id)&&!s.vuc);
+function nbSiteImport(insert){NBS={insert,sid:null};const fav=myFav(),rest=subjList().filter(s=>!S.fav.includes(s.id)&&!s.vuc);
  document.body.insertAdjacentHTML('beforeend',`<div class="nbs-bg" id="nbsBg"><div class="nbs" role="dialog" aria-modal="true" aria-labelledby="nbsH"><div class="nbs-h"><h2 id="nbsH">Вставить с сайта</h2><button type="button" class="ow-ib" data-nbsx aria-label="Закрыть">✕</button></div><input type="search" id="nbsQ" placeholder="Найти предмет" aria-label="Найти предмет"><div class="nbs-b" id="nbsB">${nbsSubj(fav,rest,'')}</div></div></div>`);
  $('#nbsQ').focus()}
 const nbsSubj=(fav,rest,q)=>{q=norm(q);const f=s=>!q||qHit(s.name+' '+(s.alias||''),q);const row=s=>`<button type="button" class="nbs-i" data-nbss="${s.id}"><i class="ow-dot bg-${(KIND[kindOf(s)]||[])[1]||'orange'}"></i>${esc(s.name)}</button>`;const a=fav.filter(f),b=rest.filter(f).slice(0,40);
@@ -333,10 +333,10 @@ const nbsClose=()=>{const b=$('#nbsBg');if(b)b.remove();NBS=null};
 document.addEventListener('click',e=>{if(!NBS)return;let b;
  if(e.target.id==='nbsBg'||e.target.closest('[data-nbsx]'))return nbsClose();
  if(b=e.target.closest('[data-nbss]'))return nbsOpen(b.dataset.nbss);
- if(e.target.closest('[data-nbsback]')){$('#nbsQ').hidden=false;$('#nbsB').innerHTML=nbsSubj(myFav(),SUBJECTS.filter(s=>!S.fav.includes(s.id)&&!s.vuc),$('#nbsQ').value);return}
+ if(e.target.closest('[data-nbsback]')){$('#nbsQ').hidden=false;$('#nbsB').innerHTML=nbsSubj(myFav(),subjList().filter(s=>!S.fav.includes(s.id)&&!s.vuc),$('#nbsQ').value);return}
  if(b=e.target.closest('[data-nbst]')){const tops=(NBS.d.topics||[]).filter(t=>t.body),list=b.dataset.nbst==='all'?tops:[tops[+b.dataset.nbst]];const html=list.map(t=>`<h2>${esc(t.title)}</h2><p><em>Конспект с сайта · ${esc(NBS.s.name)}</em></p>${wClean(t.body)}`).join('');NBS.insert(html);toast(list.length>1?`Вставлено конспектов: ${list.length}`:'Конспект вставлен');return nbsClose()}
  if(b=e.target.closest('[data-nbsf]')){const [mi,fi]=b.dataset.nbsf.split('|').map(Number),m=NBS.d.materials[mi],f=m.files[fi];const img=/^image\//.test(f.mime||'')||/\.(png|jpe?g|webp|gif)$/i.test(f.name||'');NBS.insert(img?`<p><img loading="lazy" decoding="async" src="${esc(f.url)}" alt="${esc(f.name)}"></p>`:`<p><a href="${esc(f.url)}">${esc(f.name)}</a> <em>(${esc(m.title||m.kind||'')}${m.year?', '+m.year:''})</em></p>`);toast('Файл вставлен в заметку');return nbsClose()}});
-document.addEventListener('input',e=>{if(e.target.id==='nbsQ'&&NBS)$('#nbsB').innerHTML=nbsSubj(myFav(),SUBJECTS.filter(s=>!S.fav.includes(s.id)&&!s.vuc),e.target.value)});
+document.addEventListener('input',e=>{if(e.target.id==='nbsQ'&&NBS)$('#nbsB').innerHTML=nbsSubj(myFav(),subjList().filter(s=>!S.fav.includes(s.id)&&!s.vuc),e.target.value)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NBS)nbsClose()});
 
 /* свои папки блокнота */

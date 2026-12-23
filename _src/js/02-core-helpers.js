@@ -17,7 +17,7 @@ const sLink=n=>{const x=byName(n);return x?`<a class="link" href="/subject/${x.i
 const plural=(n,a,b,c)=>{const x=n%100,y=n%10;return `${n} ${x>10&&x<20?c:y===1?a:y>=2&&y<=4?b:c}`};
 const ALLN=SUBJECTS.length,MINP=D.tiers[0].level,HELP=D.cats.helper,TAR=D.cats.tariffs;
 function goal(n){if(window.ym&&window.YM_ID)ym(YM_ID,'reachGoal',n);(window.goals=window.goals||[]).push(n)}
-function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#313135;color:#fff;padding:11px 17px;border-radius:12px;z-index:90;font-size:15.5px;max-width:calc(100% - 32px)';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3200)}
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#313135;color:#fff;padding:11px 17px;border-radius:12px;z-index:400;font-size:15.5px;max-width:calc(100% - 32px)';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3200)}
 
 /* Состояние прототипа */
 const S={auth:store.get('auth',false),tier:store.get('tier',0),course:store.get('course',{}),projects:store.get('projects2',null),fav:store.get('fav',[]),tEdit:store.get('tEdit',{}),sDiff:store.get('sDiff',{})};
@@ -33,9 +33,11 @@ const emblem=n=>{let r='';PX[n].forEach((l,y)=>[...l].forEach((c,x)=>{if(c==='#'
 const KIND={vuc:['Военная кафедра','vuc','#3F4D22','flag'],fin:['Финансы','blue','#4FA3D6','coin'],econ:['Экономика','teal','#527874','bars'],mgmt:['Менеджмент','orange','#EF7E44','flag'],mkt:['Маркетинг','maroon','#A84D55','horn'],quant:['Цифры и данные','violet','#7C6AAA','sigma'],law:['Право и общество','mustard','#DAA443','scale'],lang:['Языки','blue','#4FA3D6','talk'],hum:['Гуманитарные','mustard','#DAA443','open'],prac:['Практика','teal','#527874','case']};
 const kindOf=s=>{if(s.vuc)return 'vuc';const n=s.name.toLowerCase();return /практик|физическая/.test(n)?'prac':/язык|переписк|коммуникац|речи|этика/.test(n)?'lang':/маркет|бренд|потребител/.test(n)?'mkt':/финанс|банк|налог|денежн|оценка бизнеса|инвест|учёт/.test(n)?'fin':/эконом/.test(n)?'econ':/математ|статист|данн|информат|цифров|информационн|программн|геоинф|эмпирич/.test(n)?'quant':/право|правов|государств|политолог|безопасн/.test(n)?'law':/истори|филос|культур|психолог|критич|межфак/.test(n)?'hum':'mgmt'};
 /* Единый источник данных о преподавателях: все страницы читают только отсюда */
+/* фото преподавателей: номер в FACULTY → хэш файла img/t/<номер>.<хэш>.webp; фото, загруженное на странице преподавателя, важнее */
+const TPH={f4:'6c4b83',f5:'e24d04',f6:'c01ec6',f7:'eeacbc',f8:'f8245a',f9:'b8f904',f10:'a8c57f',f11:'3b7b45',f12:'8ca52f',f13:'9d7373',f14:'db8f9e',f15:'439177',f16:'3db7fe',f17:'a1909c',f18:'32c5a1',f19:'a98ff3',f20:'6844ad',f21:'870bba',f22:'84a54d',f23:'ef3a5e',f24:'f20bd9',f25:'0dfb3b',f26:'f8aa95',f27:'fcabfe',f28:'aaf1ae',f29:'48f86f',f30:'7a41e9',f31:'cc91fb',f32:'7bd016',f33:'409fe4',f34:'da7dc8',f35:'e77fb3',f36:'a6e0fb',f37:'ccaf6f',f38:'d99143',f39:'daa274',f40:'109fbd',f41:'a73746',f42:'6ea368',f43:'53d1b6',f44:'c5dfac',f45:'ef9910',f46:'3db5bb',f47:'f12f48',f48:'754f74',f49:'0d5ec4',f50:'7b2747',f51:'befb38',f52:'311ed3',f53:'4240e9',f54:'b8df7e',f55:'3fdca4',f56:'f35e5d',f57:'579fea',f58:'2fe980',f59:'8b62c6',f60:'790d13'};
 const TPHOTO={'Гриценко Александр Анатольевич':'/img/tph1.5c1754.webp'};
 const TTAG={'Гриценко Александр Анатольевич':'Босс маркетинга'};
-const TEACH=(()=>{const a=FACULTY.map((f,i)=>({id:'f'+i,name:f[0],role:f[1],dept:f[2],disc:f[3],photo:TPHOTO[f[0]]||'',tag:TTAG[f[0]]||''}));FACULTY_X.forEach((f,i)=>a.splice(10,0,{id:'x'+i,name:f[0],role:f[1],dept:f[2],disc:f[3],...f[4]}));return a})();
+const TEACH=(()=>{const a=FACULTY.map((f,i)=>({id:'f'+i,name:f[0],role:f[1],dept:f[2],disc:f[3],photo:TPHOTO[f[0]]||(TPH['f'+i]?`/img/t/f${i}.${TPH['f'+i]}.webp`:''),tag:TTAG[f[0]]||''}));FACULTY_X.forEach((f,i)=>a.splice(10,0,{id:'x'+i,name:f[0],role:f[1],dept:f[2],disc:f[3],...f[4]}));return a})();
 const BASE_LINKS=(()=>{const m={};Object.entries(T_MAP).forEach(([k,ns])=>{const su=SUBJECTS.find(x=>x.id===k||x.name===k);if(!su)return;ns.forEach(n=>{const t=TEACH.find(x=>x.name===n);if(t)(m[t.id]=m[t.id]||[]).push(su.id)})});return m})();
 const T=id=>({subs:BASE_LINKS[id]||[],photo:'',...TEACH.find(x=>x.id===id),...(S.tEdit[id]||{})});
 const allT=()=>TEACH.map(x=>T(x.id));
@@ -70,4 +72,8 @@ const FAQ=[
  ['Сколько людей можно добавить в проект?','Сколько нужно. Каждому участнику задаётся доступ: владелец, редактор или наблюдатель.'],
  ['Это официальный сайт ВШБ МГУ?','Нет. Это независимый студенческий проект, он не связан с МГУ и Высшей школой бизнеса МГУ.'],
 ];
-
+/* Каталог показывает только предметы с обложкой: старый список учебного плана устарел, остальные добавляем по мере готовности.
+   SUBJ_ON — что показать, пока оценки и обложки не приехали с сервера. Скрытый предмет открывается по прямой ссылке, остаётся в «Моих предметах» и в расписании. */
+const SUBJ_ON=['pm','fin','im','s35','s2','s15'];
+const subjOn=s=>SUBJ_ON.includes(s.id)||!!(WCAT.pages['subject:'+s.id]||{}).cover;
+const subjList=()=>SUBJECTS.filter(subjOn);
