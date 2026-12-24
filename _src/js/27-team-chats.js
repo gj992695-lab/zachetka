@@ -36,7 +36,7 @@ function chGrow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+
 async function chSend(k){const f=$(`form[data-chk="${k}"]`);if(!f)return;const t=f.querySelector('textarea'),text=t.value.trim();
  /* файлы ещё грузятся — отправим сами, как только загрузятся */
  if(CHA[k].some(x=>!x.url&&!x.err)){CHQ[k]=1;chBtn(k);return}CHQ[k]=0;
- const att=CHA[k].filter(x=>x.url).map(x=>({u:x.url,m:x.mime,n:x.name,s:x.size,...(x.w&&x.h?{w:x.w,h:x.h}:{})}));if(!text&&!att.length)return;
+ const att=CHA[k].filter(x=>x.url).map(x=>({u:x.url,m:x.mime,n:x.name,s:x.size,...(x.w&&x.h?{w:x.w,h:x.h}:{})}));if(!text&&!att.length)return;$('.mg-ep',f)&&emoToggle(f);
  const keep=CHA[k];CHA[k]=[];t.value='';chGrow(t);chPvDraw(k);if(await msSend(text,att)===false){t.value=text;CHA[k]=keep;chPvDraw(k)}else keep.forEach(x=>x.prev&&URL.revokeObjectURL(x.prev));const n=$(`form[data-chk="${k}"] textarea`);if(n){n.focus({preventScroll:true});chBtn(k)}}
 /* события */
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-chk]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();chSend(f.dataset.chk)},true);
