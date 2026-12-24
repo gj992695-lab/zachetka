@@ -78,3 +78,10 @@ body.sc2-lock{overflow:hidden}
  .sc2-ov{align-items:end;padding:0}.sc2-dlg{border-radius:20px 20px 0 0!important;max-height:92vh;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))!important}
  .sc2-ul li{grid-template-columns:48px minmax(0,1fr) auto}
 }
+.sc2-dls{display:grid;gap:4px;margin-top:5px;min-width:0}
+.sc2-dls a{display:grid;min-width:0;padding:5px 8px;border-radius:9px;background:#FDEBDD;border-left:3px solid var(--orange-ink);color:var(--ink);text-decoration:none;text-align:left;line-height:1.25}
+.sc2-dls a b{font-size:13px!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}.sc2-dls a small{font-size:12px;color:var(--ink-2)}
+.sc2-dls a>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc2-dls.hl a{box-shadow:0 0 0 2px var(--orange)}
+.sc2-dh{min-width:0;align-content:start}
+.sc2-sun{margin-bottom:12px;padding:12px 14px!important}.sc2-days .on i.sdl{background:var(--orange)}.sc2-dls+p{margin-top:8px}.sc2-days i.sdl{background:var(--orange-ink);width:14px;margin-left:-7px;border-radius:3px}

@@ -39,6 +39,10 @@ await step('ник в Telegram', async () => {
   ok('ник: в команде ждёт регистрации', /@nobody_here\s*Ждёт регистрации/.test(await M.tx())); await M.keyboard.press('Escape'); await M.waitForTimeout(400); await M.locator('[data-tnx]').click(); await M.waitForTimeout(700); ok('ник: приглашение отменяется', !await M.locator('[data-tnx]').count());
   await M.fill('#wsMemF input', '@tg_base'); await M.locator('#wsMemF .btn').click(); await M.waitForTimeout(900); ok('ник: кто уже на сайте, добавлен сразу', (await A('maxi', 'projects/' + id)).project.members.some(m => m.login === 'base')); await A('maxi', 'projects/' + id + '/op', { op: 'delete' });
 });
+await step('срок в календаре', async () => {
+  await M.go('/subject/s35'); const d = await M.evaluate(() => { const x = addD(schedDate(3, 2), 0); S.dl.s35 = [{ t: 'Проверка срока', d: x }]; saveK('dl'); refreshSide(); return x; }); await M.waitForTimeout(300); await M.locator('.dlc .pg-h a').first().click(); await M.waitForTimeout(1500);
+  ok('срок: ссылка ведёт на свою неделю', M.url().endsWith('tab=sched&d=' + d) && await M.locator('.sc2-dls.hl').innerText().then(t => /Проверка срока/.test(t), () => false)); await M.evaluate(() => { S.dl.s35 = []; saveK('dl'); });
+});
 await step('предмет', async () => {
   await B.go('/newsubject'); await B.fill('[name=title]', 'Проверочный курс'); await B.locator('.wk-semb label').nth(4).click(); await save(B); const u = new URL(B.url()).pathname, id = u.split('/')[2];
   await M.go('/subjects'); ok('предмет: появился у студента', (await cards(M, 's')).includes('Проверочный курс'), await cards(M, 's'));
