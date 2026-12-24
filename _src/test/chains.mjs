@@ -30,6 +30,15 @@ await step('темы группы', async () => {
   ok('темы: вкладка появилась у обоих', /Домашка/.test(await M.locator('.mg-tp').innerText()) && /Домашка/.test(await N.locator('.mg-tp').innerText())); await M.locator('.mg-tp [data-tp]').nth(2).click(); await M.waitForTimeout(500); await M.fill('#msMsg', 'стр. 40'); await M.locator('.ch-send').click(); await N.waitForTimeout(900);
   ok('темы: во «Всех» видно с меткой темы', /Домашка\s*стр. 40/.test(await N.locator('.mg-mi').innerText())); await N.locator('.mg-tp [data-tp="0"]').click(); await N.waitForTimeout(700); ok('темы: в «Общем» чужой темы нет', !/стр. 40/.test(await N.locator('.mg-mi').innerText())); await N.go('/chats');
 });
+await step('ник в Telegram', async () => {
+  await M.go('/chats'); await M.evaluate(() => msNew()); await M.waitForTimeout(500); const q = '.mg-pk .mg-q input', pl = () => M.locator('.mg-pk .mg-pl').innerText();
+  await M.fill(q, 'https://t.me/TG_free'); await M.waitForTimeout(700); ok('ник: нашёлся по ссылке', /free[\s\S]*@tg_free в Telegram/.test(await pl()), await pl());
+  await M.fill(q, '@nobody_here'); await M.waitForTimeout(700); await M.locator('.mg-pk [data-mzu="@nobody_here"]').click(); await M.waitForTimeout(400); await M.fill('.mg-1 textarea', 'Привет'); await M.locator('.mg-1 .btn').click(); await M.waitForTimeout(800);
+  ok('ник: приглашение открывает Telegram с текстом', /^https:\/\/t\.me\/nobody_here\?text=.+BSMSU_bot/.test(await M.locator('.tn-s a').getAttribute('href')));
+  const id = (await A('maxi', 'projects', { name: 'Зову по нику' })).project.id; await M.go('/project/' + id); await M.evaluate(() => { WS.tab = 'info'; wsDraw(); }); await M.fill('#wsMemF input', '@nobody_here'); await M.locator('#wsMemF .btn').click(); await M.waitForTimeout(900);
+  ok('ник: в команде ждёт регистрации', /@nobody_here\s*Ждёт регистрации/.test(await M.tx())); await M.keyboard.press('Escape'); await M.waitForTimeout(400); await M.locator('[data-tnx]').click(); await M.waitForTimeout(700); ok('ник: приглашение отменяется', !await M.locator('[data-tnx]').count());
+  await M.fill('#wsMemF input', '@tg_base'); await M.locator('#wsMemF .btn').click(); await M.waitForTimeout(900); ok('ник: кто уже на сайте, добавлен сразу', (await A('maxi', 'projects/' + id)).project.members.some(m => m.login === 'base')); await A('maxi', 'projects/' + id + '/op', { op: 'delete' });
+});
 await step('предмет', async () => {
   await B.go('/newsubject'); await B.fill('[name=title]', 'Проверочный курс'); await B.locator('.wk-semb label').nth(4).click(); await save(B); const u = new URL(B.url()).pathname, id = u.split('/')[2];
   await M.go('/subjects'); ok('предмет: появился у студента', (await cards(M, 's')).includes('Проверочный курс'), await cards(M, 's'));
