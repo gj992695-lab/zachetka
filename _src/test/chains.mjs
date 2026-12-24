@@ -16,6 +16,14 @@ const save = async p => { await p.locator('.wk-savebar .btn-o:not([type=button])
 const sel = (p, n, v) => p.evaluate(([n, v]) => { const s = document.querySelector(`.wk-form [name=${n}]`); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }, [n, v]);
 const cards = (p, k) => p.evaluate(k => { if (k === 's') { cat.n = 999; catDraw(); return [...document.querySelectorAll('#rows .gc h3,#rows .gc b,#rows h3')].map(x => x.textContent.replace(/\u00ad/g, '')); } fc.n = 999; fcDraw(); return [...document.querySelectorAll('#frows .tc h3')].map(x => x.textContent.replace(/\u00ad/g, '')); }, k);
 
+await step('учёба', async () => {
+  const g = (await A('maxi', 'chat/new', { name: 'Опросная', logins: [] })).id, l = (await A('maxi', 'chat/g/' + g, { op: 'link', on: 1 })).link; await A('base', 'chat/join', { t: l });
+  await M.go('/chats?c=g/' + g, 1800); await N.go('/chats?c=g/' + g, 1800); await M.locator('#msF label.ch-at').click(); await M.locator('.ch-menu [data-a=p]').click(); await M.waitForTimeout(400); await M.locator('[data-plt="0"]').click(); await M.locator('.mn-sh .st-sb button').click(); await N.waitForTimeout(1200);
+  ok('опрос: сразу виден второму', await N.locator('.pl').count() === 1); await N.locator('.pl [data-plv="0"]').click(); await M.waitForTimeout(900); await M.locator('.pl [data-plv="1"]').click(); await M.waitForTimeout(600); ok('опрос: голоса обоих', /2 голоса/.test(await M.locator('.pl').innerText()), await M.locator('.pl').innerText());
+  await M.go('/account?tab=study', 1800); await M.locator('[data-fog]').click(); await N.go('/account?tab=study', 1800); ok('занятие: проект или переписка не нужны чужому', !/Вместе/.test(await N.locator('.st-lv').innerText())); await M.locator('[data-foe]').click();
+  await N.locator('[data-stnew]').click(); await N.fill('.mn-sh [name=q]', 'Вопрос карточки'); await N.fill('.mn-sh [name=a]', 'Ответ'); await N.locator('.mn-sh .st-fb button').click(); await N.keyboard.press('Escape'); await N.waitForTimeout(2600); await N.go('/account?tab=study', 1800); ok('карточка: пережила перезагрузку и дошла до сервера', !!Object.values((await A('base', 'me/data')).data.srs || {}).some(c => c.q === 'Вопрос карточки'));
+  await N.locator('[data-strun]').click(); await N.locator('.st-gr [data-stflip]').click(); await N.waitForTimeout(400); await N.locator('[data-stg="1"]').click(); await N.waitForTimeout(300); ok('карточка: на сегодня всё', /Готово на сегодня/.test(await N.locator('.st-ov').innerText())); await N.keyboard.press('Escape');
+});
 await step('предмет', async () => {
   await B.go('/newsubject'); await B.fill('[name=title]', 'Проверочный курс'); await B.locator('.wk-semb label').nth(4).click(); await save(B); const u = new URL(B.url()).pathname, id = u.split('/')[2];
   await M.go('/subjects'); ok('предмет: появился у студента', (await cards(M, 's')).includes('Проверочный курс'), await cards(M, 's'));

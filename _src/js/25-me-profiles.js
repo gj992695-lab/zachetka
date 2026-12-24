@@ -68,16 +68,17 @@ Object.assign(PX,{
  c_over:['.....##.....','....####....','...######...','..########..','.##########.','############','.##########.','.##########.','.####..####.','.####..####.','.####..####.','.####..####.'],
  c_prof:['....####....','...######...','..########..','..##.##.##..','..########..','...##..##...','....####....','............','..########..','.##########.','############','############'],
  c_sched:['..#......#..','############','############','#..........#','#.##.##.##.#','#.##.##.##.#','#..........#','#.##.##.##.#','#.##.##.##.#','#..........#','############','............'],
+ c_study:['....####....','.....##.....','...######...','..########..','.####..####.','.####..####.','.####..####.','.####...###.','.#########..','..########..','...######...','............'],
  c_dl:['....####....','..########..','.####..####.','.####..####.','#####..#####','#####..#####','#####.....##','############','.##########.','.##########.','..########..','....####....'],
  c_proj:['.###.###.###','.###.###.###','.###.###.###','.###.###.###','.###.###.###','.###.###....','.###.###....','.###.###....','.###........','.###........','.###........','............'],
  c_nb:['.#########..','.#########..','##.......##.','.#########..','##.......##.','.#########..','##.....####.','.#########..','.#########..','##.......##.','.#########..','............'],
  c_cards:['....########','....########','########.###','########.###','##....##.###','##....##.###','##....##.###','########.###','########.###','########....','########....','............'],
  c_set:['.....##.....','.##.####.##.','.##########.','..###..###..','.###....###.','####....####','####....####','.###....###.','..###..###..','.##########.','.##.####.##.','.....##.....'],
  c_adm:['.##########.','############','############','############','#########.##','########..##','##.####..###','.##..#..###.','.###...####.','..###.####..','...######...','.....##.....']});
-const OW_BG={md:'orange',over:'orange',prof:'violet',subj:'blue',sched:'teal',dl:'maroon',chats:'violet',proj:'mustard',nb:'orange',cards:'blue',contrib:'mustard',set:'teal',adm:'maroon'};
-const OW_PX={md:'c_md',over:'c_over',prof:'c_prof',subj:'open',sched:'c_sched',dl:'c_dl',chats:'talk',proj:'c_proj',nb:'c_nb',cards:'c_cards',contrib:'coin',set:'c_set',adm:'c_adm'};
+const OW_BG={study:'maroon',md:'orange',over:'orange',prof:'violet',subj:'blue',sched:'teal',dl:'maroon',chats:'violet',proj:'mustard',nb:'orange',cards:'blue',contrib:'mustard',set:'teal',adm:'maroon'};
+const OW_PX={study:'c_study',md:'c_md',over:'c_over',prof:'c_prof',subj:'open',sched:'c_sched',dl:'c_dl',chats:'talk',proj:'c_proj',nb:'c_nb',cards:'c_cards',contrib:'coin',set:'c_set',adm:'c_adm'};
 const owIc=(k,cl='')=>`<span class="ow-ic bg-${OW_BG[k]||'orange'} ${cl}" aria-hidden="true">${emblem(OW_PX[k]||'c_over')}</span>`;
-const OW_TABS=[['over','Обзор','/account'],['prof','Профиль','/account?tab=prof'],['subj','Мои предметы','/account?tab=subj'],['sched','Расписание','/account?tab=sched'],['dl','Дедлайны','/account?tab=dl'],['md','Moodle','/moodle'],['chats','Сообщения','/chats'],['proj','Проекты','/projects'],['nb','Блокнот','/account?tab=nb'],['cards','Коллекция','/account?tab=cards'],['contrib','Мой вклад','/contrib'],['set','Настройки','/account?tab=set']];
+const OW_TABS=[['over','Обзор','/account'],['prof','Профиль','/account?tab=prof'],['subj','Мои предметы','/account?tab=subj'],['sched','Расписание','/account?tab=sched'],['study','Учёба','/account?tab=study'],['dl','Дедлайны','/account?tab=dl'],['md','Moodle','/moodle'],['chats','Сообщения','/chats'],['proj','Проекты','/projects'],['nb','Блокнот','/account?tab=nb'],['cards','Коллекция','/account?tab=cards'],['contrib','Мой вклад','/contrib'],['set','Настройки','/account?tab=set']];
 /* недавние страницы — хранятся только в браузере */
 /* свои проекты с сервера (без демо): для счётчика в кабинете и дерева слева */
 let WS_LIST=null;
@@ -148,7 +149,7 @@ function owTree(cur){const fav=myFav(),dlN=owDl().filter(x=>x.d>=T0).length,un=t
  const dot=s=>`<i class="ow-dot bg-${(KIND[kindOf(s)]||[])[1]||'orange'}"></i>`;
  const kid=(h,l,act,lead)=>`<a class="ow-k ${act?'on':''}" href="${h}">${lead}<span>${esc(l)}</span></a>`;
  const row=([k,l,h])=>{const on=k===cur;let badge='',kids='';
-  if(k==='dl'&&dlN)badge=`<em>${dlN}</em>`;if(k==='chats'&&un)badge=`<em class="hot">${un}</em>`;
+  if(k==='dl'&&dlN)badge=`<em>${dlN}</em>`;if(k==='study'){const n=srCount();if(n)badge=`<em>${n}</em>`}if(k==='chats'&&un)badge=`<em class="hot">${un}</em>`;
   if(k==='nb'&&!nbOpen())badge=`<em class="soon" title="В тарифе «Максимум»">750 ₽</em>`;
   if(k==='subj'&&fav.length)kids=fav.slice(0,12).map(s=>kid(`/subject/${s.id}`,s.name,location.pathname==='/subject/'+s.id,dot(s))).join('');
   if(k==='proj'&&pr.length)kids=pr.slice(0,8).map(x=>kid(`/project/${x.id}`,x.name||'Проект',location.pathname==='/project/'+x.id,'<i class="ow-dot bg-mustard"></i>')).join('');
@@ -169,10 +170,11 @@ function owOutline(){if(!NB.api)return '';const hs=NB.api.headings().filter(h=>h
 const owRight=cur=>cur==='nb'?`<aside class="ow-r nb-rail" aria-label="Заметка: оглавление, связи и теги"><div id="nbRail">${nbRail()}</div></aside>`:`<aside class="ow-r" aria-label="Профиль и сроки">${cur!=='over'&&cur!=='prof'?`<div class="ow-p ow-pc">${mpCard(S.prof,{edit:1})}</div>`:''}${owSoon()}</aside>`;
 
 /* ---------- центр «Обзора»: шапка профиля и плитки разделов ---------- */
-const OW_DESC={md:'Курсы, файлы, задания и оценки',prof:'Аватар, обложка, статус и цвет',subj:'Предметы, которые ты отметил',sched:'Пары по дням с началом и концом',dl:'Сроки из Moodle и свои',chats:'Переписка со студентами',proj:'Канбан, Гант, заметки команды',nb:'Свои заметки, фото и конспекты',cards:'Карточки предметов и преподавателей',contrib:'Правки, рубли и переводы',set:'Вход, Telegram, уведомления'};
+const OW_DESC={md:'Курсы, файлы, задания и оценки',prof:'Аватар, обложка, статус и цвет',subj:'Предметы, которые ты отметил',sched:'Пары по дням с началом и концом',study:'Карточки на повторение и таймер',dl:'Сроки из Moodle и свои',chats:'Переписка со студентами',proj:'Канбан, Гант, заметки команды',nb:'Свои заметки, фото и конспекты',cards:'Карточки предметов и преподавателей',contrib:'Правки, рубли и переводы',set:'Вход, Telegram, уведомления'};
 function owMeta(k){try{if(k==='subj'){const n=myFav().length;return n?`${n} ${pl(n,'предмет','предмета','предметов')}`:''}
  if(k==='sched'){const w=schedWd(),n=w?schedDay(w).length:0;return n?`сегодня ${n} ${pl(n,'пара','пары','пар')}`:''}
  if(k==='dl'){const n=owDl().filter(x=>x.d>=T0).length;return n?`${n} ${pl(n,'срок','срока','сроков')}`:''}
+ if(k==='study'){const n=srCount();return n?`повторить ${n}`:''}
  if(k==='chats'){const n=typeof DM==='object'?DM.unread:0;return n?`${n} новых`:''}
  if(k==='proj'){const L=myProj(),a=L.filter(x=>!x.done).length,d=L.length-a;return L.length?[a?`${a} ${pl(a,'активный','активных','активных')}`:'',d?`${d} ${pl(d,'завершён','завершены','завершены')}`:''].filter(Boolean).join(' · '):''}
  if(k==='nb'){if(!nbOpen())return 'в «Максимуме»';const n=NB.list.length;return n?`${n} ${pl(n,'заметка','заметки','заметок')}`:''}}catch{}return ''}
