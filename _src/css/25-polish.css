@@ -9,7 +9,7 @@
 @media(min-width:1081px){.filters.f3{grid-template-columns:minmax(0,1.6fr) auto minmax(0,1.3fr) minmax(0,1fr)}}
 @media(max-width:760px){.filters,.filters.f3{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.filters .wide{grid-column:1/-1!important}.filters.f3>.wide:nth-child(3){grid-column:auto!important}.ct .flv-w{margin:0;width:auto;min-width:0}.fbtn{justify-self:start}.res{min-height:46px;margin-top:2px}}
 /* карточка без оценок и конспектов: нули не показываем */
-.gc-st.z{display:none}
+
 @media(max-width:760px){.tc .tc-resp{max-width:none;overflow:visible;font-size:12px;letter-spacing:0;padding:3px 8px}}
 /* кабинет на телефоне: круг аватара не закрывает имя */
 @media(max-width:1000px){.phead.mp-m{padding-top:58px!important}}
