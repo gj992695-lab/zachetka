@@ -40,3 +40,7 @@
 /* фото преподавателя на компьютере — размером с обложку предмета; на карточке место под предметы есть всегда */
 @media(min-width:1000px){.wk-tport img{width:290px;height:290px}.wk-ini.big{width:270px;height:270px;font-size:110px}}
 .tc.real .tc-list{min-height:66px}
+/* преподаватели: у карточек одного ряда имя, фото, должность, предметы и кафедра на одной высоте */
+@supports(grid-template-rows:subgrid){#frows .tdeck,#frows.tdeck{row-gap:7px}#frows .tc.real{grid-row:span 5;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);margin-bottom:12px}#frows .tc.real .tc-in{grid-row:1/-1;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+#frows .tc.real.adm .tc-in,#frows .tc.real.tagged .tc-in,#frows .tc.real.resp .tc-in{padding-top:9px}#frows .tc.real.adm .tc-top,#frows .tc.real.tagged .tc-top,#frows .tc.real.resp .tc-top{padding-top:20px}#frows .tc-art{align-self:start}}
+@media(max-width:760px){#frows .tc.real{margin-bottom:3px}}
