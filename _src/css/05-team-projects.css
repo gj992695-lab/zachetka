@@ -132,3 +132,4 @@
 .ev-src{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline;margin:8px 0 0}.ev-src .muted a{color:inherit}
 .sc-l .tag{white-space:nowrap;font-weight:600}.sc-l li>span:nth-child(2)>b{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ws>.cabnav{padding-top:0}.ws>.cabnav+.phead{padding-top:16px}
+.col-b h2{display:flex;align-items:baseline;gap:8px;margin:26px 0 12px;font-size:22px}.col-b h2 span{font-size:16px;font-weight:600;color:var(--ink-2)}
