@@ -15,8 +15,8 @@ async function msReact(k,e){const c=MS.cur,m=msFind(k);if(!c||!m||m.st)return;co
 /* закреплённое сообщение; на форуме вместо него — лучший ответ */
 function msPinDraw(){const c=MS.cur,b=c&&$('.mg-pin',c.box);if(!b||!c.st)return;const p=c.k==='f'&&c.st.okm||c.st.pin,ok=p&&c.k==='f'&&p===c.st.okm;b.hidden=!p;if(!p)return;b.dataset.mspin=p.k;const h=`${msI(ok?'ok':'pin')}<span><b>${ok?'Лучший ответ: '+esc(p.name||''):'Закреплено'}</b><small>${esc(p.t||'Вложение')}</small></span>`;if(b._h!==h){b.innerHTML=h;b._h=h;b.classList.toggle('ok',!!ok)}}
 /* к сообщению: если его ещё нет в загруженной истории, догружаем от него до конца */
-async function msJump(k){const c=MS.cur;if(!c)return;if(!c.st||!c.st.msgs){c.jump=k;return}const el=()=>$(`[data-m="${CSS.escape(k)}"]`,c.mi);let e=el();
- if(!e){if(!ms3()||c.o.local){toast('Это сообщение выше: пролистай историю');return}try{const r=await api(`/api/chat/${c.k}/${c.id}?around=${encodeURIComponent(k)}`);if(MS.cur!==c)return;const own=c.st.msgs.filter(m=>m.st);c.st.msgs=[...r.msgs,...own];c.st.more=r.more;c.stick=false;msDraw();e=el()}catch(x){toast(x.message);return}}
+async function msJump(k){const c=MS.cur;if(!c)return;if(!c.st||!c.st.msgs||c.st._ld){c.jump=k;return}const el=()=>$(`[data-m="${CSS.escape(k)}"]`,c.mi);let e=el();
+ if(!e&&c.tp){msTopic('',k);return}if(!e){if(!ms3()||c.o.local){toast('Это сообщение выше: пролистай историю');return}try{const r=await api(`/api/chat/${c.k}/${c.id}?around=${encodeURIComponent(k)}`);if(MS.cur!==c)return;const own=c.st.msgs.filter(m=>m.st);c.st.msgs=[...r.msgs,...own];c.st.more=r.more;c.stick=false;msDraw();e=el()}catch(x){toast(x.message);return}}
  if(!e)return;c.stick=false;e.scrollIntoView({block:'center',behavior:noMotion?'auto':'smooth'});e.classList.remove('fl');void e.offsetWidth;e.classList.add('fl')}
 /* ---------- упоминания ---------- */
 const msAt=(h,m,st)=>!(m.mn&&m.mn.length)?h:h.replace(/(^|[\s(,>])@([a-z0-9_.-]{3,24})/gi,(z,a,l)=>{const k=m.mn.find(x=>x.toLowerCase()===l.toLowerCase().replace(/[.-]+$/,''));return k?`${a}<a class="mg-at ${k===wWho()?'me':''}" href="/u/${encodeURIComponent(k)}">@${esc(l)}</a>`:z});

@@ -24,6 +24,12 @@ await step('учёба', async () => {
   await N.locator('[data-stnew]').click(); await N.fill('.mn-sh [name=q]', 'Вопрос карточки'); await N.fill('.mn-sh [name=a]', 'Ответ'); await N.locator('.mn-sh .st-fb button').click(); await N.keyboard.press('Escape'); await N.waitForTimeout(2600); await N.go('/account?tab=study', 1800); ok('карточка: пережила перезагрузку и дошла до сервера', !!Object.values((await A('base', 'me/data')).data.srs || {}).some(c => c.q === 'Вопрос карточки'));
   await N.locator('[data-strun]').click(); await N.locator('.st-gr [data-stflip]').click(); await N.waitForTimeout(400); await N.locator('[data-stg="1"]').click(); await N.waitForTimeout(300); ok('карточка: на сегодня всё', /Готово на сегодня/.test(await N.locator('.st-ov').innerText())); await N.keyboard.press('Escape');
 });
+await step('темы группы', async () => {
+  const g = (await A('maxi', 'chat/new', { name: 'С темами', logins: [] })).id, l = (await A('maxi', 'chat/g/' + g, { op: 'link', on: 1 })).link; await A('base', 'chat/join', { t: l }); await N.go('/chats?c=g/' + g, 1800); await M.go('/chats?c=g/' + g, 1800);
+  ok('темы: без них чат обычный', !await M.isVisible('.mg-tp')); await M.locator('[data-msmenu]').click(); await M.locator('[data-mzi=tps]').click(); await M.locator('[data-tps$="Домашка"]').click(); await M.waitForTimeout(500); await M.keyboard.press('Escape'); await M.waitForTimeout(900);
+  ok('темы: вкладка появилась у обоих', /Домашка/.test(await M.locator('.mg-tp').innerText()) && /Домашка/.test(await N.locator('.mg-tp').innerText())); await M.locator('.mg-tp [data-tp]').nth(2).click(); await M.waitForTimeout(500); await M.fill('#msMsg', 'стр. 40'); await M.locator('.ch-send').click(); await N.waitForTimeout(900);
+  ok('темы: во «Всех» видно с меткой темы', /Домашка\s*стр. 40/.test(await N.locator('.mg-mi').innerText())); await N.locator('.mg-tp [data-tp="0"]').click(); await N.waitForTimeout(700); ok('темы: в «Общем» чужой темы нет', !/стр. 40/.test(await N.locator('.mg-mi').innerText())); await N.go('/chats');
+});
 await step('предмет', async () => {
   await B.go('/newsubject'); await B.fill('[name=title]', 'Проверочный курс'); await B.locator('.wk-semb label').nth(4).click(); await save(B); const u = new URL(B.url()).pathname, id = u.split('/')[2];
   await M.go('/subjects'); ok('предмет: появился у студента', (await cards(M, 's')).includes('Проверочный курс'), await cards(M, 's'));
