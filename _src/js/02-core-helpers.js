@@ -40,8 +40,7 @@ const TPH={f4:'6c4b83',f5:'e24d04',f6:'c01ec6',f7:'eeacbc',f8:'f8245a',f9:'b8f90
 const TPHOTO={'Гриценко Александр Анатольевич':'/img/tph1.5c1754.webp'};
 const TTAG={'Гриценко Александр Анатольевич':'Босс маркетинга'};
 const TEACH=(()=>{const a=FACULTY.map((f,i)=>({id:'f'+i,name:f[0],role:f[1],dept:f[2],disc:f[3],photo:TPHOTO[f[0]]||(TPH['f'+i]?`/img/t/f${i}.${TPH['f'+i]}.webp`:''),tag:TTAG[f[0]]||''}));FACULTY_X.forEach((f,i)=>a.splice(10,0,{id:'x'+i,name:f[0],role:f[1],dept:f[2],disc:f[3],...f[4]}));return a})();
-const BASE_LINKS=(()=>{const m={};Object.entries(T_MAP).forEach(([k,ns])=>{const su=SUBJECTS.find(x=>x.id===k||x.name===k);if(!su)return;ns.forEach(n=>{const t=TEACH.find(x=>x.name===n);if(t)(m[t.id]=m[t.id]||[]).push(su.id)})});return m})();
-const T=id=>({subs:BASE_LINKS[id]||[],photo:'',...TEACH.find(x=>x.id===id),...(S.tEdit[id]||{})});
+const T=id=>({subs:[],photo:'',...TEACH.find(x=>x.id===id),...(S.tEdit[id]||{})});
 const allT=()=>TEACH.map(x=>T(x.id));
 const teachers=s=>allT().filter(t=>t.subs.includes(s.id));
 const tCourses=t=>[...new Set(t.subs.flatMap(id=>(byId(id)||{courses:[]}).courses))].sort();

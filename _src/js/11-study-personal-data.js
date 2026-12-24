@@ -53,10 +53,10 @@ wLoadPersonal();
 /* ---------- предметы и преподаватели: пустые, уровень считается ---------- */
 SUBJECTS.forEach(s=>{s.topics=[];s.tasks=[];s.about='';s.cases=[];s.errors=[];s.review=''});
 S.reviews={};
-const W_DEF_TEACH={};TEACH.forEach(t=>(t.disc||[]).forEach(dn=>{const s=SUBJECTS.find(x=>norm(x.name)===norm(dn));if(s)(W_DEF_TEACH[s.id]=W_DEF_TEACH[s.id]||[]).push(t.id)}));
+/* преподаватель связан с предметом, только если его добавили на странице предмета */
 let WCAT={pages:{},ratings:{}},WLV={},WTLV={};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function subjTeachers(id){const pg=WCAT.pages['subject:'+id];return (pg&&pg.teachers?pg.teachers:(W_DEF_TEACH[id]||[])).filter(t=>!tGone(t))}
+function subjTeachers(id){const pg=WCAT.pages['subject:'+id];return (pg&&pg.teachers||[]).filter(t=>!tGone(t))}
 function teachSubjects(tid){return SUBJECTS.filter(s=>subjTeachers(s.id).includes(tid))}
 S.sDiff=new Proxy({},{get:(o,id)=>typeof id!=='string'?undefined:{lv:WLV[id]||0,note:''},set:()=>true,has:()=>true});
 function wApplyCatalog(){WLV={};SUBJECTS.forEach(s=>{const pg=WCAT.pages['subject:'+s.id];WLV[s.id]=lvFromScore(subjScore(s.id));s.topics=pg?(pg.topics||[]).map(t=>[t,'']):[];if(!s._nm0){s._nm0=s.name;s._al0=s.alias||''}s.name=s.wTitle=pg&&pg.title||s._nm0;s.alias=s.name===s._nm0?s._al0:s._al0+' '+s._nm0;const rt=WCAT.ratings['subject:'+s.id];S.reviews[s.id]=rt?Array(rt.n).fill({}):[]});

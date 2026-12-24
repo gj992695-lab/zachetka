@@ -37,3 +37,6 @@
 
 /* формула отдельной строкой: светлая плашка вместо чёрной консоли */
 .wtx pre,.te-ed pre,.note-full .wtx pre{background:#F7F2EE;color:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-family:inherit;font-size:1em;font-weight:600;line-height:1.5}
+/* фото преподавателя на компьютере — размером с обложку предмета; на карточке место под предметы есть всегда */
+@media(min-width:1000px){.wk-tport img{width:290px;height:290px}.wk-ini.big{width:270px;height:270px;font-size:110px}}
+.tc.real .tc-list{min-height:66px}
