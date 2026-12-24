@@ -20,8 +20,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TGL.go)tg
 
 /* содержание конспекта: справа на компьютере, сверху свёрнутым списком на телефоне */
 let TOC_O=null;
-function noteToc(box){if(TOC_O){TOC_O.disconnect();TOC_O=null}const a=$('.note-toc',box),H=$$('.note-full h3',box).filter(h=>h.textContent.trim());if(!a||H.length<3)return;
- H.forEach((h,i)=>{h.dataset.toc=i});a.hidden=false;a.innerHTML=`<details ${innerWidth>1000?'open':''}><summary>Содержание</summary><ol>${H.map((h,i)=>`<li><button type="button" data-tocgo="${i}">${esc(h.textContent.trim())}</button></li>`).join('')}</ol></details>`;
+function noteToc(box){if(TOC_O){TOC_O.disconnect();TOC_O=null}const a=$('.note-toc',box),H=$$('.note-full h3,.note-full h4',box).filter(h=>h.textContent.trim());if(!a||H.length<3)return;
+ H.forEach((h,i)=>{h.dataset.toc=i});a.hidden=false;a.innerHTML=`<details ${innerWidth>1000?'open':''}><summary>Содержание</summary><ol>${H.map((h,i)=>`<li class="${h.tagName==='H4'?'l2':''}"><button type="button" data-tocgo="${i}">${esc(h.textContent.trim())}</button></li>`).join('')}</ol></details>`;
  if(window.IntersectionObserver){const on=new Set();TOC_O=new IntersectionObserver(es=>{es.forEach(e=>on[e.isIntersecting?'add':'delete'](+e.target.dataset.toc));if(!on.size)return;const m=Math.min(...on);$$('[data-tocgo]',a).forEach(b=>b.classList.toggle('on',+b.dataset.tocgo===m))},{rootMargin:'-80px 0px -55% 0px'});H.forEach(h=>TOC_O.observe(h))}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tocgo]');if(!b)return;const h=$(`.note-full h3[data-toc="${b.dataset.tocgo}"]`);if(!h)return;if(innerWidth<=1000)b.closest('details').open=false;h.scrollIntoView({behavior:noMotion?'auto':'smooth',block:'start'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tocgo]');if(!b)return;const h=$(`.note-full [data-toc="${b.dataset.tocgo}"]`);if(!h)return;if(innerWidth<=1000)b.closest('details').open=false;h.scrollIntoView({behavior:noMotion?'auto':'smooth',block:'start'})});
 
