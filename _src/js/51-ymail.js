@@ -4,7 +4,7 @@
 const YML={d:null,at:0,busy:'',ret:null,all:0};
 const ymlOn=()=>!!(API_H&&API_H.ymail&&S.auth);
 /* возврат с Яндекса: /account?code=…&state=…  Код сразу убираем из адреса */
-{const _ra=R.account;R.account=p=>{p=p||{};if(p.state&&(p.code||p.error)){YML.ret={code:p.code||'',state:p.state};p={tab:'sched',ed:S.star||S.prof&&S.prof.grp||'1'};LOC.cur='/account?tab=sched&ed='+p.ed;history.replaceState(null,'',LOC.cur);if(!S.auth){YML.ret=null;toast('Войди на сайт и подключи почту ещё раз')}}
+{const _ra=R.account;R.account=p=>{p=p||{};if(p.state&&(p.code||p.error)){YML.ret={code:p.code||'',state:p.state};if(Date.now()-store.get('mlBack',0)<9e5){store.set('mlBack',0);LOC.cur='/mail';history.replaceState(null,'','/mail');return R.mail({})}p={tab:'sched',ed:S.star||S.prof&&S.prof.grp||'1'};LOC.cur='/account?tab=sched&ed='+p.ed;history.replaceState(null,'',LOC.cur);if(!S.auth){YML.ret=null;toast('Войди на сайт и подключи почту ещё раз')}}
  else if(p.mail&&p.tab==='sched'&&!p.ed&&(S.star||S.admin))p={...p,ed:S.star||S.prof&&S.prof.grp||'1'};return _ra(p)}}
 async function ymlLoad(){if(!ymlOn()||YML.busy)return;if(YML.ret){const r=YML.ret;YML.ret=null;if(!r.code){toast('Почта не подключена: доступ не выдан');return ymlGet()}return ymlDo('done',r,'link')}
  if(!YML.d||Date.now()-YML.at>60e3)return ymlGet()}
@@ -39,7 +39,7 @@ async function ymlOpen(id){const m=(YML.d.list||[]).find(x=>x.id===id);if(!m)ret
  if(no)no.onclick=()=>{sh.close();ymlDo('hide',{id})}}
 document.addEventListener('click',async e=>{const t=e.target;let b;
  if(b=t.closest('[data-yml]')){ymlOpen(b.dataset.yml);return}
- if(b=t.closest('[data-ymlon]')){b.disabled=true;try{const r=await api('/api/ymail/start',{});location.assign(r.url)}catch(x){b.disabled=false;toast(x.message)}return}
+ if(b=t.closest('[data-ymlon]')){b.disabled=true;try{const r=await api('/api/ymail/start',{});store.set('mlBack',0);location.assign(r.url)}catch(x){b.disabled=false;toast(x.message)}return}
  if(t.closest('[data-ymlsync]')){ymlDo('sync',{},'sync');return}
  if(t.closest('[data-ymloff]')){if(yes('Отключить почту? Сайт забудет доступ и письма. Расписание останется.')){await ymlDo('off');toast('Почта отключена')}return}
  if(t.closest('.yml-o summary'))YML.all=!YML.all});

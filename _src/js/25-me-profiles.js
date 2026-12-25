@@ -149,7 +149,7 @@ function owTree(cur){const fav=myFav(),dlN=owDl().filter(x=>x.d>=T0).length,un=t
  const dot=s=>`<i class="ow-dot bg-${(KIND[kindOf(s)]||[])[1]||'orange'}"></i>`;
  const kid=(h,l,act,lead)=>`<a class="ow-k ${act?'on':''}" href="${h}">${lead}<span>${esc(l)}</span></a>`;
  const row=([k,l,h])=>{const on=k===cur;let badge='',kids='';
-  if(k==='dl'&&dlN)badge=`<em>${dlN}</em>`;if(k==='study'){const n=srCount();if(n)badge=`<em>${n}</em>`}if(k==='chats'&&un)badge=`<em class="hot">${un}</em>`;
+  if(k==='dl'&&dlN)badge=`<em>${dlN}</em>`;if(k==='study'){const n=srCount();if(n)badge=`<em>${n}</em>`}if(k==='mail'&&MLS.un)badge=`<em class="hot">${MLS.un>99?'99+':MLS.un}</em>`;if(k==='chats'&&un)badge=`<em class="hot">${un}</em>`;
   if(k==='nb'&&!nbOpen())badge=`<em class="soon" title="В тарифе «Максимум»">750 ₽</em>`;
   if(k==='subj'&&fav.length)kids=fav.slice(0,12).map(s=>kid(`/subject/${s.id}`,s.name,location.pathname==='/subject/'+s.id,dot(s))).join('');
   if(k==='proj'&&pr.length)kids=pr.slice(0,8).map(x=>kid(`/project/${x.id}`,x.name||'Проект',location.pathname==='/project/'+x.id,'<i class="ow-dot bg-mustard"></i>')).join('');
@@ -160,7 +160,7 @@ function owTree(cur){const fav=myFav(),dlN=owDl().filter(x=>x.d>=T0).length,un=t
  const adm=S.admin?`<p class="ow-cap">Модерация</p>${ADM_TABS.map(([k,l,h])=>`<div class="ow-f"><a class="ow-i" href="${h}">${owIc('adm')}<span>${l}</span><em data-cnt="${k}" hidden></em></a></div>`).join('')}`:'';
  const rec=OW_REC.length?`<div class="ow-rec"><p class="ow-cap">Недавнее</p>${OW_REC.slice(0,6).map(x=>`<a href="${x.h}"><span>${esc(x.t)}</span><small>${{subject:'предмет',teacher:'преподаватель',project:'проект',vp:'военка'}[x.k]||''}</small></a>`).join('')}</div>`:'';
  return `<aside class="ow-l" aria-label="Разделы кабинета"><div class="ow-bar"><b>Кабинет</b><a class="ow-ib" href="/subjects" title="Каталог предметов" aria-label="Каталог предметов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>${nbOpen()?`<button type="button" class="ow-ib" data-nbnew title="Новая заметка" aria-label="Новая заметка"><b>+</b></button>`:''}</div>
- <nav class="ow-tree">${OW_TABS.map(row).join('')}${adm}</nav>${rec}
+ <nav class="ow-tree">${mlTab(OW_TABS).map(row).join('')}${adm}</nav>${rec}
  ${owMe()}</aside>`}
 const owMe=()=>{const t=owTier();return `<a class="ow-me" href="/account?tab=prof" title="Оформить профиль">${mpAva(S.prof,'sm')}<span><b>${esc(mpName())}</b><small>${S.prof.st?esc(S.prof.st):t?esc(t.name):'Без подписки'}</small></span></a>`};
 
@@ -178,11 +178,11 @@ function owMeta(k){try{if(k==='subj'){const n=myFav().length;return n?`${n} ${pl
  if(k==='chats'){const n=typeof DM==='object'?DM.unread:0;return n?`${n} новых`:''}
  if(k==='proj'){const L=myProj(),a=L.filter(x=>!x.done).length,d=L.length-a;return L.length?[a?`${a} ${pl(a,'активный','активных','активных')}`:'',d?`${d} ${pl(d,'завершён','завершены','завершены')}`:''].filter(Boolean).join(' · '):''}
  if(k==='nb'){if(!nbOpen())return 'в «Максимуме»';const n=NB.list.length;return n?`${n} ${pl(n,'заметка','заметки','заметок')}`:''}}catch{}return ''}
-const owTiles=()=>`<div class="ow-tiles">${OW_TABS.filter(t=>t[0]!=='over'&&t[0]!=='prof').map(([k,l,h])=>{const m=owMeta(k);return `<a class="ow-tile" href="${h}"><span class="ow-art bg-${OW_BG[k]}">${emblem(OW_PX[k])}${m?`<em>${m}</em>`:''}</span><span class="ow-tb"><b>${l}</b><span>${OW_DESC[k]}</span></span></a>`}).join('')}</div>`;
+const owTiles=()=>`<div class="ow-tiles">${mlTab(OW_TABS).filter(t=>t[0]!=='over'&&t[0]!=='prof').map(([k,l,h])=>{const m=owMeta(k);return `<a class="ow-tile" href="${h}"><span class="ow-art bg-${OW_BG[k]}">${emblem(OW_PX[k])}${m?`<em>${m}</em>`:''}</span><span class="ow-tb"><b>${l}</b><span>${OW_DESC[k]}</span></span></a>`}).join('')}</div>`;
 function owHero(){const t=owTier();return `<div class="mp-hero" style="--acc:${mpAcc()}">${mpBanner(S.prof,'big')}<div class="mp-hact"><label class="btn btn-sm mp-hb">Сменить обложку<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="vh" data-mpup="ban"></label></div><div class="mp-hrow"><label class="mp-hav" title="Сменить аватар">${mpAva(S.prof,'lg')}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="vh" data-mpup="av"><span class="mp-cam" aria-hidden="true">Сменить</span></label></div></div>`}
 
 /* ---------- сборка страницы ---------- */
-function owCur(){const a=$('#main .cabnav [aria-current="page"]');if(a){const h=a.getAttribute('href');const m=OW_TABS.find(t=>t[2]===h);if(m)return m[0]}const p=LOC.hash||'';if(p.startsWith('/admin'))return 'adm';if(p.startsWith('/project'))return 'proj';return ''}
+function owCur(){const a=$('#main .cabnav [aria-current="page"]');if(a){const h=a.getAttribute('href');const m=mlTab(OW_TABS).find(t=>t[2]===h);if(m)return m[0]}const p=LOC.hash||'';if(p.startsWith('/admin'))return 'adm';if(p.startsWith('/project'))return 'proj';return ''}
 function owApply(){document.body.classList.remove('ow-on');if(!$('#nbBox')&&!$('#nbGraph')){nbUnmount();NB.docMeta=null;nbFocus(false)}if(!$('#nbBox .cv-root'))document.body.classList.remove('nb-cvpage');
  mpHeader();
  const n0=$('#main .cabnav')||$('#main .cn-grid'),w=n0&&n0.parentElement;if(!w||!w.matches('#main > .wrap')||!S.auth)return;
@@ -191,7 +191,7 @@ function owApply(){document.body.classList.remove('ow-on');if(!$('#nbBox')&&!$('
  const cur=tab==='nb'||tab==='prof'?tab:location.pathname.startsWith('/doc/')?'nb':owCur();
  document.body.classList.add('ow-on');w.classList.add('cb','ow');
  const c=document.createElement('div');c.className='ow-c';while(w.firstChild)c.appendChild(w.firstChild);
- const crumb=(OW_TABS.find(t=>t[0]===cur)||[0,cur==='adm'?'Модерация':'Раздел'])[1];
+ const crumb=(mlTab(OW_TABS).find(t=>t[0]===cur)||[0,cur==='adm'?'Модерация':'Раздел'])[1];
  c.insertAdjacentHTML('afterbegin',`<div class="ow-tabs"><button type="button" class="ow-ib ow-side" data-owside="l" aria-pressed="${!document.body.classList.contains('ow-lc')}" title="Скрыть или показать разделы" aria-label="Скрыть или показать левую панель"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button type="button" class="ow-ib" data-owback title="Назад" aria-label="Назад">←</button><button type="button" class="ow-ib" data-owfwd ${window.navigation&&!window.navigation.canGoForward?'disabled':''} title="Вперёд" aria-label="Вперёд">→</button><span class="ow-crumb"><a href="/account">Кабинет</a> <span>/</span> <b>${esc(crumb)}</b></span><button type="button" class="ow-ib ow-side" data-owside="r" aria-pressed="${!document.body.classList.contains('ow-rc')}" title="Скрыть или показать правую панель" aria-label="Скрыть или показать правую панель"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button></div>`);
  if(cur==='over'){const ph=$('.phead',c);if(ph){ph.insertAdjacentHTML('beforebegin',owHero());ph.classList.add('ow-ttl');const h=$('h1',ph);if(h)h.textContent=mpName();const t=owTier(),d=$('p.d',ph);
    if(d)d.innerHTML=`${S.prof.st?`<span class="mp-st2">${esc(S.prof.st)}</span>`:''}<span>${S.myLogin?'@'+esc(S.myLogin)+' · ':''}${S.prof.grp?esc(S.prof.grp)+' · ':''}${t?esc(t.name)+' · '+rub(t.level)+' в месяц':'Без подписки'} · ${esc(d.textContent)}</span>`}
