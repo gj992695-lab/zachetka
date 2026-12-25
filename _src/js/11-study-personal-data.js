@@ -1,11 +1,11 @@
 /* ---------- личные данные: у каждого аккаунта свои ---------- */
-const PERSONAL=new Set(['cards','sched','fav','course','projects2','read','quiz','dl','me','wallet','tg','vucChk','vucBest','views','props','edits','extra']);
+const PERSONAL=new Set(['cards','sched','fav','course','projects2','read','quiz','dl','dlDone','me','wallet','tg','vucChk','vucBest','views','props','edits','extra']);
 const wScope=()=>S.adminSess?(admName()==='RedeYat'?'admin':'a_'+admName()):(S.auth&&S.myLogin)?'u_'+S.myLogin:S.auth?'demo':'guest';
 const _sget=store.get.bind(store),_sset=store.set.bind(store);
 store.get=(k,d)=>PERSONAL.has(k)?_sget(wScope()+'::'+k,d):_sget(k,d);
 store.set=(k,v)=>{if(PERSONAL.has(k)){const n=wScope()+'::'+k,was=JSON.stringify(_sget(n,undefined)),now=JSON.stringify(v);_sset(n,v);if(was!==now)wSyncLater(k)}else _sset(k,v)};
 const SHOWCASE=()=>{const p=seed()[0];p.id='demo';p.own=false;p.name='Пример: исследование бренда';p.tasks.forEach((t,i)=>{if(i===5){t.rem=true;t.files=[{name:'анкета_v1.docx',size:48211,v:1,at:addD(T0,-4),by:'Аня'},{name:'анкета_v1.docx',size:51377,v:2,at:addD(T0,-2),by:ME}]}if(i===6)t.rem=true;if(i===8)t.files=[{name:'шаблон_отчёта.pptx',size:812044,v:1,at:addD(T0,-1),by:'Максим'}]});return p};
-function wLoadPersonal(){S.fav=store.get('fav',[]);S.course=store.get('course',{});S.read=store.get('read',{});S.quiz=store.get('quiz',{});S.dl=store.get('dl',{});S.me=store.get('me',{sem:5});S.views=store.get('views',{});
+function wLoadPersonal(){S.fav=store.get('fav',[]);S.course=store.get('course',{});S.read=store.get('read',{});S.quiz=store.get('quiz',{});S.dl=store.get('dl',{});S.dlDone=store.get('dlDone',{});S.me=store.get('me',{sem:5});S.views=store.get('views',{});
  S.wallet=store.get('wallet',null)||{bal:0,log:[]};S.tg=store.get('tg',null)||{on:true,msgs:[]};S.props=store.get('props',null)||[];S.edits=store.get('edits',{});S.extra=store.get('extra',{});
  S.projects=store.get('projects2',null);if(!S.projects){S.projects=S.auth||S.adminSess?[SHOWCASE()]:[];if(S.auth||S.adminSess)_sset(wScope()+'::projects2',S.projects)}
  mk.n=Math.max(100,...S.projects.flatMap(x=>x.tasks.map(t=>t.id)),100);

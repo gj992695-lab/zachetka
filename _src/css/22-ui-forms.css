@@ -26,11 +26,10 @@ main input:is([type=text],[type=search],[type=url],[type=email],[type=password],
 .t-t{display:none}@media(hover:none){.t-t{display:inline}.t-m{display:none}}
 input[list]::-webkit-calendar-picker-indicator{display:none!important}
 /* галочки одного вида */
-:is(main,.ws-dlg,.dlg,.sc2-dlg) input[type=checkbox]:not(.vh,[data-mzsw],[data-ntf],[data-nt],[data-ntme],[data-ntl]):not(.ProseMirror *){accent-color:var(--orange-btn);width:20px;height:20px;flex:none}
+:is(main,.ws-dlg,.dlg,.sc2-dlg) input[type=checkbox]:not(.vh,[data-mzsw],[data-ntf],[data-nt],[data-ntme],[data-ntl],[data-cxo]):not(.ProseMirror *){accent-color:var(--orange-btn);width:20px;height:20px;flex:none}
 @media(max-width:760px){
  .wk-savebar input[name=summary]{display:none}
- .wk-savebar .btn,.dl-fa .btn,.sc2-btns .btn-o,.ws-dlg form>.btn-o,.wk-rv .btn-o{flex:1;min-height:50px}.dl-fa .btn,.ws-dlg form>.btn-o{width:100%}
- .dl-fa{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px}.dl-fa>*{width:100%!important;max-width:none!important;grid-column:auto!important;margin:0!important}
+ .wk-savebar .btn,.sc2-btns .btn-o,.ws-dlg form>.btn-o,.wk-rv .btn-o{flex:1;min-height:50px}.ws-dlg form>.btn-o{width:100%}
  /* оценки от 1 до 5 — во всю ширину, пальцем не промахнёшься */
  .wk-rate{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px}.wk-rate legend{margin-bottom:6px}.wk-rate label,.wk-rate label span{display:grid;place-items:center;width:100%;box-sizing:border-box}.wk-rate label span{min-height:46px;border-radius:14px}
  .ws-dlg form:has(.wk-rate)>.btn-o{position:sticky;bottom:0;box-shadow:0 14px 0 14px #fff}

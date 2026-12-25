@@ -173,9 +173,6 @@
 .ctl-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orange,#EF7E44);color:#fff;font-weight:700;font-size:13px;margin-top:2px}
 .ctl-l{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.ctl-l b{font-size:15px}.ctl-l select{width:100%}
 /* «Добавить срок» в кабинете */
-.dl-fa{grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 150px auto;align-items:center;margin:4px 0 14px}
-.dl-fa select{min-height:44px;font-size:15px;border:1.5px solid #E2D8D1;border-radius:12px;padding:6px 10px;background:#fff;width:100%;min-width:0}
-@media(max-width:760px){.dl-fa{grid-template-columns:1fr 1fr}.dl-fa select,.dl-fa input[name=t]{grid-column:1/-1}}
 .md-l li .x{border:0;background:none;font-size:20px;line-height:1;color:#9A8E86;cursor:pointer;padding:4px 8px;border-radius:8px}
 .md-l li .x:hover{background:#F3ECE7;color:#B23B2E}
 .wsd-o{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid #E7DDD5;border-radius:12px;margin-top:8px;cursor:pointer}

@@ -3,7 +3,7 @@ const ST=(k,d)=>store.get(k,d),saveK=k=>store.set(k,S[k]);
 const hsh=t=>{let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const shuf=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const I_CAL=SVG('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),I_CLIP=SVG('<path d="M20 11.5l-8.2 8.2a5 5 0 01-7.1-7.1l8.6-8.6a3.4 3.4 0 014.8 4.8l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/>'),I_BELL=SVG('<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/>');
-S.read=ST('read',{});S.quiz=ST('quiz',{});S.dl=ST('dl',{});S.me=ST('me',{sem:5});S.views=ST('views',{});S.cEdit=ST('cEdit',{});S.vucS=ST('vucS',null);
+S.read=ST('read',{});S.quiz=ST('quiz',{});S.dl=ST('dl',{});S.dlDone=ST('dlDone',{});S.me=ST('me',{sem:5});S.views=ST('views',{});S.cEdit=ST('cEdit',{});S.vucS=ST('vucS',null);
 const noDot=t=>String(t||'').replace(/[.\s]+$/,'');
 const decTxt=p=>{const s=byId(p.sid)||NOS;return `${p.status==='ok'?'Принял':'Отклонил'} правку «${propTitle(p)}» (${s.name}) от ${p.by}${p.status==='ok'?`, +${rub(p.amount)}`:`: ${noDot(p.reason)}`}`};
 const tgTxt=p=>{const s=byId(p.sid)||NOS;return p.status==='ok'?`Правку «${propTitle(p)}» по предмету «${s.name}» приняли. +${rub(p.amount)} на счёт`:`Правку «${propTitle(p)}» по предмету «${s.name}» отклонили. Причина: ${noDot(p.reason)}.`};
@@ -30,21 +30,17 @@ function refreshSide(){const m=location.pathname.match(/^\/subject\/([^/?#]+)/),
 /* ===== Предметы: дедлайны ===== */
 const SES_Z='2026-12-21',SES_E='2027-01-11';
 function dlSeed(s){if(!s.full)return [];const h=hsh(s.id),o=[];if(s.control!=='Зачёт')o.push({t:'Контрольная',d:addD(T0,6+h%20),ex:1});o.push({t:s.control||'Зачёт',d:s.control==='Экзамен'?addD(SES_E,h%14):addD(SES_Z,h%9),ex:1});return o}
-/* личные сроки — по всем предметам, где они есть, а не только по избранным */
-/* «Добавить срок» прямо в кабинете: предмет из каталога, что сдаём и когда */
-function dlAddForm(){const f=myFav(),ids=new Set(f.map(s=>s.id)),rest=SUBJECTS.filter(s=>!ids.has(s.id)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));const o=s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`;
- return `<form class="dl-f dl-fa" autocomplete="off"><select name="sid" aria-label="Предмет" required><option value="">Предмет…</option>${f.length?`<optgroup label="Мои предметы">${f.map(o).join('')}</optgroup>`:''}<optgroup label="Все предметы">${rest.map(o).join('')}</optgroup></select><input name="t" placeholder="Что сдаём" maxlength="120" aria-label="Что сдаём"><input name="d" type="date" aria-label="Дата"><button class="btn btn-o btn-sm">Добавить срок</button></form>`}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-dlgo]'))return;const f=$('.dl-fa');if(f){f.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>f.sid.focus(),300)}});
-function dlSubjs(){const f=myFav(),ids=new Set(f.map(s=>s.id)),ex=Object.keys(S.dl||{}).filter(id=>!ids.has(id)&&(S.dl[id]||[]).length).map(id=>typeof byId==='function'&&byId(id)).filter(Boolean);return [...f,...ex]}
 let dlOf=s=>[...dlSeed(s),...(S.dl[s.id]||[]).map((x,k)=>({...x,own:1,k}))].sort((a,b)=>a.d<b.d?-1:1);
 const dlWhen=d=>{const n=dDiff(T0,d);return n<0?'прошло':n===0?'сегодня':n===1?'завтра':`через ${plural(n,'день','дня','дней')}`};
 /* срок открывается в календаре сайта на своей неделе; гостю календарь недоступен, ему остаётся файл */
 const calHref=d=>'/account?tab=sched&d='+d;
 const calNear=a=>{const x=a.map(y=>y.d).sort();return x.find(d=>d>=T0)||x[x.length-1]};
 const dlCard=s=>{const a=dlOf(s);return `<div class="card pad dlc"><div class="pg-h"><b>Дедлайны</b>${!a.length?'':S.auth?`<a class="link" href="${calHref(calNear(a))}">${I_CAL} В календарь</a>`:`<button class="link" data-ics="${s.id}">${I_CAL} Скачать для календаря</button>`}</div>${a.length?a.map((x,i)=>`<div class="dl-r ${x.d<T0?'past':''}"><span><b>${esc(x.t)}</b><small>${fmtD(x.d)}${x.tm?', '+x.tm:''}, ${dlWhen(x.d)}${x.md?' · Moodle':''}</small></span><span class="dl-a">${S.auth?`<a class="ib" href="${calHref(x.d)}" aria-label="Показать «${esc(x.t)}» в календаре" title="Показать в календаре">${I_CAL}</a>`:`<button class="ib" data-ics1="${s.id}|${i}" aria-label="Скачать «${esc(x.t)}» для календаря">${I_CAL}</button>`}${x.own?`<button class="ib" data-dldel="${s.id}|${x.k}" aria-label="Удалить «${esc(x.t)}»">${I.x}</button>`:''}</span></div>`).join(''):'<p class="small muted">Дат пока нет.</p>'}<form class="dl-f" data-dladd="${s.id}" novalidate><input type="text" name="t" placeholder="Что сдаём" maxlength="40" aria-label="Что сдаём"><input type="date" name="d" aria-label="Дата" min="${T0}"><button class="btn btn-oo btn-sm">Добавить дату</button></form></div>`};
-function icsDownload(items,name){const d=x=>x.replace(/-/g,''),e=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//latisha.ru//RU','CALSCALE:GREGORIAN'];
- items.forEach((x,i)=>L.push('BEGIN:VEVENT',`UID:${d(x.d)}-${i}-${hsh(x.t+(x.s||''))}@latisha.ru`,`DTSTAMP:${d(T0)}T090000Z`,`DTSTART;VALUE=DATE:${d(x.d)}`,`DTEND;VALUE=DATE:${d(addD(x.d,1))}`,`SUMMARY:${e((x.s?x.s+': ':'')+x.t)}`,'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY',`DESCRIPTION:${e('Завтра: '+x.t)}`,'END:VALARM','END:VEVENT'));
- L.push('END:VCALENDAR');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download=name+'.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);goal('ics_download');toast(plural(items.length,'дата','даты','дат')+' в файле календаря: открой его, и они появятся в календаре')}
+/* файл календаря: x.at или x.d + x.tm (по Москве); без времени — событие на весь день; pair — пара с концом x.end, иначе срок */
+function icsDownload(items,name){const z=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),e=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'),day=x=>x.replace(/-/g,''),ms=(d,t)=>Date.parse(`${d}T${t.padStart(5,'0')}:00+03:00`),enc=new TextEncoder(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//latisha.ru//RU','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:latisha.ru'];
+ items.forEach(x=>{const t=(x.s?x.s+': ':'')+x.t,all=!x.tm||!x.pair&&x.tm==='23:59',at=all?0:x.at||ms(x.d,x.tm),to=x.pair&&x.end?ms(x.d,x.end):at+9e5;L.push('BEGIN:VEVENT',`UID:${day(x.d)}-${hsh((x.id||t)+(x.tm||''))}@latisha.ru`,'DTSTAMP:'+z(Date.now()),...(all?['DTSTART;VALUE=DATE:'+day(x.d),'DTEND;VALUE=DATE:'+day(addD(x.d,1))]:['DTSTART:'+z(at),'DTEND:'+z(to)]),'SUMMARY:'+(x.pair?'':'⏰ ')+e(t),...(x.loc?['LOCATION:'+e(x.loc)]:[]),...(x.text?['DESCRIPTION:'+e(x.text)]:[]),...(x.pair?[]:['BEGIN:VALARM',all?'TRIGGER:-PT6H':'TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+e(t),'END:VALARM']),'END:VEVENT')});
+ L.push('END:VCALENDAR');const fold=s=>{let o='',n=0;for(const c of s){const b=enc.encode(c).length;if(n+b>74){o+='\r\n ';n=1}o+=c;n+=b}return o};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar'}));a.download=name+'.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);goal('ics_download');toast(`Файл скачан: ${plural(items.length,'событие','события','событий')}. Открой его, и они появятся в календаре`)}
 
 /* ===== Мой семестр на главной ===== */
 const mySem=()=>SUBJECTS.filter(s=>s.sems&&s.sems.includes(+S.me.sem));
@@ -149,7 +145,6 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
   const keep='qzpick' in b.dataset?b.dataset.qzpick:null;box.outerHTML=qzHtml(id);const nb=$(`[data-qz="${id}"]`);if(nb){const el=keep!=null?$(`[data-qzpick="${keep}"]`,nb):$(foc,nb);el&&el.focus({preventScroll:true})}}
  if(b=q('[data-ics]')){const s=byId(b.dataset.ics);icsDownload(dlOf(s).map(x=>({...x,s:s.name})),'latisha-'+s.id)}
  if(b=q('[data-ics1]')){const[sid,i]=b.dataset.ics1.split('|'),s=byId(sid),x=dlOf(s)[+i];icsDownload([{...x,s:s.name}],'latisha-'+sid+'-'+x.d)}
- if(q('[data-icsall]')){const a=dlSubjs().flatMap(s=>dlOf(s).filter(x=>x.d>=T0).map(x=>({...x,s:s.name})));icsDownload(a,'latisha-moi-predmety')}
  if(b=q('[data-dldel]')){const[sid,k]=b.dataset.dldel.split('|');(S.dl[sid]||[]).splice(+k,1);saveK('dl');refreshSide();if(/tab=dl/.test(location.search))rerender();toast('Дата удалена')}
  if(b=q('[data-vw]')){const c=b.closest('.adm'),s=b.dataset.vw==='s';$$('[data-vw]',c).forEach(x=>x.setAttribute('aria-pressed',x===b));$('.diff',c).hidden=s;$('.bs',c).hidden=!s}
  if(q('#mOk'))massRun(true);if(q('#mNo'))massRun(false);
