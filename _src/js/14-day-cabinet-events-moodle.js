@@ -87,7 +87,7 @@ const _teachRead7=teachRead;teachRead=function(id,pg){return _teachRead7(id,pg).
 /* --- навигация кабинета --- */
 const ADM_TABS=[['users','Пользователи','/admin?tab=users'],['apps','Заявки','/admin?tab=apps'],['props','Правки','/admin'],['dash','Сводка','/admin?tab=dash'],['log','Журнал','/admin?tab=log'],['content','Контент','/admin?tab=content']];
 /* раздел «Почта» виден, когда сервер его открыл: 1 — старостам и администраторам, 2 — всем */
-const MLS={st:null,at:0,L:null,key:'',rt:0,un:store.get('mlUn',0),ppl:new Map(),files:[],m:null,sel:0};
+const MLS={st:null,at:0,L:null,key:'',rt:0,un:store.get('mlUn',0),ppl:new Map(),files:[],m:null,sel:new Set(),c:new Map(),p:null,f:'',F:null,y:null,wr:null};
 const mlOn=()=>{const h=window.API_H,v=h?h.mail||0:store.get('mlOn',0);if(h)store.set('mlOn',v);return!!S.auth&&(v>=2||v===1&&!!(S.star||S.admin))};
 const mlTab=T=>{const i=T.findIndex(t=>t[0]==='md');if(!mlOn()||T.some(t=>t[0]==='mail'))return T;const r=T.slice();r.splice(i+1,0,['mail','Почта','/mail']);return r};
 const cabNav=(cur,adm)=>{const T=[['over','Обзор','/account'],['subj','Мои предметы','/account?tab=subj'],['sched','Расписание','/account?tab=sched'],['study','Учёба','/account?tab=study'],['cards','Коллекция','/account?tab=cards'],['chats','Сообщения','/chats'],['dl','Дедлайны','/account?tab=dl'],['md','Moodle','/moodle'],['contrib','Мой вклад','/contrib'],['proj','Проекты','/projects'],['nb','Блокнот','/account?tab=nb'],['prof','Профиль','/account?tab=prof'],['set','Настройки','/account?tab=set']];
