@@ -14,7 +14,10 @@ function out(name,ext,buf){const f=`${name}.${sha(buf)}.${ext}`;fs.writeFileSync
 function js(name,src,o=[]){const a=`${T}/${name}.in.js`,b=`${T}/${name}.js`;fs.writeFileSync(a,src);run('terser',[a,'-c','passes=2,keep_fargs=true','-m','--ecma','2020',...o,'-o',b]);return rd(b)}
 function css(name,src){const a=`${T}/${name}.in.css`,b=`${T}/${name}.css`;fs.writeFileSync(a,touch(src));run('lightningcss',['--minify',a,'-o',b]);return rd(b)}
 
-const part=f=>rd('_src/js/'+f);
+/* игры: свой файл, качается только в разделе «Игры»; стили едут внутри */
+const GMF=fs.readdirSync('_src/games').sort(),GM=out('games','js',js('games',`(()=>{${GMF.filter(f=>f.endsWith('.js')).map(f=>rd('_src/games/'+f)).join('\n')}
+{const s=document.createElement('style');s.textContent=${JSON.stringify(css('games',rd('_src/games/games.css')))};document.head.append(s)}})()`));
+const part=f=>rd('_src/js/'+f).replace('__GAMES__',GM);
 const Z=later(jsF.map(f=>({n:f,t:part(f)})),JSON.parse(rd('_src/later.json'))),take=(L,a,b)=>L.filter(f=>num(f.n)>=a&&num(f.n)<=b).map(f=>f.t).join('');
 Z.now[0].t=Z.now[0].t.replace("N:''",()=>`N:'${Z.names.join(' ')}'`);
 const A=JS.map(([a,b],i)=>out('app'+(i+1),'js',js('app'+(i+1),take(Z.now,a,b))));
@@ -51,6 +54,6 @@ const APP_M=+rd('_src/js/33-core-updates-merge.js').match(/APP_M=(\d+)/)[1];
 const sw=rd('_src/sw.js').replace('__V__',V).replace('__FULL__',JSON.stringify([...A,...C,...P])).replace('__LITE__',JSON.stringify([...L,FONT]));fs.writeFileSync('sw.js',sw);
 fs.writeFileSync('version.json',JSON.stringify({v:V,m:APP_M})+'\n');
 /* убрать старые сборки */
-for(const f of fs.readdirSync('.'))if(/^(app\d?|scene|vl)\.[0-9a-f]{6}\.(js|css)$/.test(f)&&!live.has(f))fs.rmSync(f);
+for(const f of fs.readdirSync('.'))if(/^(app\d?|scene|vl|games)\.[0-9a-f]{6}\.(js|css)$/.test(f)&&!live.has(f))fs.rmSync(f);
 const kb=f=>(execFileSync('gzip',['-9c','.'+f]).length/1024).toFixed(1);
 console.log('версия',V,'| отложено имён:',Z.names.length,', страниц:',Z.routes.join(' '),', обработчиков:',Z.hs,'\nполная:',[...A,...C,...P].map(f=>f.slice(1,5)+f.slice(-3)+' '+kb(f)).join(', '),'\nлёгкая военка:',L.map(f=>f.slice(-3)+' '+kb(f)).join(', '),'КБ (gzip)');

@@ -1,0 +1,47 @@
+/* ===== игры ===== */
+body.gm-on{overflow:hidden}
+.gm{position:fixed;inset:0;z-index:400;background:var(--peach);display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;color:var(--ink)}
+.gm button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.gm-top{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;padding:4px 8px;height:56px}
+.gm-ib{width:48px;height:48px;border:0;background:none;border-radius:14px;display:grid;place-items:center;color:var(--ink)}.gm-ib svg{width:28px;height:28px}.gm-ib:hover{background:#F1E2D8}
+.gm-t{font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1}.gm-t span{min-width:112px;text-align:center}
+.gm-nv{width:44px;height:44px;border:0;background:none;border-radius:12px;font-size:26px;line-height:1;color:var(--orange-ink)}.gm-nv:disabled{opacity:.25;cursor:default}.gm-nv:not(:disabled):hover{background:#F1E2D8}
+.gm-swap{width:48px;height:48px;border:0;background:#F1E2D8;border-radius:50%;padding:0;overflow:hidden;position:relative}.gm-swap i{position:absolute;inset:0;background-size:732% 366%;background-position:2.3% 5%;transition:transform .15s}.gm-swap:hover i{transform:scale(1.08)}
+.gm-in{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:0 10px 10px;gap:10px}
+.gm-col{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+/* кот сидит на краю поля, как тренер над доской */
+.gm-coach{--c:88px;position:relative;height:var(--c);display:flex;align-items:center;padding-left:calc(var(--c) + 12px);z-index:2}
+.gm-cat{position:absolute;left:4px;bottom:-4px;width:var(--c);height:var(--c);background-size:600% 300%;transform-origin:50% 100%;animation:gmB 4.2s ease-in-out infinite}@keyframes gmB{50%{transform:scaleY(1.018)}}
+.gm-cat.up{animation:gmU .55s cubic-bezier(.3,1.5,.5,1),gmB 4.2s .55s ease-in-out infinite}@keyframes gmU{30%{transform:translateY(-13px) scale(1.040,.98)}70%{transform:scale(1.050,.940)}}
+.gm-cat.no{animation:gmN .4s,gmB 4.2s .4s ease-in-out infinite}@keyframes gmN{20%,60%{transform:rotate(-4deg)}40%,80%{transform:rotate(3deg)}}
+.gm-say{position:relative;background:#fff;border-radius:16px;padding:10px 14px;font-size:16.5px;line-height:1.28;max-width:min(430px,100%);opacity:0}.gm-coach.on .gm-say{opacity:1}
+.gm-say::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fff;border-left:0;border-right-width:10px}
+.gm-say.in{animation:gmI .22s ease-out}@keyframes gmI{from{transform:translateX(-8px) scale(.96);opacity:.2}}
+.gm-say.void{background:#2B2523;color:#EDE3DB;font-size:15.5px}.gm-say.void::before{border-right-color:#2B2523}
+.gm-stage{position:relative;min-height:0;min-width:0}
+.gm-cv{display:block;touch-action:none;outline:none;border-radius:16px}.gm-cv:focus-visible{outline:2.5px solid var(--orange-btn);outline-offset:3px}
+[data-g=arrows] .gm-stage{background:#FFFDFB;border-radius:18px;overflow:hidden}[data-g=arrows] .gm-cv{position:absolute;inset:0}
+.gm-over{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:rgba(249,240,235,.8);border-radius:18px;z-index:3;animation:gmF .2s}@keyframes gmF{from{opacity:0}}
+.gm-card{background:#fff;border-radius:22px;padding:24px 22px 18px;text-align:center;display:grid;gap:8px;justify-items:center;width:min(320px,100%);box-shadow:0 14px 44px rgba(80,40,20,.16);animation:gmC .28s cubic-bezier(.2,1.2,.4,1)}@keyframes gmC{from{transform:translateY(14px) scale(.96)}}
+.gm-card h2{font-size:25px;line-height:1.15}.gm-card p{color:var(--ink-2);font-size:16.5px}.gm-sc{display:block;font-size:36px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.gm-go{margin-top:8px;border:0;border-radius:100px;background:var(--orange-btn);color:#fff;font-weight:600;font-size:18px;min-height:52px;padding:0 34px}.gm-go:hover{background:#A3440F}.gm-lk{border:0;background:none;color:var(--orange-ink);font-weight:600;font-size:16px;min-height:44px;padding:0 14px}
+.gm-side{min-width:0}
+.gm-hud{display:flex;align-items:center;gap:14px}.gm-dr,.gm-st{display:inline-flex;gap:2px;color:#3F97D0}.gm-dr svg,.gm-st svg{fill:currentColor;display:block;width:27px;height:27px}.gm-dr .out,.gm-st .out{color:#DCCFC5}.gm-st svg{width:36px;height:36px}.gm-dr.no{animation:gmN .4s}
+.gm-lf{font-size:16px;color:var(--ink-2);white-space:nowrap}.gm-lf b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.gm-bt{display:flex;gap:8px}.gm-b{position:relative;border:0;background:#F1E2D8;color:var(--ink);border-radius:14px;min-height:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;font-weight:600;font-size:16px}.gm-b:hover{background:#EAD6C8}.gm-b em{font-style:normal;font-size:14px;background:#fff;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;padding:0 6px}
+@media(max-width:899px){[data-gm=again].gm-b span{display:none}.gm-hud{gap:10px}}@media(max-width:430px){[data-gm=hint] span{display:none}}@media(max-width:350px){.gm-lf span{display:none}}
+.gm-help{display:none;color:var(--ink-2);font-size:15.5px;line-height:1.45}
+[data-g=arrows] .gm-side{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* «Завал» */
+[data-g=blocks] .gm-stage{display:flex;justify-content:center;gap:12px;align-items:flex-start}[data-g=blocks] .gm-cv{border-radius:8px;flex:none;box-shadow:0 0 0 3px #E9D8CC}[data-g=blocks] .gm-over{width:var(--bw);inset:0 auto 0 50%;margin-left:calc((var(--bw) + 84px)/-2);border-radius:8px;height:calc(var(--bw)*2);padding:8px}
+.gm-q{width:72px;flex:none;display:grid;gap:8px;align-content:start}.gm-hd,.gm-nx{border:0;background:#fff;border-radius:14px;padding:6px 4px 8px;display:block;width:100%;text-align:center}.gm-q small{display:block;font-size:13px;color:var(--ink-2);line-height:1.3}.gm-q canvas{display:block;width:100%;height:40px}.gm-nx canvas{height:112px}
+.gm-q dl{display:grid;gap:4px;padding:2px 4px}.gm-q dt{font-size:13px;color:var(--ink-2);line-height:1.2}.gm-q dd{font-weight:600;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}.gm-ps{width:100%}
+.gm-pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:430px;margin:0 auto}.gm-k{border:0;border-radius:16px;background:#F1E2D8;color:var(--ink);height:60px;display:grid;place-items:center;touch-action:none!important}.gm-k svg{width:28px;height:28px}.gm-k.hot{background:var(--orange-btn);color:#fff}.gm-k.dn{transform:scale(.94);background:#E3CDBE}.gm-k.hot.dn{background:#A3440F}
+@media(max-height:680px) and (max-width:899px){.gm-coach{--c:66px}.gm-top{height:48px}.gm-say{font-size:15.5px;padding:7px 12px}.gm-k{height:52px}.gm-nx canvas{height:84px}.gm-q dl{gap:1px}.gm-q dd{font-size:15.5px}.gm-q dl>div:last-child{display:none}}
+/* компьютер: поле слева, панель справа, как в шахматах */
+@media(min-width:900px){.gm-top{height:60px;padding:6px 18px}.gm-in{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr);width:min(1080px,100%);margin:0 auto;padding:0 24px 22px;gap:26px}.gm-coach{--c:112px}.gm-cat{left:10px}.gm-coach{padding-left:136px}.gm-say{font-size:18px;padding:13px 18px}
+ .gm-side{align-self:start;margin-top:112px;background:#fff;border-radius:18px;padding:18px}[data-g=arrows] .gm-side{display:grid;gap:16px;justify-content:stretch}.gm-hud{justify-content:space-between}.gm-bt{display:grid;grid-template-columns:1fr 1fr}.gm-help{display:grid;gap:8px}.gm-help kbd{font:600 14px/1 var(--font);background:#F4EAE3;border-radius:7px;padding:5px 8px;display:inline-block;min-width:28px;text-align:center}.gm-pad{display:none}
+ .gm-q{width:104px}.gm-q canvas{height:56px}.gm-nx canvas{height:176px}.gm-q dd{font-size:21px}.gm-q dt,.gm-q small{font-size:14.5px}.gm-q dl{gap:8px}[data-g=blocks] .gm-over{left:0;margin:0}[data-g=blocks] .gm-stage{justify-content:flex-start}[data-g=blocks] .gm-in{width:min(880px,100%)}}
+/* телефон боком: кот и кнопки сбоку */
+@media(max-height:500px) and (orientation:landscape){.gm{grid-template-rows:minmax(0,1fr)}.gm-top{position:absolute;left:6px;top:4px;z-index:5;grid-template-columns:44px minmax(0,1fr) 44px;width:240px}.gm-t span{min-width:88px;font-size:17px}.gm-t{gap:0}.gm-nv{width:30px}.gm-swap,.gm-ib{width:44px;height:44px}.gm-in{grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:minmax(0,1fr);padding:8px;max-width:none;width:100%}.gm-col{grid-template-columns:240px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px}.gm-coach{--c:84px;height:auto;padding:52px 4px 90px;align-items:flex-end}.gm-cat{bottom:0;left:4px}.gm-say{font-size:15.5px}.gm-say::before{left:30px;top:auto;bottom:-15px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}.gm-say.void::before{border-right-color:transparent;border-top-color:#2B2523}.gm-side{margin:0;align-self:end;padding:0;background:none}[data-g=arrows] .gm-side{display:grid}.gm-help{display:none}.gm-pad{display:grid;grid-template-columns:1fr 1fr}.gm-k:last-child{grid-column:1/-1}.gm-nx canvas{height:84px}.gm-q dl>div:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){.gm *{animation:none!important;transition:none!important}}
