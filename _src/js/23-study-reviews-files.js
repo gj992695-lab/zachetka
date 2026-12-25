@@ -32,7 +32,7 @@ const FEAT=[
  ['ste_sit','Холсты','Разложи всё по доске','Карточки, колонки и стрелки — как канбан для себя.','/account?tab=nb','Блокнот',750],
  ['lat_peek','Блокнот','Пишите вместе','«Поделиться» — и однокурсник правит заметку с тобой.','/account?tab=nb','Блокнот',750],
  ['ste_vk_salute','Блокнот','Скачай для ИИ','Заметка в .md целиком: таблицы, списки, ссылки.','/account?tab=nb','Блокнот',750]];
-tierCard=function(){const list=FEAT.filter(f=>tipOk([0,0,f[6],f[7]])),f=list[(tipSlot()*5)%list.length];
+tierCard=function(){/* не советуем то, что уже сделано */const did={'Собери свой семестр':myFav().length,'Пары от старосты':!!myGrp(),'Покажи, кто ты':!!(S.prof&&S.prof.av)},list=FEAT.filter(f=>!did[f[2]]&&tipOk([0,0,f[6],f[7]])),f=list[(tipSlot()*5)%list.length];
  return `<a class="card tcard fcard" href="${f[4]}"><span class="tc-row"><span><span class="w">${esc(f[1])}</span><h3>${esc(f[2])}</h3></span>${spr(f[0],'','tc-ste')}</span><p>${esc(f[3])}</p><span class="more">${esc(f[5])}</span></a>`};
 
 /* история правок: удаление (только администратор) */

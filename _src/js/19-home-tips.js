@@ -82,7 +82,7 @@ const tipHtml=(kind,k)=>{const t=tipFor(kind,k);return t?`<span class="aud-tip">
 /* карточки под героем: короткий список дня + совет, чтобы не было пустоты */
 const _RHome10=R.home;R.home=(...a)=>{const v=_RHome10(...a);if(!homePro()||!v.html)return v;const tpl=document.createElement('template');tpl.innerHTML=v.html;const aud=tpl.content.querySelector('.aud');if(!aud)return v;
  const nowM=schedNowMin(),wd=new Date().getDay(),td=wd>=1&&wd<=6?schedDay(wd).filter(x=>tMin(schedEnd(x))>nowM):[],now=Date.now();
- const dls=[...(S.moodle.events||[]).filter(e=>e.at>=now).map(e=>({at:e.at,t:e.title})),...owDl().filter(x=>!x.md&&x.d>=T0).map(x=>({at:Date.parse(`${x.d}T${x.tm||'23:59'}:00+03:00`),t:x.t}))].sort((x,y)=>x.at-y.at);
+ const dls=[...(S.moodle.events||[]).filter(e=>e.at>=now).map(e=>({at:e.at,t:e.title})),...[...owDl().filter(x=>!x.md),...pjDl()].filter(x=>x.d>=T0).map(x=>({at:x.at||Date.parse(`${x.d}T${x.tm||'23:59'}:00+03:00`),t:x.t}))].sort((x,y)=>x.at-y.at);
  aud.querySelectorAll('a.card').forEach((c,i)=>{const h=c.getAttribute('href')||'',p=c.querySelector('p'),more=c.querySelector('.more');if(!p||!more)return;let extra='',kind='gen';
   if(h.includes('tab=sched')){kind='sched';if(td.length>1)extra=`<ul class="aud-l">${td.slice(1,4).map(x=>`<li><b>${esc(x.time)}–${esc(schedEnd(x))}</b><span>${esc(x.title)}</span></li>`).join('')}</ul>`}
   else if(h.includes('tab=dl')){kind='dl';if(dls.length>1)extra=`<ul class="aud-l">${dls.slice(1,4).map(x=>`<li><b>${fmtD(iso(new Date(x.at)))}</b><span>${esc(x.t.slice(0,60))}</span></li>`).join('')}</ul>`}

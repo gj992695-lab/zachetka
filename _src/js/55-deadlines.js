@@ -1,12 +1,11 @@
 /* ===================== Дедлайны: одна лента из Moodle, своих сроков, проектов, экзаменов и военки =====================
    Свой срок: S.dl[id предмета или '_'] = [{t, d, tm, dn}], dn — сдано (бот о нём молчит). Сданное из Moodle — в S.dlDone. */
-const DLV={f:'',pj:null,done:false};
+const DLV={f:'',done:false};
 const DL_SRC={md:['Moodle','#C96A2B'],own:['Свои','#A84D55'],pj:['Проекты','#B58A1F'],ex:['Экзамены','#7C6AAA'],vuc:['Военка','#5E6B3A']};
 const dlSave=()=>{saveK('dl');dlDraw();const s=$('#owSoon');if(s)s.outerHTML=owSoon()};
 /* экзамены, зачёты и контрольные, которые староста поставил в расписание */
 function dlExams(){const o=[];for(let i=0;i<=120;i++){const ds=addD(T0,i);for(const x of scItems(ds))if(/экзамен|зач[её]т|контрольн/i.test(x.kind||''))o.push({src:'ex',t:x.kind,d:ds,tm:x.time,s:{id:scSid(x)||null,name:x.title},note:x.room?'ауд. '+x.room:'',href:'/account?tab=sched&d='+ds})}return o}
-const dlProj=()=>(DLV.pj||[]).filter(p=>!p.done).flatMap(p=>[...(p.next&&p.next.at?[[p.next.t,p.next.at]]:[]),...(p.deadline?[['Сдача проекта',p.deadline]]:[])].map(([t,at])=>{const l=mdLocal(at);return{src:'pj',t,at,d:l.d,tm:l.t==='23:59'?'':l.t,s:{id:null,name:p.name},href:'/project/'+p.id}}));
-const dlList=()=>[...owDl(1).map(x=>({...x,src:x.md?'md':x.vuc?'vuc':'own'})),...dlProj(),...dlExams()].map(x=>({...x,ts:x.at||Date.parse(`${x.d}T${x.tm||'23:59'}:00+03:00`)})).sort((a,b)=>a.ts-b.ts);
+const dlList=()=>[...owDl(1).map(x=>({...x,src:x.md?'md':x.vuc?'vuc':'own'})),...pjDl(),...dlExams()].map(x=>({...x,ts:x.at||Date.parse(`${x.d}T${x.tm||'23:59'}:00+03:00`)})).sort((a,b)=>a.ts-b.ts);
 const dlLeft=x=>{const n=dDiff(T0,x.d),m=Math.round((x.ts-Date.now())/6e4);if(m<0)return n?`${plural(-n,'день','дня','дней')} назад`:'время вышло';if(x.tm&&(n===0||m<720))return m<60?`через ${m} мин`:`через ${Math.floor(m/60)} ч`;if(n===0)return 'сегодня';return dlWhen(x.d)};
 function dlGroup(x,sun){if(x.ts<Date.now())return 'Время вышло';const n=dDiff(T0,x.d);if(n===0)return 'Сегодня';if(n===1)return 'Завтра';if(x.d<=sun)return 'На этой неделе';if(x.d<=addD(sun,7))return 'На следующей неделе';const d=parseD(x.d);return new Date(d.getFullYear(),d.getMonth(),1).toLocaleDateString('ru-RU',{month:'long',...(d.getFullYear()!==parseD(T0).getFullYear()?{year:'numeric'}:{})}).replace(/ г\.$/,'').replace(/^./,c=>c.toUpperCase())}
 function dlRow(x){const d=parseD(x.d),hot=!x.dn&&x.ts>Date.now()&&dDiff(T0,x.d)<=2,own=x.src==='own',ext=/^https?:/.test(x.href||''),can=own||x.src==='md',nm=x.s&&x.s.name||'';
@@ -24,7 +23,7 @@ function dlDraw(){const box=$('#dlBox');if(!box)return;const all=dlList(),now=Da
  ${L.length?[...G].map(([g,a])=>`<section class="card dl-g${g==='Время вышло'?' late':''}"><h2>${g}${g==='Время вышло'?'<small>Сдал — отметь галочкой</small>':''}</h2><ul>${a.map(dlRow).join('')}</ul></section>`).join(''):`<section class="card pad dl-0">${spr(done.length||S.moodle.on?'lat_heart':'lat_read','')}<div><b>${done.length||S.moodle.on?'Всё сдано':'Сроков пока нет'}</b><p class="muted">${!API_ON?'Нет связи с сервером, поэтому показываю только то, что сохранено здесь.':S.moodle.on?'Новые сроки из Moodle и расписания появятся сами, свои можно добавить.':'Добавь первый сам или подключи Moodle, и сроки сдачи придут оттуда.'}</p><button type="button" class="btn btn-oo btn-sm" data-dlnew>+ Добавить срок</button></div></section>`}
  ${done.length?`<section class="card dl-g dl-done"><button type="button" data-dldone aria-expanded="${DLV.done}">Сданные <em>${done.length}</em></button>${DLV.done?`<ul>${done.slice(0,40).map(dlRow).join('')}</ul>`:''}</section>`:''}${dlMd()}`;
  if(det){const d=$('.dl-md details',box);if(d)d.open=true}}
-async function dlLoad(){await API_READY;const g=myGrp();await Promise.all([g?gsLoad(g.id).catch(()=>{}):0,API_ON&&apiTok()?api('/api/projects').then(r=>{DLV.pj=r.projects||[]}).catch(()=>{}):0]);dlDraw()}
+async function dlLoad(){await API_READY;const g=myGrp();await Promise.all([g?gsLoad(g.id).catch(()=>{}):0,API_ON&&apiTok()?api('/api/projects').then(r=>{pjKeep(r.projects)}).catch(()=>{}):0]);dlDraw()}
 {const _ra=R.account;R.account=p=>{p=p||{};if(!S.auth||p.tab!=='dl')return _ra(p);
  return{title:`Дедлайны: ${D.brand}`,html:`<div class="wrap cb dlp">${cabNav('dl','')}<div class="phead cb-h"><div><h1 tabindex="-1">Дедлайны</h1><p class="d" id="dlSum"></p></div><div class="cb-ha"><button type="button" class="btn btn-oo btn-sm" data-calx>${I_CAL} В календарь</button><button type="button" class="btn btn-o btn-sm" data-dlnew>+ Добавить срок</button></div></div><div id="dlBox" class="dl-box"></div></div>`,after:()=>{cabCounts();dlDraw();dlLoad();mdLoad()}}}}
 /* окно срока: новый или правка своего */
@@ -58,13 +57,13 @@ function calHtml(){const r=CALX.r,o=CALX.o,u=r&&r.path?API+r.path:'',web=u.repla
  ${u?'<p class="small muted cx-n">Google обновляет подписку не сразу, иногда до суток. Ссылка личная: у кого она есть, тот видит твоё расписание. <button type="button" class="link" data-cxnew>Сменить ссылку</button> <button type="button" class="link" data-cxoff>Выключить</button></p>':''}`}
 const calDraw=()=>{const b=$('#calX');if(b)b.innerHTML=calHtml()};
 async function calOpen(){CALX.o=CALX.o||{p:1,d:1,v:1,j:1};wsOv('<div id="calX" class="cx"></div>');calDraw();await API_READY;
- const g=myGrp();if(g)gsLoad(g.id).catch(()=>{});if(!DLV.pj&&API_ON&&apiTok())api('/api/projects').then(r=>{DLV.pj=r.projects||[]}).catch(()=>{});
+ const g=myGrp();if(g)gsLoad(g.id).catch(()=>{});if(API_ON&&apiTok())api('/api/projects').then(r=>{pjKeep(r.projects)}).catch(()=>{});
  if(calOn())try{CALX.r=await api('/api/cal',{on:1,br:vucBr()});CALX.o=CALX.r.o;calDraw()}catch(x){toast(x.message)}}
 /* события для файла: полгода вперёд хватает на семестр */
 function calEvents(){const o=CALX.o,out=[];for(let i=0;i<=150;i++){const ds=addD(T0,i);
   if(o.p)for(const x of scItems(ds)){const ex=/экзамен|зач[её]т|контрольн/i.test(x.kind||'');out.push({id:x.id,d:ds,tm:x.time,end:schedEnd(x),t:ex?`${x.kind}: ${x.title}`:x.title,loc:x.room?'ауд. '+x.room:'',text:[ex?'':x.kind,x.sg,x.who,x.note].filter(Boolean).join('\n'),pair:1})}
   if(o.v&&vucOn()&&parseD(ds).getDay()===5){const m=+ds.slice(5,7),v=vucFri(ds)[0],tp=(vsRows()||[]).some(r=>r[0]===ds);if(v&&(tp||m>=9||m>=3&&m<=5||m===2&&+ds.slice(8)>=8))out.push({id:'vuc',d:ds,tm:v.time,end:v.end,t:v.title,text:v.kind,pair:1})}}
- if(o.d)owDl().filter(x=>x.d>=T0&&!x.vuc).forEach(x=>out.push({d:x.d,tm:x.tm,at:x.at,t:x.t,s:x.s&&x.s.id?x.s.name:'',due:1}));if(o.j)dlProj().filter(x=>x.d>=T0).forEach(x=>out.push({d:x.d,tm:x.tm,at:x.at,t:`${x.t} («${x.s.name}»)`,due:1}));return out}
+ if(o.d)owDl().filter(x=>x.d>=T0&&!x.vuc).forEach(x=>out.push({d:x.d,tm:x.tm,at:x.at,t:x.t,s:x.s&&x.s.id?x.s.name:'',due:1}));if(o.j)pjDl().filter(x=>x.d>=T0).forEach(x=>out.push({d:x.d,tm:x.tm,at:x.at,t:`${x.t} («${x.s.name}»)`,due:1}));return out}
 document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b;
  if(q('[data-calx]')){calOpen();return}
  if(q('[data-cxfile]')){const L=calEvents();if(!L.length){toast('Выгружать пока нечего: пар и сроков впереди нет');return}icsDownload(L,'latisha');return}

@@ -85,7 +85,7 @@ const OW_TABS=[['over','Обзор','/account'],['prof','Профиль','/accou
 /* свои проекты с сервера (без демо): для счётчика в кабинете и дерева слева */
 let WS_LIST=null;
 const myProj=()=>{if(!WS_LIST){const c=store.get('ws_list',null);if(c&&c.u===wScope()&&Array.isArray(c.l))WS_LIST=c.l}return WS_LIST||(typeof visible==='function'?visible():[]).filter(x=>x.id!=='demo'&&!x.demo)};
-API_READY.then(ok=>{if(!ok||!S.auth||!apiTok())return;api('/api/projects').then(r=>{WS_LIST=(r.projects||[]).map(x=>({id:x.id,name:x.name,done:!!x.done}));store.set('ws_list',{u:wScope(),l:WS_LIST})}).catch(()=>{})});
+API_READY.then(ok=>{if(!ok||!S.auth||!apiTok())return;api('/api/projects').then(r=>{pjKeep(r.projects);WS_LIST=(r.projects||[]).map(x=>({id:x.id,name:x.name,done:!!x.done}));store.set('ws_list',{u:wScope(),l:WS_LIST})}).catch(()=>{})});
 let OW_FOLD=store.get('ws_fold',{}),OW_REC=store.get('ws_recent',[]),owLastKey='',owMdT=0;
 function owTrack(){const k=LOC.hash||'/';if(k===owLastKey)return;owLastKey=k;
  const p=location.pathname;if(/^\/(subject|teacher|project|vp)\//.test(p)){const t=(document.title||'').split(':')[0].trim();if(t&&!/—\s*latisha|^Проект$/i.test(t)){OW_REC=[{h:p,t,k:p.split('/')[1]},...OW_REC.filter(x=>x.h!==p)].slice(0,8);store.set('ws_recent',OW_REC)}}}
@@ -94,6 +94,9 @@ function owRecSet(h,t){const i=OW_REC.findIndex(x=>x.h===h);if(t){const r={h,t,k
 /* сроки: все события Moodle (даже по предметам не из избранного) + свои сроки */
 const owDl=all=>{const md=(S.moodle&&S.moodle.events||[]).map(e=>{const l=mdLocal(e.at),s=mdSubj(e.course),key=`${e.id||e.title}|${e.at}`;return{t:e.title,at:e.at,d:l.d,tm:l.t,md:1,key,dn:!!S.dlDone[key],href:mdEvHref(e),s:s||{id:null,name:e.course||'Moodle'}}});
  const own=Object.entries(S.dl||{}).flatMap(([sid,L])=>{const s=sid==='_'?{id:null,name:''}:byId(sid)||{id:null,name:''};return (Array.isArray(L)?L:[]).map((x,k)=>({...x,own:1,sid,k,s}))});return [...md,...own,...vucDl()].filter(x=>all||!x.dn).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.tm||'')<(b.tm||'')?-1:1)};
+/* сроки проектов: держим последний список, чтобы главная знала их сразу */
+const pjKeep=L=>store.set('pjDl',{u:wScope(),l:(L||[]).map(p=>({id:p.id,name:p.name,done:p.done,deadline:p.deadline,next:p.next}))});
+const pjDl=()=>(x=>x&&x.u===wScope()?x.l:[])(store.get('pjDl',null)).filter(p=>!p.done).flatMap(p=>[...(p.next&&p.next.at?[[p.next.t,p.next.at]]:[]),...(p.deadline?[['Сдача проекта',p.deadline]]:[])].map(([t,at])=>{const l=mdLocal(at);return{src:'pj',t,at,d:l.d,tm:l.t==='23:59'?'':l.t,s:{id:null,name:p.name},href:'/project/'+p.id}}));
 const owTier=()=>tierBy(S.tier);
 const nbOpen=()=>!!S.admin||!!(S.auth&&(S.tier||0)>=NB_LVL); /* блокнот входит в тариф «Максимум» */
 const pl=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m===1?a:c};
