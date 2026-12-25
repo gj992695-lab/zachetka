@@ -131,7 +131,7 @@ await step('тариф и доступ', async () => {
   ok('стрелочки: свободная улетает, занятая стоит каплю', s.left === n0 - 1 && s.drops === 2, s); await M.reload(); await M.waitForFunction('window.LTG&&LTG._().G.game'); await wait(400); s = await st(); ok('стрелочки: после перезагрузки то же место', s.left === n0 - 1 && s.drops === 2, s);
   await M.goto(BASE + '/games?g=blocks'); await M.waitForFunction('window.LTG&&LTG._().G.game'); await wait(300);
   const r = await M.evaluate(async () => { const o = () => LTG._().G.game._(); for (let y = 18; y < 22; y++) for (let x = 0; x < 9; x++) o().b[y][x] = '#fff'; o().q.unshift('I'); o().press('hold'); o().press('rot'); for (let i = 0; i < 8; i++) o().press('r'); o().press('drop'); await new Promise(r => setTimeout(r, 700)); return o().lines; }); ok('завал: палка закрывает четыре ряда', r === 4, r);
-  await M.evaluate(() => { LOC.hash = '/games'; }); await wait(400); ok('игры: уход закрывает экран', await M.evaluate(() => !document.querySelector('.gm') && !document.body.classList.contains('gm-on') && document.querySelectorAll('.gmh a').length === 2));
+  await M.evaluate(() => { LOC.hash = '/games'; }); await wait(400); ok('игры: уход закрывает экран', await M.evaluate(() => !document.querySelector('.gm') && !document.body.classList.contains('gm-on') && document.querySelectorAll('.gmh a').length === 5));
 }
 for (const [n, p] of [['админ', B], ['студент', M], ['второй студент', N]]) ok('без ошибок в коде: ' + n, !p.errs.length, p.errs);
 await b.close(); await S.stop(); web.closeAllConnections(); web.close(); console.log(bad ? `\nНе прошло: ${bad}` : '\nВсё прошло'); process.exit(bad ? 1 : 0);
