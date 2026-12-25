@@ -50,14 +50,16 @@ const _routePF=route;route=function(){_routePF();try{if(/^\/project\//.test(loca
 /* ===== Военка во всём кабинете: «Мои предметы», расписание по пятницам, сроки, блокнот ===== */
 PERSONAL.add('vucOn');
 const vucOn=()=>{const v=store.get('vucOn',null);return v===null?S.fav.some(id=>String(id).startsWith('vuc-')):!!v};
+/* у ВКС день позже: построение в 8:40, занятия примерно до 17:00 */
+const vucT=()=>store.get('vucBr','rhbz')==='vks'?['08:40','17:00']:['08:20','15:30'],vucT8=()=>vucT()[0].slice(1);
 /* пятница военки в личном расписании: тема и аудитория на ближайшую пятницу из расписания старшины */
 function vucFri(fd){try{if(!S.auth||!vucOn())return [];const f=fd||nextFri(),r=(vsRows()||[]).find(x=>x[0]===f);
- return [{id:'vuc-fri',day:5,time:'08:20',end:'15:30',title:'Военная кафедра',href:'/vuc',kind:r?r[1]+(r[2]?' · '+r[2]:''):'Учебный день: построение 8:20',room:'',ro:true,vuc:1}]}catch{return []}}
+ return [{id:'vuc-fri',day:5,time:vucT()[0],end:vucT()[1],title:'Военная кафедра',href:'/vuc',kind:r?r[1]+(r[2]?' · '+r[2]:''):'Учебный день: построение '+vucT8(),room:'',ro:true,vuc:1}]}catch{return []}}
 /* итоговые занятия и нормативы военки — в ближайших сроках */
-const vucDl=()=>{try{if(!vucOn())return [];return (vsRows()||[]).filter(x=>/сдач|зач[её]т|экзамен|норматив|контрольн|итогов/i.test(x[1])).map(x=>({t:x[1],d:x[0],tm:'08:20',vuc:1,s:{id:null,name:'Военная кафедра'}}))}catch{return []}};
+const vucDl=()=>{try{if(!vucOn())return [];return (vsRows()||[]).filter(x=>/сдач|зач[её]т|экзамен|норматив|контрольн|итогов/i.test(x[1])).map(x=>({t:x[1],d:x[0],tm:vucT()[0],vuc:1,s:{id:null,name:'Военная кафедра'}}))}catch{return []}};
 /* переключатель в «Расписании» */
 const _schedHtmlV=schedHtml;schedHtml=function(){const h=_schedHtmlV.apply(this,arguments),on=vucOn();
- return h+`<section class="card pad sc-vuc"><label class="sc-vt"><input type="checkbox" data-vucon ${on?'checked':''}><span><b>Я учусь на военной кафедре</b><small class="muted">По пятницам в расписании появится учебный день 8:20–15:30 с темой занятия и аудиторией, а итоговые занятия и нормативы — в сроках.</small></span></label>${on?`<a class="link small" href="/vuc">Расписание пятниц и чек-лист</a>`:''}</section>`};
+ return h+`<section class="card pad sc-vuc"><label class="sc-vt"><input type="checkbox" data-vucon ${on?'checked':''}><span><b>Я учусь на военной кафедре</b><small class="muted">По пятницам в расписании появится учебный день ${vucT8()}–${vucT()[1]} с темой занятия и аудиторией, а итоговые занятия и нормативы — в сроках.</small></span></label>${on?`<a class="link small" href="/vuc">Расписание пятниц и чек-лист</a>`:''}</section>`};
 document.addEventListener('change',e=>{if(!e.target.matches||!e.target.matches('[data-vucon]'))return;store.set('vucOn',e.target.checked);toast(e.target.checked?'Пятницы военки добавлены в расписание':'Пятницы военки убраны из расписания');rerender()});
 /* ===== Кабинет на компьютере: рабочее пространство в духе Obsidian, в стилистике сайта (пиксельные значки на узорах). На телефоне всё как было ===== */
 const OW_MQ=matchMedia('(min-width:1100px)'),NB_LVL=750,NB_JS='/nb.a593ce.js';

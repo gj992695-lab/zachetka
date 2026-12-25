@@ -134,7 +134,7 @@ const _pDraw=pDraw;pDraw=function(){_pDraw();const x=pById(pv.id);if(!x||pv.view
 /* ===== Военка: чек-лист до пятницы, расписание, тренажёр ===== */
 const nextFri=()=>{const d=parseD(T0);d.setDate(d.getDate()+(5-d.getDay()+7)%7);return iso(d)};
 const VUC_S0=[];
-const vsRows=()=>S.vucS||VUC_S0;
+const vsRows=()=>store.get('vucBr','rhbz')==='vks'?[]:S.vucS||VUC_S0;
 const VUC_QS=[];
 
 /* ===== Общие обработчики ===== */
