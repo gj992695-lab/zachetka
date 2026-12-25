@@ -9,7 +9,7 @@ const mdRe=()=>{MD.force=1;rerender()};
 /* сроки по ключу Moodle сразу попадают в «Ближайшие сроки», вкладку «Дедлайны» и карточки предметов */
 const mdSync=()=>{if(typeof mdLoad==='function')setTimeout(()=>mdLoad().then(()=>{const s=$('#owSoon');if(s&&typeof owSoon==='function')s.outerHTML=owSoon()}).catch(()=>{}),300)};
 const mdSite=()=>(MD.st&&MD.st.site)||'https://edu.mgubs.ru';
-async function mdState(force){if(force||!MD.st){try{MD.st=await api('/api/md')}catch(e){MD.st={on:false,err:e.status===401?'':e.message}}}return MD.st}
+async function mdState(force){if(force||!MD.st){try{MD.st=await api('/api/md')}catch(e){if(e.status!==401)return{on:false,fail:e.message};MD.st={on:false,err:''}}}return MD.st}
 const mdClear=()=>{for(const k in MDC)delete MDC[k]};
 function mdOff(e){if(e&&e.status===412){MD.st={on:false,site:mdSite()};mdClear();toast(e.message||'Moodle отключён');mdRe();return true}return false}
 async function mdCall(fn,args,fresh){const k=fn+JSON.stringify(args||{}),c=MDC[k];if(!fresh&&c&&Date.now()-c.t<90000)return c.v;const r=await api('/api/md/call',{fn,args:args||{},fresh:!!fresh});MDC[k]={t:Date.now(),v:r.data};return r.data}
@@ -53,6 +53,7 @@ const mdTabs=(cur,base,list)=>`<nav class="mo-tabs" aria-label="Разделы">
 /* ---------- страница ---------- */
 R.moodle=p=>{p=p||{};const key=location.pathname+location.search,app=$('#mdApp');if(!MD.force&&app&&MD.key===key&&!app.querySelector('.mo-sk')&&$('#main')){return{title:document.title,html:$('#main').innerHTML}}MD.force=0;MD.key=key;const rt=++MD.rt;if(!S.auth)return R.login({});return{title:`Moodle: ${D.brand}`,html:`<div class="wrap cb mo-w">${cabNav('md','')}<div class="phead cb-h mo-h"><div><h1 tabindex="-1" id="mdH1">Moodle</h1><p class="d" id="mdSub">Курсы, файлы, объявления и задания с edu.mgubs.ru</p></div><div class="cb-ha" id="mdAct"></div></div><div id="mdApp">${mdSkel()}</div></div>`,after:()=>mdGo(p,rt)}};
 async function mdGo(p,rt){const st=await mdState();if(rt!==MD.rt)return;const app=$('#mdApp');if(!app)return;
+ if(st.fail){$('#mdAct').innerHTML='';app.innerHTML=mdErr({message:st.fail});return}
  if(!st.on){$('#mdAct').innerHTML='';app.innerHTML=mdConnect(st);return}
  $('#mdSub').innerHTML=`Вход в edu.mgubs.ru выполнен${st.name?`: <b>${esc(st.name)}</b>`:''}`;
  $('#mdAct').innerHTML=p.c||p.a||p.cm?'':`<a class="btn btn-oo btn-sm" href="${esc(mdSite())}/my/" target="_blank" rel="noopener">${EXT}edu.mgubs.ru</a><button type="button" class="btn btn-oo btn-sm" data-mdout>Отключить</button>`;
@@ -308,7 +309,8 @@ window.addEventListener('beforeunload',e=>{if(MD.ans&&MD.ans.dirty&&$('#mdAns'))
 var GRP={ay(){const d=new Date();return d.getMonth()>=8?d.getFullYear():d.getFullYear()-1},
  list(){const ay=this.ay(),o=[];[['BA',4,'Бакалавриат'],['MA',2,'Магистратура']].forEach(([lv,len,t])=>{for(let c=1;c<=len;c++){const st=lv+String((ay+len-c+1)%100).padStart(2,'0');[1,2].forEach(n=>o.push({id:`${st}-${n}`,st,c,lv,t}))}});return o}};
 function grpOf(id){return GRP?GRP.list().find(g=>g.id===String(id||'').trim().toUpperCase())||null:null}
-function myGrp(){return grpOf(S.prof&&S.prof.grp)}
+/* староста без группы в профиле учится в своей */
+function myGrp(){return grpOf(S.prof&&S.prof.grp||S.star)}
 const grpLabel=g=>g?`${g.id} · ${g.c} курс${g.lv==='MA'?' магистратуры':''}`:'';
 const semNow=g=>{const m=new Date().getMonth();return g?(m>=8||m===0?g.c*2-1:g.c*2):0};
 const semStart=()=>{const d=new Date(),y=d.getFullYear(),m=d.getMonth();return m>=8?y+'-09-01':m===0?(y-1)+'-09-01':y+'-02-01'};

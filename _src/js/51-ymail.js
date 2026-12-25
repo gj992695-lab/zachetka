@@ -2,7 +2,7 @@
    Староста подключает свой ящик через Яндекс, сервер забирает письма учебной части и разбирает расписание. Здесь: карточка в расписании группы, список писем и «что изменится».
    Ничего не публикуется само: письмо добавляется в черновик, дальше обычное «Опубликовать». */
 const YML={d:null,at:0,busy:'',ret:null,all:0};
-const ymlOn=()=>!!(API_H&&API_H.ymail&&S.auth);
+const ymlOn=()=>!!(window.API_H&&window.API_H.ymail&&S.auth);
 /* возврат с Яндекса: /account?code=…&state=…  Код сразу убираем из адреса */
 {const _ra=R.account;R.account=p=>{p=p||{};if(p.state&&(p.code||p.error)){YML.ret={code:p.code||'',state:p.state};if(Date.now()-store.get('mlBack',0)<9e5){store.set('mlBack',0);LOC.cur='/mail';history.replaceState(null,'','/mail');return R.mail({})}p={tab:'sched',ed:S.star||S.prof&&S.prof.grp||'1'};LOC.cur='/account?tab=sched&ed='+p.ed;history.replaceState(null,'',LOC.cur);if(!S.auth){YML.ret=null;toast('Войди на сайт и подключи почту ещё раз')}}
  /* старые кнопки бота «Открыть письма» вели в расписание */

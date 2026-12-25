@@ -1,7 +1,7 @@
 /* ---------- люди по нику в Telegram ----------
    Ник пишут как угодно: @ivan, t.me/ivan, https://t.me/ivan. Если человека на сайте нет, приглашение ждёт на сервере, а ссылку на бота студент отправляет сам: первым бот писать не может. */
 const TN_RE=/^(?:(?:https?:\/\/)?(?:t|telegram)\.me\/|@)([a-z][a-z0-9_]{3,31})\/?$/i;
-const tnOn=()=>!!(API_H&&API_H.study>=6);
+const tnOn=()=>!!(window.API_H&&window.API_H.study>=6);
 /* 'https://t.me/Ivan' → 'ivan', обычный логин вернётся как есть */
 const tnQ=v=>{v=v.trim();const m=v.match(TN_RE);return(m?m[1]:v.replace(/^@/,'')).toLowerCase()};
 const tnFree=n=>({login:'@'+n,name:'@'+n,free:1,badge:'на сайте не нашёлся, можно пригласить'});

@@ -128,7 +128,7 @@ const addD=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return iso(d)};
 const dDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
 const MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
 const fmtD=s=>{const d=parseD(s);return `${d.getDate()} ${MON[d.getMonth()]}`};
-const T0=iso(TODAY);
+let T0=iso(TODAY);/* меняется в полночь: см. 55-deadlines.js */
 const mk=(t,c,a,s,e,n)=>({id:++mk.n,t,c,a,s:addD(T0,s),e:addD(T0,e),n:n||''});mk.n=100;
 const note=(t,by)=>({t,by,at:T0});
 const seed=()=>[

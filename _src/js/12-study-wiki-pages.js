@@ -268,8 +268,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rvde
 
 /* ---------- страница преподавателя ---------- */
 const teachDefault=id=>{const t=TEACH.find(x=>x.id===id);return{name:t?t.name:tName(id),role:t?t.role:'Преподаватель',about:''}};
+/* знаем ли такого: список школы, каталог правок или вписанный в предмет */
+const tKnown=id=>!!(TEACH.some(x=>x.id===id)||WCAT.pages['teacher:'+id]||Object.values(WCAT.pages).some(p=>p.tnames&&p.tnames[id])||(WPG['teacher:'+id]||{}).data);
 R.teacher=(p,id)=>{const key=wKey('teacher',id);if(WED&&WED.key!==key)WED=null;return{title:`${tName(id)}: отзывы и оценка — ${D.brand}`,html:`<div id="wkBody" data-wk="${key}">${teachPage(id,WPG[key])}</div>`,
- after:async()=>{const p0=WPG[key],was=JSON.stringify(p0&&p0.data||0)+(p0&&p0.minePending||0);loadRev(key);try{await wLoad(key);if(curWk()===key&&!WED){const sig=JSON.stringify(WPG[key].data||0)+(WPG[key].minePending||0);if(sig===was)return;$('#wkBody').innerHTML=teachPage(id,WPG[key]);loadRev(key)}}catch(x){}}}};
+ after:async()=>{const p0=WPG[key],was=JSON.stringify(p0&&p0.data||0)+(p0&&p0.minePending||0);loadRev(key);try{await wLoad(key);if(curWk()===key&&!WED&&API_ON&&Object.keys(WCAT.pages).length&&!tKnown(id)){const v=R.notfound();document.title=v.title;$('#main').innerHTML=v.html;return}if(curWk()===key&&!WED){const sig=JSON.stringify(WPG[key].data||0)+(WPG[key].minePending||0);if(sig===was)return;$('#wkBody').innerHTML=teachPage(id,WPG[key]);loadRev(key)}}catch(x){}}}};
 const teachPage=(id,pg)=>WED?teachEdit(id,pg):teachRead(id,pg);
 function teachRead(id,pg){const t0=TEACH.find(x=>x.id===id)||{},d=pg&&pg.data||teachDefault(id),key=wKey('teacher',id),adm=tAdm(id)||pgAdm(pg&&pg.data),rt=adm?null:WCAT.ratings[key],T1=t0.id?T(id):{};if(d.photo&&okUrl(d.photo))T1.photo=d.photo;
  const subs=SUBJECTS.filter(s=>subjTeachers(s.id).includes(id));

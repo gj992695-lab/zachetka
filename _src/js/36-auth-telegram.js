@@ -3,7 +3,7 @@
 const TGL={};
 document.addEventListener('click',e=>{if(!e.target.closest('[data-wsdnew]'))return;LOC.hash='/projects';setTimeout(()=>{const b=$('[data-wsnew]');if(b)b.click()},350)});
 const TGIC='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21.6 3.5 2.9 10.9c-1 .4-1 1.6.1 1.9l4.6 1.4 1.8 5.5c.3.8 1.2 1 1.8.4l2.6-2.5 4.8 3.5c.7.5 1.6.1 1.8-.7l3.1-15.2c.2-1.2-.8-2.1-1.9-1.7zM9.6 14.3l8.2-7.2-6.4 8.1-.3 3.1z"/></svg>';
-async function tglInit(){const b=$('#tgl');if(!b)return;await API_READY;if(!b.isConnected||!API_ON||!API_H||!API_H.tgl||S.auth)return;clearTimeout(TGL.t);TGL.go=0;
+async function tglInit(){const b=$('#tgl');if(!b)return;await API_READY;if(!b.isConnected||!API_ON||!window.API_H||!window.API_H.tgl||S.auth)return;clearTimeout(TGL.t);TGL.go=0;
  try{TGL.d=await api('/api/tglogin',{});TGL.end=Date.now()+TGL.d.ttl*1000-5000}catch{b.innerHTML='';return}
  if(!b.isConnected)return;b.innerHTML=`<a class="btn btn-o btn-full tgl-b" id="tglA" href="${esc(TGL.d.url)}" target="_blank" rel="noopener">${TGIC} Войти через Telegram</a><div class="tgl-or"><span>или по паролю</span></div>`}
 function tglStop(msg){clearTimeout(TGL.t);TGL.go=0;const f=$('#admF');if(f)f.classList.remove('tgl-on');tglInit().then(()=>{if(msg){const er=$('#admE');if(er){er.hidden=false;er.textContent=msg}}})}

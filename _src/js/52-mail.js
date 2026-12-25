@@ -23,7 +23,7 @@ const ML_FK={inbox:'in',sent:'sent',drafts:'pen',trash:'del'};
 R.mail=p=>{p=p||{};if(!S.auth)return R.login({});const rt=++MLS.rt;return{title:`Почта: ${D.brand}`,html:`<div class="wrap cb ml">${cabNav('mail','')}<h1 class="vh" tabindex="-1">Почта</h1><div id="mlApp">${mdSkel()}</div></div>`,after:()=>{cabCounts();mlGo(p,rt)}}};
 const mlLive=rt=>rt===MLS.rt&&$('#mlApp');
 async function mlGo(p,rt){await API_READY;if(!mlLive(rt))return;const app=$('#mlApp');
- if(!API_ON||!API_H||!API_H.mail){app.innerHTML='<section class="card pad"><b>Почта сейчас недоступна</b><p class="muted">Сервер сайта не отвечает или ещё не обновлён. Попробуй через минуту.</p></section>';return}
+ if(!API_ON||!window.API_H||!window.API_H.mail){app.innerHTML=mlFail(API_ON?'Почта на сайте сейчас выключена.':'Нет связи с сервером. Проверь интернет и попробуй ещё раз.',!API_ON,0);return}
  /* пока ящик подключается, страница может нарисоваться ещё раз: оба раза ждём одно и то же подключение */
  if(YML.ret){const r=YML.ret;YML.ret=null;MLS.cn=(async()=>{if(r.code)try{const x=await api('/api/ymail/done',r);YML.d=null;toast(`Почта ${x.mail} подключена`)}catch(e){toast(e.message)}else toast('Почта не подключена: доступ не выдан');mlReset()})()}
  if(MLS.cn){app.innerHTML='<section class="card pad"><b>Подключаю почту</b><p class="muted">Это до полминуты.</p></section>'+mdSkel();await MLS.cn;MLS.cn=null;if(!mlLive(rt))return}

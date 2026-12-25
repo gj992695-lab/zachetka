@@ -26,7 +26,7 @@
 @keyframes mpSpin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.fr-ring::before{animation:none}}
 .fr-pixel .mp-in{border-radius:calc(var(--s)*.12);border:0;box-shadow:0 0 0 calc(var(--s)*.04) var(--card),calc(var(--s)*.06) 0 0 calc(var(--s)*.04) var(--acc),calc(var(--s)*-.06) 0 0 calc(var(--s)*.04) var(--acc),0 calc(var(--s)*.06) 0 calc(var(--s)*.04) var(--acc),0 calc(var(--s)*-.06) 0 calc(var(--s)*.04) var(--acc)}
-.mp-peek{position:absolute;left:50%;bottom:calc(var(--s)*-.16);width:calc(var(--s)*.62);transform:translateX(-50%);image-rendering:pixelated;pointer-events:none}
+.mp-peek{position:absolute;left:50%;bottom:calc(var(--s)*-.16);width:calc(var(--s)*.62);transform:translateX(-50%);pointer-events:none}
 .mp-crown{position:absolute;left:50%;top:calc(var(--s)*-.2);width:calc(var(--s)*.56);transform:translateX(-50%) rotate(-8deg);shape-rendering:crispEdges;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 /* карточка профиля, как всплывающий профиль в Discord */
 .mp-card{border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}

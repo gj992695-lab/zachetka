@@ -746,6 +746,7 @@
  "tAddDraw",
  "tAddPick",
  "tChip",
+ "tKnown",
  "tStr",
  "taFit",
  "tabHtml",

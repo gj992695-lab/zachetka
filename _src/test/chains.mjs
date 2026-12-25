@@ -115,5 +115,12 @@ await step('тариф и доступ', async () => {
   const k = (await S.ev("(()=>{const u=magicUrl(db.users.base,'/account');return u})()")).match(/k=([0-9a-f]+)/)[1], p = await c.newPage(), er = []; p.on('pageerror', e => er.push(e.message)); await p.goto(BASE + '/account?k=' + k); await p.waitForTimeout(2000); ok('вход по ссылке из бота до загрузки второй части', await p.evaluate("!!S.auth&&S.myLogin==='base'"), er); await p.waitForTimeout(2500);
   await S.ev("(()=>{for(const t in db.sessions)if(db.sessions[t].login==='base')delete db.sessions[t]})()"); er.length = 0; await p.goto(BASE + '/account'); await p.waitForTimeout(2200); ok('сессия истекла: сайт спокойно просит войти', !(await p.evaluate('!!S.auth')) && !er.length, er); await c.close();
 });
+{ // условия, которые легко забыть: нет такого, наступила полночь, нет связи
+  const go = async (u, t = 1800) => { await M.goto(BASE + u); await M.waitForTimeout(t); return M.locator('main').innerText(); };
+  ok('нет такого преподавателя: 404, а не пустая карточка', /Такой страницы нет/.test(await go('/teacher/nope')));
+  ok('нет такого студента: 404', /Такого студента нет/.test(await go('/u/netakogo')));
+  await go('/account?tab=dl'); const day = await M.evaluate(() => { T0 = addD(T0, -1); document.dispatchEvent(new Event('visibilitychange')); return new Promise(r => setTimeout(() => r(T0 === iso(new Date())), 900)); });
+  ok('новый день: «сегодня» обновилось без перезагрузки', day);
+}
 for (const [n, p] of [['админ', B], ['студент', M], ['второй студент', N]]) ok('без ошибок в коде: ' + n, !p.errs.length, p.errs);
 await b.close(); await S.stop(); web.closeAllConnections(); web.close(); console.log(bad ? `\nНе прошло: ${bad}` : '\nВсё прошло'); process.exit(bad ? 1 : 0);

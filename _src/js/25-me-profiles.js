@@ -24,14 +24,14 @@ document.addEventListener('keydown',e=>{const inp=e.target;if(!inp.matches||!inp
    Профиль уже сохраняется на сервере вместе с личными данными (ключ profile в /api/me/data).
    Сервер отдаёт только публичные поля: GET /api/profiles?logins=a,b и GET /api/profile/:login.
    Пока сервер не обновлён (в /api/health нет profiles:true), сайт ничего не запрашивает и честно пишет об этом. */
-const PF={c:{},q:null};
+const PF={c:{},q:null,no:new Set()};
 const pfOn=()=>API_ON&&apiTok()&&window.API_H&&API_H.profiles;
 const PF_KEYS=['nick','st','bio','grp','acc','fr','ban','banP','banY','av','chsh'];
 const pfSafe=x=>{if(!x||typeof x!=='object')return null;const o={};PF_KEYS.forEach(k=>{if(x[k]!==undefined&&x[k]!==null)o[k]=x[k]});
  ['av','ban'].forEach(k=>{const u=String(o[k]||'');if(u&&!(u.startsWith(API+'/')||u.startsWith('/api/')))o[k]='';else if(u.startsWith('/api/'))o[k]=API+u});
  o.nick=String(o.nick||'').slice(0,32);o.st=String(o.st||'').slice(0,60);o.bio=String(o.bio||'').slice(0,190);o.grp=String(o.grp||'').slice(0,24);return o};
 async function pfFetch(logins){logins=[...new Set((logins||[]).filter(l=>l&&!(l in PF.c)))];if(!logins.length)return;await API_READY;if(!pfOn()){logins.forEach(l=>PF.c[l]=null);return}
- try{const r=await api('/api/profiles?logins='+encodeURIComponent(logins.slice(0,50).join(',')));const m=r.profiles||{};logins.forEach(l=>{PF.c[l]=m[l]?pfSafe(m[l]):null})}catch{logins.forEach(l=>PF.c[l]=null)}}
+ try{const r=await api('/api/profiles?logins='+encodeURIComponent(logins.slice(0,50).join(',')));const m=r.profiles||{};logins.forEach(l=>{PF.c[l]=m[l]?pfSafe(m[l]):null});(r.gone||[]).forEach(l=>PF.no.add(l))}catch{logins.forEach(l=>PF.c[l]=null)}}
 const pfOf=l=>l===S.myLogin?S.prof:(PF.c[l]||null);
 const pfName=l=>{const p=pfOf(l);return p&&(p.nick||'').trim()||l};
 const pfChip=(l,cl='')=>{const p=pfOf(l)||{};return `<a class="pf-chip ${cl}" href="/u/${encodeURIComponent(l)}" title="Профиль ${esc(l)}">${mpAva({...p,nick:pfName(l)},'t')}<span>${esc(pfName(l))}</span></a>`};
@@ -41,7 +41,7 @@ R.u=(p,login)=>{login=decodeURIComponent(login||'').trim();if(!login)return R.no
  const me=S.myLogin&&login===S.myLogin;
  const head=`<div class="phead cb-h"><div><h1 tabindex="-1">${me?'Мой профиль':'Профиль студента'}</h1><p class="d">${me?'Так тебя видят другие студенты':'@'+esc(login)}</p></div>${me?'<a class="btn btn-o btn-sm" href="/account?tab=prof">Оформить профиль</a>':`<a class="btn btn-o btn-sm" href="/chats?to=${encodeURIComponent(login)}">Написать</a>`}</div>`;
  return{title:`${me?mpName():login}: ${D.brand}`,html:`<div class="wrap pf-page">${head}<div class="pf-one" id="pfOne">${me?mpCard(S.prof):'<p class="muted">Загружаем профиль…</p>'}</div></div>`,
-  after:async()=>{if(me)return;await pfFetch([login]);const b=$('#pfOne');if(!b)return;const x=PF.c[login];
+  after:async()=>{if(me)return;await pfFetch([login]);const b=$('#pfOne');if(!b)return;const x=PF.c[login];if(!x&&PF.no.has(login)){$('#main').innerHTML=nicePage('404','Такого студента нет','Возможно, в нике опечатка или аккаунт удалён.','<a class="btn btn-o" href="/chats">К сообщениям</a><a class="btn btn-oo" href="/">На главную</a>');return}
    b.innerHTML=x?pfCard(login,x):`<div class="card pad pf-none">${mpAva({nick:login})}<div><h3>@${esc(login)}</h3><p class="muted">${pfOn()?'Этот студент ещё не оформил профиль.':'Профили других студентов появятся, когда обновится сервер сайта.'}</p></div></div>`}}};
 /* команда проекта: аватары участников */
 const pfTeam=()=>{/* список «Сроки» оформлен так же (.ms-l), имён в нём нет */const ul=$('.ws-tl:not(.ms-l)');if(!ul||!WS||!WS.p)return;const ls=WS.p.members.map(m=>m.login);const draw=()=>$$('.ws-tl:not(.ms-l) li').forEach((li,k)=>{const l=ls[k],b=$('b',li);if(!l||!b||li.querySelector('.pf-chip'))return;b.outerHTML=`<b>${pfChip(l)}</b>`});draw();pfFetch(ls).then(draw)};
@@ -117,7 +117,7 @@ function mpBanner(p,cl=''){p=p||S.prof;const u=mpUrl(p.ban),pos=Math.max(0,Math.
  return `<div class="mp-ban bg-${esc(k)} ${cl}"></div>`}
 const MP_CROWN=(()=>{const g=['...#..#..#...','..###.##.###..','..###.##.###..','.############.','.##.#.##.#.##.','.############.'];let r='';g.forEach((l,y)=>[...l].forEach((c,x)=>{if(c==='#')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`}));return `<svg class="mp-crown" viewBox="0 0 14 6" fill="#F2C14E" aria-hidden="true">${r}</svg>`})();
 function mpAva(p,cl=''){p=p||S.prof;const u=mpUrl(p.av),fr=MP_FR.some(f=>f[0]===p.fr)?p.fr:'none',ini=esc(((p.nick||'').trim()||whoAmI()||'?').slice(0,1).toUpperCase());
- const deco=fr==='lat'?`<img loading="lazy" decoding="async" class="mp-peek" src="${A.spr.lat_peek}" alt="">`:fr==='ste'?`<img loading="lazy" decoding="async" class="mp-peek" src="${A.spr.ste_peek}" alt="">`:fr==='crown'?MP_CROWN:'';
+ const deco=fr==='lat'?`<img loading="lazy" decoding="async" class="mp-peek" src="/img/lat_peek4.c4e382.webp" alt="">`:fr==='ste'?`<img loading="lazy" decoding="async" class="mp-peek" src="/img/ste_peek4.e4f52c.webp" alt="">`:fr==='crown'?MP_CROWN:'';
  return `<span class="mp-ava fr-${fr} ${cl}" style="--acc:${mpAcc(p)}"><span class="mp-in">${u?`<img loading="lazy" decoding="async" src="${esc(u)}" alt="">`:`<b>${ini}</b>`}</span>${deco}</span>`}
 function mpCard(p,{edit}={}){p=p||S.prof;const t=owTier(),acc=mpAcc(p);
  return `<article class="mp-card" style="--acc:${acc}">${mpBanner(p)}<div class="mp-cb">${mpAva(p)}${p.st?`<p class="mp-st"><span>${esc(p.st)}</span></p>`:''}<h3>${esc((p.nick||'').trim()||whoAmI())}</h3><p class="mp-sub">${S.myLogin?'@'+esc(S.myLogin):''}${p.grp?`${S.myLogin?' · ':''}${esc(p.grp)}`:''}</p>
@@ -193,7 +193,7 @@ function owApply(){document.body.classList.remove('ow-on');if(!$('#nbBox')&&!$('
  const cur=tab==='nb'||tab==='prof'?tab:location.pathname.startsWith('/doc/')?'nb':owCur();
  document.body.classList.add('ow-on');w.classList.add('cb','ow');
  const c=document.createElement('div');c.className='ow-c';while(w.firstChild)c.appendChild(w.firstChild);
- const crumb=(mlTab(OW_TABS).find(t=>t[0]===cur)||[0,cur==='adm'?'Модерация':'Раздел'])[1];
+ const crumb=(mlTab(OW_TABS).find(t=>t[0]===cur)||[0,cur==='adm'?'Модерация':/^\/mail/.test(location.pathname)?'Почта':'Раздел'])[1];
  c.insertAdjacentHTML('afterbegin',`<div class="ow-tabs"><button type="button" class="ow-ib ow-side" data-owside="l" aria-pressed="${!document.body.classList.contains('ow-lc')}" title="Скрыть или показать разделы" aria-label="Скрыть или показать левую панель"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button type="button" class="ow-ib" data-owback title="Назад" aria-label="Назад">←</button><button type="button" class="ow-ib" data-owfwd ${window.navigation&&!window.navigation.canGoForward?'disabled':''} title="Вперёд" aria-label="Вперёд">→</button><span class="ow-crumb"><a href="/account">Кабинет</a> <span>/</span> <b>${esc(crumb)}</b></span><button type="button" class="ow-ib ow-side" data-owside="r" aria-pressed="${!document.body.classList.contains('ow-rc')}" title="Скрыть или показать правую панель" aria-label="Скрыть или показать правую панель"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button></div>`);
  if(cur==='over'){const ph=$('.phead',c);if(ph){ph.insertAdjacentHTML('beforebegin',owHero());ph.classList.add('ow-ttl');const h=$('h1',ph);if(h)h.textContent=mpName();const t=owTier(),d=$('p.d',ph);
    if(d)d.innerHTML=`${S.prof.st?`<span class="mp-st2">${esc(S.prof.st)}</span>`:''}<span>${S.myLogin?'@'+esc(S.myLogin)+' · ':''}${S.prof.grp?esc(S.prof.grp)+' · ':''}${t?esc(t.name)+' · '+rub(t.level)+' в месяц':'Без подписки'} · ${esc(d.textContent)}</span>`}
