@@ -4,8 +4,8 @@
 const YML={d:null,at:0,busy:'',ret:null,all:0};
 const ymlOn=()=>!!(API_H&&API_H.ymail&&S.auth);
 /* возврат с Яндекса: /account?code=…&state=…  Код сразу убираем из адреса */
-{const _ra=R.account;R.account=p=>{p=p||{};if(p.state&&(p.code||p.error)){YML.ret={code:p.code||'',state:p.state};p={tab:'sched',ed:S.star||'1'};LOC.cur='/account?tab=sched&ed='+p.ed;history.replaceState(null,'',LOC.cur);if(!S.auth){YML.ret=null;toast('Войди на сайт и подключи почту ещё раз')}}
- else if(p.mail&&p.tab==='sched'&&!p.ed&&(S.star||S.admin))p={...p,ed:S.star||'1'};return _ra(p)}}
+{const _ra=R.account;R.account=p=>{p=p||{};if(p.state&&(p.code||p.error)){YML.ret={code:p.code||'',state:p.state};p={tab:'sched',ed:S.star||S.prof&&S.prof.grp||'1'};LOC.cur='/account?tab=sched&ed='+p.ed;history.replaceState(null,'',LOC.cur);if(!S.auth){YML.ret=null;toast('Войди на сайт и подключи почту ещё раз')}}
+ else if(p.mail&&p.tab==='sched'&&!p.ed&&(S.star||S.admin))p={...p,ed:S.star||S.prof&&S.prof.grp||'1'};return _ra(p)}}
 async function ymlLoad(){if(!ymlOn()||YML.busy)return;if(YML.ret){const r=YML.ret;YML.ret=null;if(!r.code){toast('Почта не подключена: доступ не выдан');return ymlGet()}return ymlDo('done',r,'link')}
  if(!YML.d||Date.now()-YML.at>60e3)return ymlGet()}
 async function ymlGet(){try{YML.d=await api('/api/ymail');YML.at=Date.now()}catch{return}ymlDraw()}
