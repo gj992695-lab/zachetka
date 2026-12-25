@@ -333,7 +333,7 @@ function scSgNeed(){const g=myGrp(),d=g&&gsGet(g.id);if(!d||!d.items)return [];c
  return Object.values(m).map(e=>({...e,opts:Object.entries(e.opts).map(([sg,w])=>({sg,who:[...w].join(', ')})).sort((a,b)=>a.sg.localeCompare(b.sg,'ru',{numeric:true})),cur:sgp[e.k]||''}))}
 /* всё, что у человека в этот день: поток + свои пары */
 function scItems(ds){const wd=parseD(ds).getDay();if(!wd)return [];const g=myGrp(),d=g?gsGet(g.id):null,hide=new Set(store.get('schHide',[])),pick=store.get('schPick',{}),sgp=store.get('schSg',{}),ov=store.get('schOv',{}),par=wkPar(ds),fav=new Set(S.fav||[]);
- const on=x=>x.date?x.date===ds:+x.day===wd&&(!x.from||x.from<=ds)&&(!x.until||ds<=x.until)&&(!x.wk||x.wk===par);
+ const on=x=>x.date?x.date===ds:+x.day===wd&&(!x.from||x.from<=ds)&&(!x.until||ds<=x.until)&&(!x.wk||x.wk===par)&&!(x.skip||[]).includes(ds);
  const a=d&&d.items?d.items.filter(x=>scWanted(x,fav,sgp,pick)&&!hide.has(x.title.toLowerCase())).map(x=>{const o=ov[x.id]||{};if(o.hide)return null;const r={...x,grp:1,ovr:SC_OVK.some(k=>o[k]!==undefined&&k!=='note'&&k!=='color')?1:0};SC_OVK.forEach(k=>{if(o[k]!==undefined&&o[k]!=='')r[k]=o[k]});return r}).filter(x=>x&&on(x)):[];
  const b=(S.sched||[]).filter(on).map(x=>({...x,own:1}));
  return [...a,...b].sort((x,y)=>x.time<y.time?-1:x.time>y.time?1:0)}

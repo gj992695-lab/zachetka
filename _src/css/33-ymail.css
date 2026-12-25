@@ -1,0 +1,12 @@
+/* почта учебной части */
+.yml{margin-bottom:12px;display:grid;gap:10px}.yml[hidden]{display:none}.yml p{margin:0}
+.yml-w{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}.yml-w>div:first-child{flex:1 1 260px;min-width:0}.yml-w p{margin-top:2px;overflow-wrap:anywhere}
+.yml-a{display:flex;align-items:center;gap:14px}.yml-e{color:#A3341C;font-size:14.5px}
+.yml-l{list-style:none;margin:0;padding:0;display:grid}.yml-l li{display:flex;align-items:center;gap:12px;border-top:1px solid #EFE5DD}
+.yml-l [data-yml]:first-child{flex:1;min-width:0;display:grid;gap:2px;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:10px 0;min-height:48px;cursor:pointer}
+.yml-l b{font-weight:600;overflow-wrap:anywhere}.yml-l .new b{font-weight:800}.yml-l small,.yml-d small{color:var(--ink-2);font-size:13.5px}.yml-l .btn{flex:none}
+.yml-o summary{cursor:pointer;font-size:14.5px;font-weight:700;color:var(--ink-2);min-height:32px;padding:6px 0}
+.yml-s{display:grid;gap:10px;padding:0 4px}.yml-s h2{margin:0;font-size:21px;overflow-wrap:anywhere}.yml-s h3{margin:16px 0 4px;font-size:15.5px}.yml-s p{margin:0}.yml-t{white-space:pre-line;font-size:15px;line-height:1.5;max-height:7.5em;overflow:auto}
+.yml-d{list-style:none;margin:0;padding:0}.yml-d li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-top:1px solid #EFE5DD}.yml-d span{font-weight:700;font-variant-numeric:tabular-nums}.yml-d div{display:grid;gap:1px;min-width:0}
+.yml-d .add small{color:#2F7A45}.yml-d .chg small{color:#8A5A00}.yml-d .del small{color:#A3341C}.yml-d .del b{text-decoration:line-through;font-weight:600}
+.yml-b{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}.yml-b .btn{flex:1 1 200px;min-height:48px}

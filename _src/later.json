@@ -29,6 +29,7 @@
  "TP_S",
  "USERS_TAB",
  "VE_EYE",
+ "YML_K",
  "addProject",
  "admEnhance",
  "admHead",
@@ -877,5 +878,19 @@
  "wsUn",
  "xTabs",
  "xhrAuth",
- "yes"
+ "yes",
+ "ymlCard",
+ "ymlDay",
+ "ymlDiff",
+ "ymlDo",
+ "ymlDraw",
+ "ymlGet",
+ "ymlHtml",
+ "ymlLoad",
+ "ymlMine",
+ "ymlNew",
+ "ymlOn",
+ "ymlOpen",
+ "ymlRng",
+ "ymlRow"
 ]

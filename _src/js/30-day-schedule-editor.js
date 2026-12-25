@@ -3,7 +3,7 @@ const SCV={mode:'me',view:store.get('scView','week'),wk:new Date().getDay()===0?
 const scMob=()=>innerWidth<760;
 const scWeekDates=()=>[1,2,3,4,5,6].map(d=>schedDate(d,SCV.wk));
 const scEditItems=()=>SCV.mode==='ed'&&SCV.doc?SCV.doc.items:null;
-function scDayItems(ds){if(SCV.mode!=='ed')return scItems(ds);const wd=parseD(ds).getDay(),par=wkPar(ds);return (SCV.doc?SCV.doc.items:[]).filter(x=>x.date?x.date===ds:+x.day===wd&&(!x.from||x.from<=ds)&&(!x.until||ds<=x.until)&&(!x.wk||x.wk===par)).slice().sort((a,b)=>a.time<b.time?-1:1)}
+function scDayItems(ds){if(SCV.mode!=='ed')return scItems(ds);const wd=parseD(ds).getDay(),par=wkPar(ds);return (SCV.doc?SCV.doc.items:[]).filter(x=>x.date?x.date===ds:+x.day===wd&&(!x.from||x.from<=ds)&&(!x.until||ds<=x.until)&&(!x.wk||x.wk===par)&&!(x.skip||[]).includes(ds)).slice().sort((a,b)=>a.time<b.time?-1:1)}
 const _RAccSC=R.account;R.account=p=>{p=p||{};if(!S.auth||p.tab!=='sched')return _RAccSC(p);
  if(p.ed&&myStreams().length){SCV.mode='ed';SCV.st=myStreams().includes(String(p.ed).toUpperCase())?String(p.ed).toUpperCase():(SCV.st&&myStreams().includes(SCV.st)?SCV.st:myStreams()[0])}else SCV.mode='me';
  SCV.hl=/^\d{4}-\d\d-\d\d$/.test(p.d||'')?p.d:'';if(SCV.hl){const n=Math.round((parseD(SCV.hl)-schedMon(0))/864e5);SCV.wk=Math.max(-8,Math.min(30,Math.floor(n/7)));SCV.day=Math.min(6,((n%7)+7)%7+1)}
@@ -26,7 +26,7 @@ function scvDraw(){const box=$('#sc2');if(!box)return;const g=myGrp(),ed=SCV.mod
  box.innerHTML=`${!ed&&!g?`<section class="card pad sc2-ban"><div><b>Какая у тебя группа?</b><p class="small muted">По ней подтянется расписание потока. Поменять можно в профиле.</p></div><select id="scGrp" aria-label="Группа"><option value="">Выбрать группу</option>${scGrpOpts('')}</select></section>`:''}
  ${!ed?scBanners():''}
  ${need.map(e=>`<section class="card pad sc2-ban el"><div><b>Курс по выбору: ${esc(e.el)}</b><p class="small muted">Выбери, какой у тебя, — в расписании останется только он.</p></div><div class="sc2-opts">${e.opts.map(o=>`<button type="button" class="btn btn-oo btn-sm" data-scel="${esc(e.el)}" data-scv="${esc(o)}">${esc(o)}</button>`).join('')}</div></section>`).join('')}
- ${ed?scEdHead():''}
+ ${ed?scEdHead()+ymlCard():''}
  <div class="sc2-bar"><div class="sc2-wn"><button type="button" class="ib" data-scwk="-1" aria-label="Предыдущая неделя">‹</button><b>${SCV.wk===0?'Эта неделя':SCV.wk===1?'Следующая неделя':SCV.wk===-1?'Прошлая неделя':'Неделя'} · ${rng}</b><button type="button" class="ib" data-scwk="1" aria-label="Следующая неделя">›</button>${SCV.wk?'<button type="button" class="link small" data-scwk="0">Сегодня</button>':''}</div>
  <div class="sc2-vw" role="group" aria-label="Вид"><button type="button" class="${SCV.view==='week'?'on':''}" data-scview="week">Календарь</button><button type="button" class="${SCV.view==='list'?'on':''}" data-scview="list">Список</button></div><button type="button" class="btn btn-o btn-sm" data-scnew>+ ${ed?'Пара потоку':'Своя пара'}</button></div>
  ${ed?'':scDlSun()}
@@ -121,7 +121,7 @@ function scFromForm(f,x){const rep=f.rep.value,one=rep==='1',t=f.time.value,e=f.
  if(!f.title.value.trim()){toast('Напиши предмет');f.title.focus();return null}if(!t||!e||tMin(e)<=tMin(t)){toast('Конец пары должен быть позже начала');f.end.focus();return null}
  const date=one?f.date.value:'',day=one?parseD(date).getDay():+f.day.value;if(one&&!date){toast('Выбери дату');return null}if(!day){toast('В воскресенье пар нет');return null}
  const r={id:x.id||wUid(),title:f.title.value.trim(),kind:f.kind.value,room:f.room.value.trim(),day,time:t,end:e,note:f.note.value.trim(),color:(f.querySelector('[name=color]:checked')||{}).value||'',sid:(SUBJECTS.find(s=>norm(s.name)===norm(f.title.value))||{}).id||''};
- if(one)r.date=date;else{r.from=f.from.value||'';r.until=f.until.value||'';r.wk=rep==='odd'||rep==='even'?rep:''}
+ if(one)r.date=date;else{r.from=f.from.value||'';r.until=f.until.value||'';r.wk=rep==='odd'||rep==='even'?rep:'';if(x.skip)r.skip=x.skip}
  if(SCV.mode==='ed'){r.who=f.who.value.trim();r.sg=f.sg.value.trim();r.el=f.el.value.trim()}
  return r}
 document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='scDlg')return;e.preventDefault();const x=SCV.mx||{};
