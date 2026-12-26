@@ -33,3 +33,5 @@ document.addEventListener('selectionchange',()=>{clearTimeout(RD.s);RD.s=setTime
  const r=g.getRangeAt(0).getBoundingClientRect(),b=o||document.createElement('button');b.type='button';b.className='rd-sel';b.textContent='В блокнот';b._t=x.slice(0,4000);b._s=RD.k.split('|')[0];b.style.left=Math.max(8,Math.min(innerWidth-130,r.left+r.width/2-60))+'px';b.style.top=(r.top>110&&!matchMedia('(pointer:coarse)').matches?r.top-52:Math.min(innerHeight-120,r.bottom+14))+'px';if(!o)document.body.append(b)},220)});
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.rd-sel'))e.preventDefault()});
 addEventListener('scroll',()=>{const o=$('.rd-sel');o&&o.remove()},{passive:true});
+/* /note/pm?n=4 — тема по номеру (в списке предметов известны только названия): узнаём её код и подменяем адрес */
+{const _r=R.note;R.note=(p,id)=>{const s=sById(id),v=_r(p,id);if(!s||p.t||!p.n)return v;v.after=async()=>{const t=((await noteData(s)).topics||[])[p.n-1];history.replaceState(history.state,'',`/note/${s.id}?t=${encodeURIComponent(t?t.id:'-')}`);route()};return v}}
