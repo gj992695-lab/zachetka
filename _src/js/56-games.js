@@ -1,5 +1,5 @@
 /* ===================== Игры: список и вход. Сами игры лежат в _src/games и качаются отдельным файлом =====================
-   Пока это проба: в меню раздел видит только администратор, по ссылке /games он открыт всем, кто вошёл. */
+   Раздел открыт всем, кто вошёл на сайт. */
 const GM_JS='__GAMES__',GM_IMG={lat:'/img/gm_lat.fe2e5f.webp',ste:'/img/gm_ste.47bffd.webp'},GM_N={arrows:'Стрелочки',blocks:'Завал',sudoku:'Судоку',chess:'Шахматы',sea:'Морской бой'};
 let GM_LD=null;PERSONAL.add('games');
 const gmLoad=()=>window.LTG?Promise.resolve():GM_LD=GM_LD||new Promise((ok,no)=>{const s=document.createElement('script');s.src=GM_JS;s.onload=ok;s.onerror=()=>{GM_LD=null;s.remove();no()};document.head.append(s)});
