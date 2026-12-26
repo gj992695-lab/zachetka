@@ -1,5 +1,5 @@
 /* ===================== «Учёба»: наборы, живой квиз, сессия, калькулятор, поиск команды ===================== */
-.st>.mo-tabs{margin-bottom:18px}
+.st .mo-tabs{margin-bottom:18px}
 /* 10 минут */
 .dq{display:flex;align-items:center;gap:16px;padding:14px 20px;margin:0 0 16px}.dq>img{width:64px;height:auto;flex:none}.dq>div{flex:1;min-width:0}.dq h2{margin:0;font-size:21px;line-height:1.2}.dq p{margin:3px 0 0;color:var(--ink-2);line-height:1.35}.dq.ok{background:#EEF6EE}#hmA .dq{margin:16px 0 0}
 .hm-sr{display:flex;align-items:center;gap:16px;padding:14px 20px;margin:0 0 16px;background:#FBE9DE}.hm-sr>div{flex:1;min-width:0;display:grid;gap:2px}.hm-sr small{color:var(--ink-2);font-size:15px}

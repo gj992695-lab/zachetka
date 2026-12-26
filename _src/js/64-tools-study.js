@@ -4,11 +4,11 @@ PERSONAL.add('ten');PERSONAL.add('gcalc');
 const stTab=v=>['sets','ses','calc'].includes(v)&&(v==='calc'||toOn()||!API_ON)?v:'';
 function stNav(v){return mdTabs(v,'/account?tab=study',[['','Сегодня'],...(toOn()||!API_ON?[['sets','Наборы и квизы'],['ses','Сессия']]:[]),['calc','Калькулятор оценки']])}
 function stView(p){const v=stTab(p.v||'');return stNav(v)+(v==='sets'?tsHtml():v==='ses'?'<div id="exP"></div>':v==='calc'?'<div id="kcP"></div>':'<div id="tnP"></div><div id="stP"></div>')}
-function stAfter(p){{const a=$('.st>.mo-tabs [aria-current]'),n=a&&a.parentNode;if(n)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-40)}const v=stTab(p.v||'');if(p.go){const u='/account?tab=study';history.replaceState(null,'',u);LOC.cur=u;API_READY.then(()=>tnGo())}
- if(v==='sets'){tsDraw();API_READY.then(()=>{const n=$('.st>.mo-tabs');if(n&&!toOn()){n.outerHTML=stNav('');$('#tsL').innerHTML='<div class="card pad"><p>Наборы заработают, как только обновится сервер.</p></div>';return}tsLoad();mdlDraw();const h=store.get('lvHost','');if(h)api('/api/live?c='+h).then(({live:d})=>{if(d.host&&d.st!=='end'&&$('#tsMod'))$('#tsMod').insertAdjacentHTML('beforebegin',`<div class="ts-nt">Квиз «${esc(d.name)}» ещё открыт. <button type="button" class="link" data-lvback>Вернуться к экрану</button></div>`)}).catch(()=>store.set('lvHost',''))})}
+function stAfter(p){{const a=$('#main .st .mo-tabs [aria-current]'),n=a&&a.parentNode;if(n)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-40)}const v=stTab(p.v||'');if(p.go){const u='/account?tab=study';history.replaceState(null,'',u);LOC.cur=u;API_READY.then(()=>tnGo())}
+ if(v==='sets'){tsDraw();API_READY.then(()=>{const n=$('#main .st .mo-tabs');if(n&&!toOn()){n.outerHTML=stNav('');$('#tsL').innerHTML='<div class="card pad"><p>Наборы заработают, как только обновится сервер.</p></div>';return}tsLoad();mdlDraw();const h=store.get('lvHost','');if(h)api('/api/live?c='+h).then(({live:d})=>{if(d.host&&d.st!=='end'&&$('#tsMod'))$('#tsMod').insertAdjacentHTML('beforebegin',`<div class="ts-nt">Квиз «${esc(d.name)}» ещё открыт. <button type="button" class="link" data-lvback>Вернуться к экрану</button></div>`)}).catch(()=>store.set('lvHost',''))})}
  else if(v==='ses'){exDraw();API_READY.then(()=>{exLoad();if(p.s)exForm(p.s)})}
  else if(v==='calc')kcDraw();
- else{srSyncNotes();stDraw();tnDraw();API_READY.then(()=>{foLoad();lvInbox();if(toOn()){const n=$('.st>.mo-tabs');if(n)n.outerHTML=stNav('');exLoad()}})}}
+ else{srSyncNotes();stDraw();tnDraw();API_READY.then(()=>{foLoad();lvInbox();if(toOn()){const n=$('#main .st .mo-tabs');if(n)n.outerHTML=stNav('');exLoad()}})}}
 
 /* ---------- «10 минут на сегодня»: пять карточек, пять вопросов, ближайшее ---------- */
 const TN={ex:[]};
