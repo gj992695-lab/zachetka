@@ -17,8 +17,7 @@ function mySubjHtml(){const m=myCut(),n=m.cur.length+m.next.length+m.old.length;
  if(!m.c)return mcDeck(m.cur)+`<p class="small muted mc-n">Укажи группу в <a href="/account?tab=prof">профиле</a>: предметы прошлых курсов сами уйдут в архив.</p>`;
  return `<div class="mc-h"><h2>${m.c} курс</h2><span class="small muted">${m.cur.length?plural(m.cur.length,'предмет','предмета','предметов'):'пока пусто'}</span><a class="more" href="/subjects?course=${m.c}">Добавить ещё</a></div>${m.cur.length?mcDeck(m.cur):`<div class="card pad empty"><p>На этом курсе пока ничего не добавлено.</p><a class="btn btn-o btn-sm" href="/subjects?course=${m.c}">Предметы ${m.c} курса</a></div>`}`
   +(m.next.length?mcFold('Впереди',mcRange(m.next),m.next.length,mcDeck(m.next)):'')+(m.old.length?mcFold('Архив',mcRange(m.old),m.old.length,mcDeck(m.old),!m.cur.length):'')}
-/* порядок в каталоге: чем точнее предмет отвечает выбранному, тем он выше */
-function catRank(){const c=myCourse(),sm=mcSem(myGrp()),q=norm(cat.q.trim()),pick=+cat.course||0,sem=+cat.sem||0,near=s=>{const a=myAge(s,c);return a===0?0:a===1?Math.min(...s.courses)-c:10+c-Math.max(...s.courses)};
- return s=>{const nm=norm(s.wTitle||s.name),cs=s.sems||[];return [q?(nm.startsWith(q)?0:nm.split(' ').some(w=>w.startsWith(q))?1:2):0,
-  cat.ctrl&&sem?(ctlAt(s,sem)===cat.ctrl?0:1):0,sem?cs.length:0,!pick&&!sem&&c?near(s):0,!sem&&c&&(!pick||pick===c)&&cs.length&&myAge(s,c)===0?(cs.includes(sm)?0:1):0]}}
+/* порядок в каталоге всегда с 1-го по последний курс, свой курс вперёд не выносим.
+   Выше поднимаются только точные совпадения: название по поиску и форма контроля именно в выбранном семестре */
+function catRank(){const q=norm(cat.q.trim()),sem=+cat.sem||0;return s=>{const nm=norm(s.wTitle||s.name);return [q?(nm.startsWith(q)?0:nm.split(' ').some(w=>w.startsWith(q))?1:2):0,cat.ctrl&&sem?(ctlAt(s,sem)===cat.ctrl?0:1):0]}}
 function catSort(L){const r=catRank(),m=new Map(L.map(s=>[s,r(s)]));return L.sort((a,b)=>{const x=m.get(a),y=m.get(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];return (b.full-a.full)||(a.courses[0]-b.courses[0])||a.name.localeCompare(b.name,'ru')})}
