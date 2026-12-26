@@ -95,8 +95,8 @@ function owRecSet(h,t){const i=OW_REC.findIndex(x=>x.h===h);if(t){const r={h,t,k
 const owDl=all=>{const md=(S.moodle&&S.moodle.events||[]).map(e=>{const l=mdLocal(e.at),s=mdSubj(e.course),key=`${e.id||e.title}|${e.at}`;return{t:e.title,at:e.at,d:l.d,tm:l.t,md:1,key,dn:!!S.dlDone[key],href:mdEvHref(e),s:s||{id:null,name:e.course||'Moodle'}}});
  const own=Object.entries(S.dl||{}).flatMap(([sid,L])=>{const s=sid==='_'?{id:null,name:''}:byId(sid)||{id:null,name:''};return (Array.isArray(L)?L:[]).map((x,k)=>({...x,own:1,sid,k,s}))});return [...md,...own,...vucDl()].filter(x=>all||!x.dn).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.tm||'')<(b.tm||'')?-1:1)};
 /* сроки проектов: держим последний список, чтобы главная знала их сразу */
-const pjKeep=L=>store.set('pjDl',{u:wScope(),l:(L||[]).map(p=>({id:p.id,name:p.name,done:p.done,deadline:p.deadline,next:p.next}))});
-const pjDl=()=>(x=>x&&x.u===wScope()?x.l:[])(store.get('pjDl',null)).filter(p=>!p.done).flatMap(p=>[...(p.next&&p.next.at?[[p.next.t,p.next.at]]:[]),...(p.deadline?[['Сдача проекта',p.deadline]]:[])].map(([t,at])=>{const l=mdLocal(at);return{src:'pj',t,at,d:l.d,tm:l.t==='23:59'?'':l.t,s:{id:null,name:p.name},href:'/project/'+p.id}}));
+const pjKeep=L=>store.set('pjDl',{u:wScope(),l:(L||[]).map(p=>({id:p.id,name:p.name,done:p.done,deadline:p.deadline,next:p.next,...(p.exam?{ex:1}:{})}))});
+const pjDl=()=>(x=>x&&x.u===wScope()?x.l:[])(store.get('pjDl',null)).filter(p=>!p.done).flatMap(p=>[...(p.next&&p.next.at?[[p.next.t,p.next.at]]:[]),...(p.deadline?[[p.ex?'Экзамен':'Сдача проекта',p.deadline]]:[])].map(([t,at])=>{const l=mdLocal(at);return{src:'pj',t,at,d:l.d,tm:l.t==='23:59'?'':l.t,s:{id:null,name:p.name},href:'/project/'+p.id}}));
 const owTier=()=>tierBy(S.tier);
 const nbOpen=()=>!!S.admin||!!(S.auth&&(S.tier||0)>=NB_LVL); /* блокнот входит в тариф «Максимум» */
 const pl=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m===1?a:c};
