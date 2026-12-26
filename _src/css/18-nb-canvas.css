@@ -208,3 +208,6 @@
 .ch-menu button:hover,.ch-menu button:focus-visible{background:#F3ECE7;outline:0}
 #wsChatL .ws-mb,#dmL .ws-mb{cursor:pointer}
 
+
+.nb-tools .nb-ddm button,.nb-tools .nb-ddm button:has(.px){display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:auto;min-height:38px;padding:0 10px}.nb-tools .nb-ddm button span{flex:none;display:grid;place-items:center;width:20px}
+.nb-fd .nb-fn{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.nb-fd .nb-fn small{font-weight:400;color:var(--ink-2);font-size:13px}.nb-fd .nb-tg{min-width:24px;min-height:28px;font-size:15px}

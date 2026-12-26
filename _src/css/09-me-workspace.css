@@ -14,7 +14,7 @@ body.ow-on .ftr{margin-top:0}
 .ow-r{border-left:1px solid var(--line)}
 .ow-c{min-width:0;padding:0 40px 56px;min-height:calc(100vh - 64px)}
 .ow-c>.phead{margin-top:22px}
-.ow-tabs{display:flex;align-items:center;gap:4px;height:42px;margin:0 -40px;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:64px;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px)}
+.ow-tabs{display:flex;align-items:center;gap:4px;height:42px;margin:0 -40px;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:64px;z-index:5;background:var(--card)}
 .ow-crumb{margin:0 auto;font-size:14px;color:var(--ink-2)}.ow-crumb span{opacity:.5;margin:0 4px}.ow-crumb b{color:var(--ink);font-weight:600}
 .ow-ib{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border:0;border-radius:7px;background:none;color:var(--ink-2);font:600 15px/1 var(--font);cursor:pointer;text-decoration:none}
 .ow-ib:hover{background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--orange-ink)}
@@ -48,7 +48,7 @@ body.ow-on .ftr{margin-top:0}
 .ow-rec small{font-size:12px;color:var(--ink-2)}
 .ow-me{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin:0 -10px;padding:10px 14px;border-top:1px solid var(--line);background:var(--owb);color:var(--ink);text-decoration:none}
 .ow-me:hover{background:color-mix(in srgb,var(--orange) 10%,var(--owb))}
-.ow-me>span:last-child{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.ow-me>span:not(.mp-ava){flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .ow-me b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ow-me small{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* правая панель */
 .ow-p{padding:16px 16px 18px;border-bottom:1px solid var(--line)}
