@@ -80,7 +80,7 @@ Object.assign(PX,{
 const OW_BG={games:'teal',study:'maroon',md:'orange',over:'orange',prof:'violet',subj:'blue',sched:'teal',dl:'maroon',chats:'violet',proj:'mustard',nb:'orange',cards:'blue',contrib:'mustard',set:'teal',adm:'maroon'};
 const OW_PX={games:'c_games',study:'c_study',md:'c_md',over:'c_over',prof:'c_prof',subj:'open',sched:'c_sched',dl:'c_dl',chats:'talk',proj:'c_proj',nb:'c_nb',cards:'c_cards',contrib:'coin',set:'c_set',adm:'c_adm'};
 const owIc=(k,cl='')=>`<span class="ow-ic bg-${OW_BG[k]||'orange'} ${cl}" aria-hidden="true">${emblem(OW_PX[k]||'c_over')}</span>`;
-const OW_TABS=[['over','Обзор','/account'],['prof','Профиль','/account?tab=prof'],['subj','Мои предметы','/account?tab=subj'],['sched','Расписание','/account?tab=sched'],['study','Повторение и таймер','/account?tab=study'],['dl','Дедлайны','/account?tab=dl'],['md','Moodle','/moodle'],['chats','Сообщения','/chats'],['proj','Проекты','/projects'],['nb','Блокнот','/account?tab=nb'],['cards','Коллекция','/account?tab=cards'],['contrib','Мой вклад','/contrib'],['set','Настройки','/account?tab=set']];
+const OW_TABS=[['over','Обзор','/account'],['prof','Профиль','/account?tab=prof'],['subj','Мои предметы','/account?tab=subj'],['sched','Расписание','/account?tab=sched'],['study','Учёба','/account?tab=study'],['dl','Дедлайны','/account?tab=dl'],['md','Moodle','/moodle'],['chats','Сообщения','/chats'],['proj','Проекты','/projects'],['nb','Блокнот','/account?tab=nb'],['cards','Коллекция','/account?tab=cards'],['contrib','Мой вклад','/contrib'],['set','Настройки','/account?tab=set']];
 /* недавние страницы — хранятся только в браузере */
 /* свои проекты с сервера (без демо): для счётчика в кабинете и дерева слева */
 let WS_LIST=null;
@@ -123,7 +123,7 @@ function mpAva(p,cl=''){p=p||S.prof;const u=mpUrl(p.av),fr=MP_FR.some(f=>f[0]===
  const deco=fr==='lat'?`<img loading="lazy" decoding="async" class="mp-peek" src="/img/lat_peek4.c4e382.webp" alt="">`:fr==='ste'?`<img loading="lazy" decoding="async" class="mp-peek" src="/img/ste_peek4.e4f52c.webp" alt="">`:fr==='crown'?MP_CROWN:'';
  return `<span class="mp-ava fr-${fr} ${cl}" style="--acc:${mpAcc(p)}"><span class="mp-in">${u?`<img loading="lazy" decoding="async" src="${esc(u)}" alt="">`:`<b>${ini}</b>`}</span>${deco}</span>`}
 function mpCard(p,{edit}={}){p=p||S.prof;const t=owTier(),acc=mpAcc(p);
- return `<article class="mp-card" style="--acc:${acc}">${mpBanner(p)}<div class="mp-cb">${mpAva(p)}${p.st?`<p class="mp-st"><span>${esc(p.st)}</span></p>`:''}<h3>${esc((p.nick||'').trim()||whoAmI())}</h3><p class="mp-sub">${S.myLogin?'логин '+esc(S.myLogin):''}${p.grp?`${S.myLogin?' · ':''}${esc(p.grp)}`:''}</p>
+ return `<article class="mp-card" style="--acc:${acc}">${mpBanner(p)}<div class="mp-cb">${mpAva(p)}${p.st?`<p class="mp-st"><span>${esc(p.st)}</span></p>`:''}<h3>${esc((p.nick||'').trim()||whoAmI())}</h3><p class="mp-sub">${S.myLogin?'@'+esc(S.myLogin):''}${p.grp?`${S.myLogin?' · ':''}${esc(p.grp)}`:''}</p>
  <div class="mp-tags">${S.admin?'<span class="mp-tag">Администратор</span>':''}${t?`<span class="mp-tag">${esc(t.name)}</span>`:''}${(S.props||[]).filter(x=>x.status==='ok'||x.status==='approved').length?'<span class="mp-tag">Автор правок</span>':''}</div>
  ${p.bio?`<div class="mp-bio"><b>Обо мне</b><p>${esc(p.bio)}</p></div>`:''}${edit?`<a class="btn btn-o btn-sm mp-edit" href="/account?tab=prof">Оформить профиль</a>`:''}</div></article>`}
 /* аватар в шапке и в углу кабинета */
@@ -150,31 +150,29 @@ document.addEventListener('paste',e=>{if(!mpOnPage())return;const t=e.target;if(
 function mpRedraw(){if(/^\/account\/?\?tab=prof/.test(LOC.hash)){const pv=$('#mpPrev');if(pv)pv.innerHTML=mpCard();const f=$('#mpF');if(f)mpSync(f)}else rerender()}
 
 /* ---------- левая панель: дерево разделов ---------- */
-/* семь пунктов вместо четырнадцати: у «Учёбы», «Расписания» и «Досуга» разделы внутри */
-const OW_GR=[['over'],['g1','Учёба','subj',['subj','md','study']],['g2','Расписание','sched',['sched','dl']],['chats'],['proj'],['nb'],['g3','Досуг','games',['games','cards']]],OW_SUB={subj:'Предметы',sched:'Пары'};
-function owTree(cur){const T=Object.fromEntries(mlTab(OW_TABS).map(t=>[t[0],t])),dls=dayDls(),dlN=dls.length,near=dls.filter(x=>dDiff(T0,x.d)<=7).length,un=typeof DM==='object'&&DM.unread||0,pr=myProj(),rep=srCount();
- const cnt={dl:dlN?`<em>${dlN}</em>`:'',study:rep?`<em>${rep}</em>`:''};
- const kid=(h,l,act,lead,b)=>`<a class="ow-k ${act?'on':''}" href="${h}" ${act?'aria-current="page"':''}>${lead||''}<span>${esc(l)}</span>${b||''}</a>`;
- const fold=(k,l,head,kids,def)=>{const open=OW_FOLD[k]!==undefined?OW_FOLD[k]:def;return `<div class="ow-f ${open?'open':''}"><button type="button" class="ow-tg" data-owfold="${k}" aria-expanded="${open}" aria-label="${open?'Свернуть':'Развернуть'}: ${l}"><span class="ow-chev" aria-hidden="true"></span></button>${head}<div class="ow-kids">${kids}</div></div>`};
- const row=([k,l,ic,ks])=>{if(ks){ks=ks.filter(x=>T[x]);const on=ks.includes(cur),b=k==='g2'&&near?`<em class="${dls.some(x=>dDiff(T0,x.d)<=2)?'hot':''}" title="Сроки на неделю">${near}</em>`:k==='g1'?cnt.study:'';return fold(k,l,`<a class="ow-i ${on?'in':''}" href="${T[ks[0]][2]}">${owIc(ic)}<span>${l}</span>${b}</a>`,ks.map(x=>kid(T[x][2],OW_SUB[x]||T[x][1],x===cur,'',cnt[x])).join(''),on)}
-  const t=T[k];if(!t)return '';const on=k===cur;let badge='',kids='';if(k==='chats'&&un)badge=`<em class="hot">${un}</em>`;if(k==='nb'&&!nbOpen())badge='<em class="soon" title="В тарифе «Максимум»">750 ₽</em>';
-  if(k==='chats'&&T.mail)kids=kid('/mail','Почта',cur==='mail','',MLS.un?`<em class="hot">${MLS.un>99?'99+':MLS.un}</em>`:'');
+function owTree(cur){const fav=myFav(),dlN=owDl().filter(x=>x.d>=T0).length,un=typeof DM==='object'&&DM.unread||0,pr=myProj();
+ const dot=s=>`<i class="ow-dot bg-${(KIND[kindOf(s)]||[])[1]||'orange'}"></i>`;
+ const kid=(h,l,act,lead)=>`<a class="ow-k ${act?'on':''}" href="${h}">${lead}<span>${esc(l)}</span></a>`;
+ const row=([k,l,h])=>{const on=k===cur;let badge='',kids='';
+  if(k==='dl'&&dlN)badge=`<em>${dlN}</em>`;if(k==='study'){const n=srCount();if(n)badge=`<em>${n}</em>`}if(k==='mail'&&MLS.un)badge=`<em class="hot">${MLS.un>99?'99+':MLS.un}</em>`;if(k==='chats'&&un)badge=`<em class="hot">${un}</em>`;
+  if(k==='nb'&&!nbOpen())badge=`<em class="soon" title="В тарифе «Максимум»">750 ₽</em>`;
+  if(k==='subj'&&fav.length)kids=fav.slice(0,12).map(s=>kid(`/subject/${s.id}`,s.name,location.pathname==='/subject/'+s.id,dot(s))).join('');
   if(k==='proj'&&pr.length)kids=pr.slice(0,8).map(x=>kid(`/project/${x.id}`,x.name||'Проект',location.pathname==='/project/'+x.id,'<i class="ow-dot bg-mustard"></i>')).join('');
   if(k==='nb'&&nbOpen()&&cur==='nb')kids=nbTreeKids();
-  const head=`<a class="ow-i ${on?'on':''}" href="${t[2]}" ${on?'aria-current="page"':''}>${owIc(k)}<span>${t[1]}</span>${badge}</a>`;return kids?fold(k,t[1],head,kids,on||kids.includes('ow-k on')||k==='nb'||k==='chats'):`<div class="ow-f">${head}</div>`};
- const adm=S.admin?fold('adm','Модерация',`<a class="ow-i ${cur==='adm'?'in':''}" href="/admin">${owIc('adm')}<span>Модерация</span></a>`,ADM_TABS.map(([k,l,h])=>`<a class="ow-k ${(LOC.hash||'')===h?'on':''}" href="${h}"><span>${l}</span><em data-cnt="${k}" hidden></em></a>`).join(''),cur==='adm'):'';
- const rec=OW_REC.length&&cur!=='nb'?`<div class="ow-rec"><p class="ow-cap">Недавнее</p>${OW_REC.slice(0,4).map(x=>`<a href="${x.h}"><span>${esc(x.t)}</span><small>${{subject:'предмет',teacher:'преподаватель',project:'проект',vp:'военка'}[x.k]||''}</small></a>`).join('')}</div>`:'';
+  const head=`<a class="ow-i ${on?'on':''}" href="${h}" ${on?'aria-current="page"':''}>${owIc(k)}<span>${l}</span>${badge}</a>`;
+  const open=OW_FOLD[k]!==undefined?OW_FOLD[k]:(on||kids.includes('ow-k on')||k==='subj'||k==='nb');
+  return kids?`<div class="ow-f ${open?'open':''}"><button type="button" class="ow-tg" data-owfold="${k}" aria-expanded="${open}" aria-label="${open?'Свернуть':'Развернуть'}: ${l}"><span class="ow-chev" aria-hidden="true"></span></button>${head}<div class="ow-kids">${kids}</div></div>`:`<div class="ow-f">${head}</div>`};
+ const adm=S.admin?`<p class="ow-cap">Модерация</p>${ADM_TABS.map(([k,l,h])=>`<div class="ow-f"><a class="ow-i" href="${h}">${owIc('adm')}<span>${l}</span><em data-cnt="${k}" hidden></em></a></div>`).join('')}`:'';
+ const rec=OW_REC.length?`<div class="ow-rec"><p class="ow-cap">Недавнее</p>${OW_REC.slice(0,6).map(x=>`<a href="${x.h}"><span>${esc(x.t)}</span><small>${{subject:'предмет',teacher:'преподаватель',project:'проект',vp:'военка'}[x.k]||''}</small></a>`).join('')}</div>`:'';
  return `<aside class="ow-l" aria-label="Разделы кабинета"><div class="ow-bar"><b>Кабинет</b><a class="ow-ib" href="/subjects" title="Каталог предметов" aria-label="Каталог предметов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>${nbOpen()?`<button type="button" class="ow-ib" data-nbnew title="Новая заметка" aria-label="Новая заметка"><b>+</b></button>`:''}</div>
- <nav class="ow-tree">${OW_GR.map(row).join('')}${adm}</nav>${rec}
- ${owMe(cur)}</aside>`}
-/* профиль, вклад и настройки открываются из угла с аватаром */
-const owMe=cur=>{const t=owTier(),in3=/^(prof|contrib|set)$/.test(cur||'');return `<div class="ow-mw"><div class="ow-mp" ${in3?'':'hidden'}>${[['prof','Профиль','/account?tab=prof'],['contrib','Мой вклад','/contrib'],['set','Настройки','/account?tab=set']].map(([k,l,h])=>`<a class="ow-i ${k===cur?'on':''}" href="${h}">${owIc(k)}<span>${l}</span></a>`).join('')}</div><button type="button" class="ow-me" data-owme aria-expanded="${in3}">${mpAva(S.prof,'sm')}<span><b>${esc(mpName())}</b><small>${S.prof.st?esc(S.prof.st):t?`Тариф «${esc(t.name)}»`:'Без подписки'}</small></span><i class="ow-chev" aria-hidden="true"></i></button></div>`};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-owme]'),p=$('.ow-mp');if(b){p.hidden=!p.hidden;b.setAttribute('aria-expanded',!p.hidden)}else if(p&&!p.hidden&&!e.target.closest('.ow-mw')&&!$('.ow-mp .on')){p.hidden=true;$('[data-owme]').setAttribute('aria-expanded',false)}});
+ <nav class="ow-tree">${mlTab(OW_TABS).map(row).join('')}${adm}</nav>${rec}
+ ${owMe()}</aside>`}
+const owMe=()=>{const t=owTier();return `<a class="ow-me" href="/account?tab=prof" title="Оформить профиль">${mpAva(S.prof,'sm')}<span><b>${esc(mpName())}</b><small>${S.prof.st?esc(S.prof.st):t?esc(t.name):'Без подписки'}</small></span></a>`};
 
 /* ---------- правая панель: профиль и ближайшие сроки ---------- */
 function owSoon(){const a=dayDls().slice(0,6);return `<section class="ow-p" id="owSoon"><div class="ow-ph">${owIc('dl','xs')}<b>Ближайшие сроки</b><span class="sp"></span><a class="ow-ib" href="/account?tab=dl">Все</a></div>${a.length?`<ul class="ow-sl">${a.map(x=>{const h=x.href||(x.src==='own'?'/account?tab=dl':''),ext=h&&/^https?:/.test(h),inn=`<b>${esc(x.t)}</b><small>${x.s&&x.s.name?esc(x.s.name)+' · ':''}${fmtD(x.d)}${x.tm?', '+x.tm:''} · ${dlWhen(x.d)}</small>`;return `<li class="${dDiff(T0,x.d)<=2?'hot':''}${h?' lk':''}">${h?`<a href="${esc(h)}"${ext?' target="_blank" rel="noopener"':''}>${inn}</a>`:inn}</li>`}).join('')}</ul>`:`<p class="ow-empty">Впереди сроков нет.${S.moodle&&(S.moodle.on||S.moodle.ws)?'':' Сроки из Moodle появятся, если <a href="/moodle">подключить его</a>.'}</p>`}</section>`}
 function owOutline(){if(!NB.api)return '';const hs=NB.api.headings().filter(h=>h.text.trim()),cl=!!store.get('nb_olc',false);return `<section class="ow-p ow-olp ${cl?'cl':''}"><div class="ow-ph"><b>Оглавление</b><span class="sp"></span><button type="button" class="ow-ib" data-olt aria-expanded="${!cl}" title="${cl?'Показать':'Скрыть'} оглавление">${cl?'Показать':'Скрыть'}</button></div>${cl?'':hs.length?`<div class="ow-ol">${hs.map(h=>`<button type="button" class="l${h.level}" data-nbgo="${h.pos}">${esc(h.text)}</button>`).join('')}</div>`:'<p class="ow-empty">Заголовки заметки появятся здесь.</p>'}</section>`}
-const owRight=cur=>cur==='nb'?`<aside class="ow-r nb-rail" aria-label="Заметка: оглавление, связи и теги"><div id="nbRail">${nbRail()}</div></aside>`:cur==='over'?'':`<aside class="ow-r" aria-label="День и сроки">${cur==='sched'?'':`<div class="ow-p ow-day">${dayToday()}</div>`}${cur==='dl'?'':owSoon()}</aside>`;
+const owRight=cur=>cur==='nb'?`<aside class="ow-r nb-rail" aria-label="Заметка: оглавление, связи и теги"><div id="nbRail">${nbRail()}</div></aside>`:`<aside class="ow-r" aria-label="Профиль и сроки">${cur!=='over'&&cur!=='prof'?`<div class="ow-p ow-pc">${mpCard(S.prof,{edit:1})}</div>`:''}${owSoon()}</aside>`;
 
 /* ---------- центр «Обзора»: шапка профиля и плитки разделов ---------- */
 const OW_DESC={games:'Шахматы, морской бой, судоку и другие',md:'Курсы, файлы, задания и оценки',prof:'Аватар, обложка, статус и цвет',subj:'Предметы, которые ты отметил',sched:'Пары по дням с началом и концом',study:'Карточки на повторение и таймер',dl:'Сроки из Moodle и свои',chats:'Переписка со студентами',proj:'Канбан, Гант, заметки команды',nb:'Свои заметки, фото и конспекты',cards:'Карточки предметов и преподавателей',contrib:'Правки, рубли и переводы',set:'Вход, Telegram, уведомления'};
@@ -193,14 +191,16 @@ function owCur(){const a=$('#main .cabnav [aria-current="page"]');if(a){const h=
 function owApply(){document.body.classList.remove('ow-on');if(!$('#nbBox')&&!$('#nbGraph')){nbUnmount();NB.docMeta=null;nbFocus(false)}if(!$('#nbBox .cv-root'))document.body.classList.remove('nb-cvpage');
  mpHeader();
  const n0=$('#main .cabnav')||$('#main .cn-grid'),w=n0&&n0.parentElement;if(!w||!w.matches('#main > .wrap')||!S.auth)return;
- const over=/^\/account\/?$/.test(location.pathname)&&!new URLSearchParams(location.search).get('tab');if(over)dayOver(w);
- if(!OW_MQ.matches)return;
+ if(!OW_MQ.matches){/* телефон и планшет: только шапка профиля на «Обзоре» */const ph=$('.phead',w);if(ph&&/^\/account\/?$/.test(location.pathname)&&!new URLSearchParams(location.search).get('tab')){ph.insertAdjacentHTML('beforebegin',owHero());ph.classList.add('ow-ttl','mp-m');const h=$('h1',ph);if(h)h.textContent=mpName();const d=$('p.d',ph);if(d&&S.prof.st)d.insertAdjacentHTML('afterbegin',`<span class="mp-st2">${esc(S.prof.st)}</span> `)}return}
  const tab=/^\/account\/?$/.test(location.pathname)?new URLSearchParams(location.search).get('tab'):null;
  const cur=tab==='nb'||tab==='prof'?tab:location.pathname.startsWith('/doc/')?'nb':owCur();
- document.body.classList.add('ow-on');w.classList.add('cb','ow');w.classList.toggle('ow-2',cur==='over');
+ document.body.classList.add('ow-on');w.classList.add('cb','ow');
  const c=document.createElement('div');c.className='ow-c';while(w.firstChild)c.appendChild(w.firstChild);
  const crumb=(mlTab(OW_TABS).find(t=>t[0]===cur)||[0,cur==='adm'?'Модерация':/^\/mail/.test(location.pathname)?'Почта':'Раздел'])[1];
  c.insertAdjacentHTML('afterbegin',`<div class="ow-tabs"><button type="button" class="ow-ib ow-side" data-owside="l" aria-pressed="${!document.body.classList.contains('ow-lc')}" title="Скрыть или показать разделы" aria-label="Скрыть или показать левую панель"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button type="button" class="ow-ib" data-owback title="Назад" aria-label="Назад">←</button><button type="button" class="ow-ib" data-owfwd ${window.navigation&&!window.navigation.canGoForward?'disabled':''} title="Вперёд" aria-label="Вперёд">→</button><span class="ow-crumb"><a href="/account">Кабинет</a> <span>/</span> <b>${esc(crumb)}</b></span><button type="button" class="ow-ib ow-side" data-owside="r" aria-pressed="${!document.body.classList.contains('ow-rc')}" title="Скрыть или показать правую панель" aria-label="Скрыть или показать правую панель"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button></div>`);
+ if(cur==='over'){const ph=$('.phead',c);if(ph){ph.insertAdjacentHTML('beforebegin',owHero());ph.classList.add('ow-ttl');const h=$('h1',ph);if(h)h.textContent=mpName();const t=owTier(),d=$('p.d',ph);
+   if(d)d.innerHTML=`${S.prof.st?`<span class="mp-st2">${esc(S.prof.st)}</span>`:''}<span>${S.myLogin?'Логин '+esc(S.myLogin)+' · ':''}${S.prof.grp?'Группа '+esc(S.prof.grp)+' · ':''}${t?`Тариф «${esc(t.name)}», ${rub(t.level)} в месяц`:'Без подписки'} · ${d.textContent[0]==='@'?'Telegram ':''}${esc(d.textContent)}</span>`}
+  const g=$('.cb-g',c);if(g)g.insertAdjacentHTML('beforebegin','<hr class="ow-hr">'+owTiles())}
  w.insertAdjacentHTML('afterbegin',owTree(cur));w.appendChild(c);w.insertAdjacentHTML('beforeend',owRight(cur));
  if(typeof cabCounts==='function')cabCounts();
  /* Moodle: если ссылка подключена, обновляем сроки не чаще раза в 30 минут, на любой вкладке кабинета */

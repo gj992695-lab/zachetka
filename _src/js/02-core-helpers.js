@@ -19,7 +19,7 @@ const sLink=n=>{const x=byName(n);return x?`<a class="link" href="/subject/${x.i
 const plural=(n,a,b,c)=>{const x=n%100,y=n%10;return `${n} ${x>10&&x<20?c:y===1?a:y>=2&&y<=4?b:c}`};
 const ALLN=SUBJECTS.length,MINP=D.tiers[0].level,HELP=D.cats.helper,TAR=D.cats.tariffs;
 function goal(n){if(window.ym&&window.YM_ID)ym(YM_ID,'reachGoal',n);(window.goals=window.goals||[]).push(n)}
-function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#313135;color:#fff;padding:11px 17px;border-radius:12px;z-index:400;font-size:15.5px;max-width:calc(100% - 32px)';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3200)}
+function toast(t){/* вторая часть сайта ещё едет: страница сама дорисуется, пугать человека незачем */if(/часть сайта ещё загружается/.test(t))return;let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#313135;color:#fff;padding:11px 17px;border-radius:12px;z-index:400;font-size:15.5px;max-width:calc(100% - 32px)';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3200)}
 
 /* Состояние прототипа */
 const S={auth:store.get('auth',false),tier:store.get('tier',0),course:store.get('course',{}),projects:store.get('projects2',null),fav:store.get('fav',[]),tEdit:store.get('tEdit',{}),sDiff:store.get('sDiff',{})};
