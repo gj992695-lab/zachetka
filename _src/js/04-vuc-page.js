@@ -35,12 +35,14 @@ function shell(){
 const noMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PUBLIC=new Set(['home','register','invite','rules','proto']);
 const hist=[];const scrollMap={};
-function rerender(){const y=window.scrollY,t=curS&&$('#tabC')?curT:null;route();if(t)tabSet(t);window.scrollTo(0,y)}
+/* липкие панели кабинета пересчитываются заново после смены страницы */
+function stickFix(){const L=$$('.ow-tabs,.ow-l,.ow-r');if(!L.length)return;L.forEach(e=>e.style.position='static');void document.body.offsetHeight;L.forEach(e=>e.style.position='')}
+function rerender(){const y=window.scrollY,t=curS&&$('#tabC')?curT:null;LOC.keep=1;try{route()}finally{LOC.keep=0}if(t)tabSet(t);window.scrollTo(0,y);stickFix()}
 function parse(){const h=LOC.hash.replace(/^#\/?/,'');const[pa,qs]=h.split('?');const seg=pa.split('/').filter(Boolean);return{name:seg[0]||'home',arg:seg[1],p:Object.fromEntries(new URLSearchParams(qs||''))}}
 function route(){closeTask();const key=LOC.hash||'/';const back=hist.length>1&&hist[hist.length-2]===key;if(hist.length)scrollMap[hist[hist.length-1]]=window.scrollY;if(back)hist.pop();else if(hist[hist.length-1]!==key)hist.push(key);
- let{name,arg,p}=parse();if(!S.auth&&!PUBLIC.has(name)){p={to:LOC.hash};name='wall'}else if(vucNeed(name,arg))name='vucwait';const v=(R[name]&&name!=='notfound'?R[name]:R.notfound)(p,arg);const m=$('#main');m.innerHTML=v.html;document.title=v.title;$('#menu').hidden=true;hdr();
+ let{name,arg,p}=parse();if(!S.auth&&!PUBLIC.has(name)){p={to:LOC.hash};name='wall'}else if(vucNeed(name,arg))name='vucwait';const v=(R[name]&&name!=='notfound'?R[name]:R.notfound)(p,arg);const m=$('#main'),kY=back&&LOC.bk?scrollMap[key]||0:0;/* прокрутку убираем до замены страницы: иначе Safari и Chrome на Mac оставляют липкие панели на старом месте */if(hist.length&&!LOC.keep&&window.scrollY)window.scrollTo(0,0);m.innerHTML=v.html;document.title=v.title;$('#menu').hidden=true;hdr();
  $$('[data-nav]').forEach(a=>{a.dataset.nav===name||(name==='subject'&&a.dataset.nav==='subjects')||(name==='project'&&a.dataset.nav==='projects')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
- v.after&&v.after();document.body.classList.toggle('lp',name==='home'&&!S.auth);document.body.classList.toggle('th-vuc',name==='vuc');window.scrollTo(0,back?(scrollMap[key]||0):0);const h=$('h1',m);if(h&&window.__nav)h.focus({preventScroll:true});window.__nav=true;
+ v.after&&v.after();document.body.classList.toggle('lp',name==='home'&&!S.auth);document.body.classList.toggle('th-vuc',name==='vuc');if(!LOC.keep)window.scrollTo(0,kY);stickFix();const h=$('h1',m);if(h&&window.__nav)h.focus({preventScroll:true});window.__nav=true;
  if(p.focus&&$('#q'))$('#q').focus()}
 function setDemo(v){S.admin=v==='admin';S.auth=v!=='guest';S.tier=/^\d+$/.test(v)?+v:S.admin?D.tiers[2].level:0;store.set('admin',S.admin);store.set('auth',S.auth);store.set('tier',S.tier);const sel=$('#demoTier');if(sel)sel.value=demoVal();}
 const demoVal=()=>S.admin?'admin':!S.auth?'guest':S.tier?String(S.tier):'free';

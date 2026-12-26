@@ -85,7 +85,7 @@ const OW_TABS=[['over','Обзор','/account'],['prof','Профиль','/accou
 /* свои проекты с сервера (без демо): для счётчика в кабинете и дерева слева */
 let WS_LIST=null;
 const myProj=()=>{if(!WS_LIST){const c=store.get('ws_list',null);if(c&&c.u===wScope()&&Array.isArray(c.l))WS_LIST=c.l}return WS_LIST||(typeof visible==='function'?visible():[]).filter(x=>x.id!=='demo'&&!x.demo)};
-API_READY.then(ok=>{if(!ok||!S.auth||!apiTok())return;api('/api/projects').then(r=>{pjKeep(r.projects);WS_LIST=(r.projects||[]).map(x=>({id:x.id,name:x.name,done:!!x.done}));store.set('ws_list',{u:wScope(),l:WS_LIST})}).catch(()=>{})});
+API_READY.then(ok=>{if(!ok||!S.auth||!apiTok())return;api('/api/projects').then(r=>{pjKeep(r.projects);WS_LIST=(r.projects||[]).map(x=>({id:x.id,name:x.name,done:!!x.done,n:x.tasks||0,dn:x.tasksDone||0,at:x.deadline||0,lead:x.role==='lead'}));store.set('ws_list',{u:wScope(),l:WS_LIST})}).catch(()=>{})});
 let OW_FOLD=store.get('ws_fold',{}),OW_REC=store.get('ws_recent',[]),owLastKey='',owMdT=0;
 function owTrack(){const k=LOC.hash||'/';if(k===owLastKey)return;owLastKey=k;
  const p=location.pathname;if(/^\/(subject|teacher|project|vp)\//.test(p)){const t=(document.title||'').split(':')[0].trim();if(t&&!/—\s*latisha|^Проект$/i.test(t)){OW_REC=[{h:p,t,k:p.split('/')[1]},...OW_REC.filter(x=>x.h!==p)].slice(0,8);store.set('ws_recent',OW_REC)}}}
@@ -150,13 +150,13 @@ document.addEventListener('paste',e=>{if(!mpOnPage())return;const t=e.target;if(
 function mpRedraw(){if(/^\/account\/?\?tab=prof/.test(LOC.hash)){const pv=$('#mpPrev');if(pv)pv.innerHTML=mpCard();const f=$('#mpF');if(f)mpSync(f)}else rerender()}
 
 /* ---------- левая панель: дерево разделов ---------- */
-function owTree(cur){const fav=myFav(),dlN=owDl().filter(x=>x.d>=T0).length,un=typeof DM==='object'&&DM.unread||0,pr=myProj();
+function owTree(cur){const mc=myCut(),fav=mc.cur,dlN=owDl().filter(x=>x.d>=T0).length,un=typeof DM==='object'&&DM.unread||0,pr=myProj();
  const dot=s=>`<i class="ow-dot bg-${(KIND[kindOf(s)]||[])[1]||'orange'}"></i>`;
  const kid=(h,l,act,lead)=>`<a class="ow-k ${act?'on':''}" href="${h}">${lead}<span>${esc(l)}</span></a>`;
  const row=([k,l,h])=>{const on=k===cur;let badge='',kids='';
   if(k==='dl'&&dlN)badge=`<em>${dlN}</em>`;if(k==='study'){const n=srCount();if(n)badge=`<em>${n}</em>`}if(k==='mail'&&MLS.un)badge=`<em class="hot">${MLS.un>99?'99+':MLS.un}</em>`;if(k==='chats'&&un)badge=`<em class="hot">${un}</em>`;
   if(k==='nb'&&!nbOpen())badge=`<em class="soon" title="В тарифе «Максимум»">750 ₽</em>`;
-  if(k==='subj'&&fav.length)kids=fav.slice(0,12).map(s=>kid(`/subject/${s.id}`,s.name,location.pathname==='/subject/'+s.id,dot(s))).join('');
+  if(k==='subj'){const at=mc.old.find(s=>location.pathname==='/subject/'+s.id);kids=[...fav.slice(0,12),...(at?[at]:[])].map(s=>kid(`/subject/${s.id}`,s.name,location.pathname==='/subject/'+s.id,dot(s))).join('')}
   if(k==='proj'&&pr.length)kids=pr.slice(0,8).map(x=>kid(`/project/${x.id}`,x.name||'Проект',location.pathname==='/project/'+x.id,'<i class="ow-dot bg-mustard"></i>')).join('');
   if(k==='nb'&&nbOpen()&&cur==='nb')kids=nbTreeKids();
   const head=`<a class="ow-i ${on?'on':''}" href="${h}" ${on?'aria-current="page"':''}>${owIc(k)}<span>${l}</span>${badge}</a>`;
@@ -176,7 +176,7 @@ const owRight=cur=>cur==='nb'?`<aside class="ow-r nb-rail" aria-label="Заме�
 
 /* ---------- центр «Обзора»: шапка профиля и плитки разделов ---------- */
 const OW_DESC={games:'Шахматы, морской бой, судоку и другие',md:'Курсы, файлы, задания и оценки',prof:'Аватар, обложка, статус и цвет',subj:'Предметы, которые ты отметил',sched:'Пары по дням с началом и концом',study:'Карточки на повторение и таймер',dl:'Сроки из Moodle и свои',chats:'Переписка со студентами',proj:'Канбан, Гант, заметки команды',nb:'Свои заметки, фото и конспекты',cards:'Карточки предметов и преподавателей',contrib:'Правки, рубли и переводы',set:'Вход, Telegram, уведомления'};
-function owMeta(k){try{if(k==='subj'){const n=myFav().length;return n?`${n} ${pl(n,'предмет','предмета','предметов')}`:''}
+function owMeta(k){try{if(k==='subj'){const n=myNow().length;return n?`${n} ${pl(n,'предмет','предмета','предметов')}`:''}
  if(k==='sched'){const w=schedWd(),n=w?schedDay(w).length:0;return n?`сегодня ${n} ${pl(n,'пара','пары','пар')}`:''}
  if(k==='dl'){const n=owDl().filter(x=>x.d>=T0).length;return n?`${n} ${pl(n,'срок','срока','сроков')}`:''}
  if(k==='study'){const n=srCount();return n?`повторить ${n}`:''}

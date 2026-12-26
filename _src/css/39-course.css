@@ -1,0 +1,8 @@
+/* «Мои предметы» по курсу */
+.mc-h{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}.mc-h h2{margin:0;font-size:24px}.mc-h .more{margin-left:auto}
+.mc-n{margin:14px 0 0}.mc-n a{color:var(--orange-ink)}
+.mc-f{margin-top:20px;border-top:1px solid var(--line)}
+.mc-f>summary{display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer;list-style:none}.mc-f>summary::-webkit-details-marker{display:none}
+.mc-f>summary::after{content:"";width:9px;height:9px;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .15s;margin-left:auto;margin-right:6px}.mc-f[open]>summary::after{transform:rotate(-135deg)}
+.mc-f>summary b{font-size:19px}.mc-f>summary small{color:var(--ink-2);font-size:14.5px}.mc-f>summary em{font-style:normal;font-weight:600;font-size:13.5px;min-width:24px;padding:2px 8px;border-radius:12px;background:var(--line);text-align:center}
+.mc-f>.deck,.mc-f>.col-g{padding:4px 0 8px}

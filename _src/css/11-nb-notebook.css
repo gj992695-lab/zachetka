@@ -301,7 +301,8 @@ body.ow-lc .ow-l,body.ow-rc .ow-r{visibility:hidden;overflow:hidden;padding:0;bo
  .nbs-bg{z-index:300}
 }
 /* блокнот: шапка уезжает при прокрутке вниз */
-.hdr,.ow-tabs,.ow-l,.ow-r,.nb-tools{transition:transform .22s ease,top .22s ease,height .22s ease}
+/* у липких панелей анимируем только сдвиг шапки: анимация top/height оставляла их на старом месте после смены вкладки */
+.hdr{transition:transform .22s ease}
 body.nb-hide .hdr{transform:translateY(-100%)}
 body.nb-hide .ow-tabs{top:-48px}
 body.nb-hide .nb-tools{top:8px}

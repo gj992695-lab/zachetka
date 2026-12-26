@@ -100,8 +100,7 @@ const _RAcc7=R.account;R.account=p=>{p=p||{};if(!S.auth)return R.register({});co
  const tail=h.lastIndexOf('</div>');let body=h.slice(0,tail);const bd=S.myBadge?`<span class="ach">${esc(S.myBadge)}</span>`:'';
  body=body.replace('<div class="phead cb-h">',cabNav(tab,'')+'<div class="phead cb-h">').replace('</h1>',`</h1>${bd}`);if(tab==='over')body=body.replace('data-out>Выйти</button></div></div>','data-out>Выйти</button></div></div>'+cabGrid());
  if(tab!=='over'){const i=body.indexOf('<div class="cb-g">');body=body.slice(0,i);const fines=body.indexOf('<section class="sec"><div class="sec-head"><h2 class="sec-t">Штрафы');}
- const mine=myFav();
- const extra=tab==='subj'?`<section class="sec" style="margin-top:0">${mine.length?`<div class="deck">${mine.map(s=>gcard(s)).join('')}</div>`:`<div class="card pad empty"><p>Здесь будут твои предметы. Открой любой предмет и нажми «В мои предметы».</p><a class="btn btn-o btn-sm" href="/subjects">Открыть каталог</a></div>`}</section>`
+ const extra=tab==='subj'?`<section class="sec" style="margin-top:0">${mySubjHtml()}</section>`
   :tab==='set'?`${login}<section class="sec">${API_ON&&apiTok()?ntfBox():tgBox()}</section><section class="sec"><button type="button" class="btn btn-oo" data-out>Выйти из аккаунта</button></section>`
   :'';
  if(tab==='over'){/* плитки и блок входа уходят во вкладки */}
