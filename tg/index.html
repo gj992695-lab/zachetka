@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' https://telegram.org 'sha256-V+lW98WJ9GYmW1D0gz4SrE6Fo8ygtyB7UgxX7AASIRU=' 'sha256-+/ryf/CGsHfQH+AEcXTLM8hwM73kdVqrHdQ7SZRYXGg='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' https://telegram.org 'sha256-WQwR5zw0kGLT/OJNf9X1dzw6TMkRfUUSKeAcJ6pVdvY=' 'sha256-+/ryf/CGsHfQH+AEcXTLM8hwM73kdVqrHdQ7SZRYXGg='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Чаты — Латиша</title>
@@ -58,6 +58,12 @@ a{color:var(--link)}
 .m .tm{font-size:11px;opacity:.6;float:right;margin:6px 0 -3px 10px}
 .m.cont{margin-top:-1px}
 .m img.at{display:block;max-width:100%;max-height:300px;border-radius:12px;margin:2px 0 4px}
+.m.stk{background:none!important;box-shadow:none;padding:2px 0;color:var(--tx)}.stk img{display:block;width:144px;height:144px;object-fit:contain}.stk .tm{color:var(--hint);opacity:1;margin:0}
+.m video.at{display:block;max-width:100%;max-height:300px;border-radius:12px;margin:2px 0 4px;background:#000}
+.vo{display:flex;align-items:center;gap:10px;width:min(250px,62vw);padding:3px 0;white-space:normal}.vo button{flex:none;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}.me .vo button{background:#fff;color:#B0440F}.vo svg{width:22px;height:22px}.vo .pa,.vo.play .pl{display:none}.vo.play .pa{display:block}.vo.wait button{opacity:.55}.vo+.tm{margin-top:-7px}.pl .no::after{display:none}.pl .no{padding:0}
+.vo .wv{flex:1;display:flex;align-items:center;gap:1.5px;height:36px;min-width:0}.vo .wv i{flex:1;min-width:1px;border-radius:2px;background:currentColor;opacity:.35;height:calc(4px + var(--h)*3.2px)}.vo .wv i.on{opacity:1}.vo time{flex:none;font-size:13px;font-variant-numeric:tabular-nums;opacity:.8;min-width:28px}
+.fw{font-size:13px;opacity:.75;margin-bottom:2px}.rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;clear:both}.rx span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 5px;border-radius:999px;background:rgba(127,127,127,.2);font-size:13px}.rx img{width:22px;height:22px;object-fit:contain}
+.pl{display:grid;gap:7px;min-width:min(230px,60vw);white-space:normal}.pl small{opacity:.7}.pl div{position:relative;display:flex;justify-content:space-between;gap:10px;padding-bottom:6px}.pl div::after{content:"";position:absolute;left:0;bottom:0;height:3px;border-radius:2px;width:max(3px,var(--w));background:currentColor;opacity:.7}.pl a{text-decoration:underline;font-size:14px}
 .m .f{display:flex;gap:8px;align-items:center;margin:2px 0 4px;text-decoration:none}
 .m .f span{text-decoration:underline}
 .m.pend{opacity:.6}
@@ -116,7 +122,7 @@ async function boot(){
  if(!TOK&&TG){try{const r=await api('/api/tg/app',{init:TG.initData});TOK=r.token;sessionStorage.setItem('tgT',TOK)}catch(x){return fail(x)}}
  if(!TOK)TOK=LS('apiTok')||'';
  if(!TOK)return fail({message:'Открой чаты из бота @BSMSU_bot: кнопка «Чаты» слева от поля ввода.'});
- window.addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(!document.hidden)route(true)});
+ window.addEventListener('hashchange',()=>{VO.a.pause();route()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)route(true)});
  route();
 }
 function fail(x){app.innerHTML=`<div class="empty"><img src="/img/lat_wave.9a553d.webp" alt=""><b>${x.j&&x.j.reg?'Сначала регистрация':'Не получилось войти'}</b>${esc(x.message)}${x.j&&x.j.reg&&TG?'<p><button class="pill" id="regB">Зарегистрироваться</button></p>':''}</div>${SITE}`;const b=$('#regB');if(b)b.onclick=()=>{TG.openTelegramLink('https://t.me/BSMSU_bot?start=register');TG.close()}}
@@ -150,7 +156,8 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if
 /* ---------- переписка ---------- */
 async function openThread(k,id,soft){
  if(!TH||TH.k!==k||TH.id!==id){TH={k,id,msgs:[],last:0};const pre=INBOX.find(x=>x.k===k&&x.id===id);app.innerHTML=`<header class="top">${TG?'':`<button class="ib" id="bk" aria-label="Назад">${I.back}</button>`}${av(pre?pre.title:'…',pre&&pre.av,k==='p',1)}<div class="ttl"><h1>${esc(pre?pre.title:'Загружаю…')}</h1><div class="sub"></div></div></header><div class="msgs" id="ms"><div class="ld">Загружаю сообщения…</div></div><div id="cmpW"></div>`;const b=$('#bk');if(b)b.onclick=()=>go('')}
- try{const r=await api(`/api/chat/${k}/${id}`);TH={...TH,...r,msgs:r.msgs,last:r.msgs.length?r.msgs[r.msgs.length-1].at:0};drawThread(true)}catch(x){$('#ms').innerHTML=`<div class="empty"><b>Не открылось</b>${esc(x.message)}</div>`;return}
+ /* по ссылке из уведомления чат открывается сразу, мимо списка: узнаём, кто мы, иначе свои сообщения стоят как чужие */
+ try{const [r]=await Promise.all([api(`/api/chat/${k}/${id}`),ME?0:api('/api/inbox').then(x=>{ME=x.me;INBOX=x.items})]);if(!TH||TH.k!==k||TH.id!==id)return;TH={...TH,...r,msgs:r.msgs,last:r.msgs.length?r.msgs[r.msgs.length-1].at:0};drawThread(true)}catch(x){$('#ms').innerHTML=`<div class="empty"><b>Не открылось</b>${esc(x.message)}</div>`;return}
  poll();
 }
 function poll(){clearTimeout(pollT);pollT=setTimeout(async()=>{if(!TH||document.hidden)return;try{const r=await api(`/api/chat/${TH.k}/${TH.id}?after=${TH.last}`);const stChanged=r.status!==TH.status;TH.status=r.status;TH.members=r.members;TH.my=r.my;if(r.v!==undefined&&TH.v!==undefined&&r.v!==TH.v){TH.v=r.v;const f=await api(`/api/chat/${TH.k}/${TH.id}`);TH.msgs=f.msgs;drawMsgs()}TH.v=r.v;if(r.msgs.length){mergeMsgs(r.msgs);drawMsgs()}if(stChanged)drawThread()}catch{}poll()},3000)}
@@ -168,14 +175,35 @@ function drawThread(first){
  w.querySelectorAll('[data-dm]').forEach(x=>x.onclick=async()=>{try{const r=await api(`/api/chat/${t.k}/${t.id}`,{op:x.dataset.dm});if(x.dataset.dm==='decline')return go('');delete TH.status;delete TH.by;Object.assign(TH,r);hap('ok');drawThread()}catch(e){alert(e.message)}});
  drawMsgs(first);
 }
+/* ---------- голосовые, стикеры, реакции, опросы: то же, что на сайте ---------- */
+const isV=a=>a.d||/^audio\//.test(a.m||''),voT=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
+const voHtml=a=>`<div class="vo" data-vo="${esc(API+a.u)}" data-vod="${+a.d||0}" data-vom="${esc(a.m||'')}"><button type="button" data-vop aria-label="Слушать голосовое"><svg class="pl" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 001.2.7l10.6-6.8a.8.8 0 000-1.4L9.2 4.5a.8.8 0 00-1.2.7z"/></svg><svg class="pa" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.2"/></svg></button><span class="wv" data-vos>${[...String(a.wf||'').replace(/\D/g,'').padEnd(40,'2').slice(0,60)].map(h=>`<i style="--h:${h}"></i>`).join('')}</span><time>${voT(+a.d||0)}</time></div>`;
+const attH=a=>/^image\/(png|jpe?g|gif|webp)$/.test(a.m)?`<img class="at" src="${esc(API+a.u)}" alt="${esc(a.n)}" loading="lazy" data-img="${esc(API+a.u)}">`:isV(a)?voHtml(a):/^video\/(mp4|webm|quicktime)$/.test(a.m)?`<video class="at" src="${esc(API+a.u)}" controls playsinline preload="metadata"></video>`:`<a class="f" href="${esc(API+a.u)}" data-ext>${I.file}<span>${esc(a.n)}</span></a>`;
+const stI=n=>/^[\w-]{1,40}$/.test(n)?`/img/st1/${n}.webp`:'';
+const skH=m=>`<img src="${stI(m.sk)}" width="144" height="144" alt="${esc(m.text)}">`;
+const rxH=m=>(m.rx||[]).length?`<div class="rx">${m.rx.map(([e,n])=>{const k=(String(e).match(/^:(.+):$/)||[])[1];return `<span>${k&&stI(k)?`<img src="${stI(k)}" alt="">`:esc(e)}${+n}</span>`}).join('')}</div>`:'';
+const plH=m=>{const P=m.poll,see=P.x||(P.my||[]).length;return `<div class="pl"><b>${esc(P.q)}</b><small>${P.x?'Опрос закрыт':'Опрос'}</small>${(P.o||[]).map(([t,n],i)=>`<div class="${see?'':'no'}" style="--w:${see&&P.n?Math.round(n/P.n*100):0}%"><span>${(P.my||[]).includes(i)?'✓ ':''}${esc(t)}</span>${see?`<b>${+n}</b>`:''}</div>`).join('')}${P.x?'':`<a href="${siteU()}">${see?'Открыть на сайте':'Проголосовать на сайте'}</a>`}</div>`};
+const siteU=()=>TH.k==='p'?`/project/${TH.id}?v=chat&tgapp=1`:`/chats?c=${TH.k}/${TH.id}&tgapp=1`;
+/* один проигрыватель на всё. Запись сначала скачиваем целиком: у коротких webm нет длительности, и перемотка по сети не работает */
+const VO={a:new Audio(),u:'',end:0,b:new Map()};
+const voPaint=()=>{const a=VO.a;document.querySelectorAll('.vo').forEach(b=>{const me=b.dataset.vo===VO.u,d=+b.dataset.vod||a.duration||1,on=me&&!VO.end;b.classList.toggle('play',on&&!a.paused);const L=b.querySelectorAll('.wv i'),p=on?Math.min(1,a.currentTime/d):0;L.forEach((x,i)=>x.classList.toggle('on',i<p*L.length));b.querySelector('time').textContent=voT(on&&(a.currentTime||!a.paused)?a.currentTime:+b.dataset.vod)})};
+['timeupdate','play','pause'].forEach(n=>VO.a.addEventListener(n,voPaint));VO.a.addEventListener('ended',()=>{VO.end=1;voPaint()});
+const voGet=(u,m)=>{if(!VO.b.has(u))VO.b.set(u,fetch(u,{credentials:'omit'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>URL.createObjectURL(new Blob([b],{type:m.split(';')[0]||'audio/webm'}))).catch(e=>{VO.b.delete(u);throw e}));return VO.b.get(u)};
+async function voPlay(b,at){const u=b.dataset.vo,a=VO.a;if(VO.u===u&&!VO.end&&at===undefined){a.paused?a.play().catch(()=>{}):a.pause();return}
+ if(VO.u!==u||VO.end){a.pause();VO.u=u;VO.end=0;b.classList.add('wait');let s;try{s=await voGet(u,b.dataset.vom)}catch{VO.u='';b.classList.remove('wait');return alert('Голосовое не загрузилось. Проверь интернет и попробуй ещё раз.')}b.classList.remove('wait');if(VO.u!==u)return;a.src=s}
+ if(at!==undefined)try{a.currentTime=at*(+b.dataset.vod||0)}catch{}
+ a.play().catch(e=>{if(e.name==='NotSupportedError'){VO.u='';voPaint();alert('Telegram на этом телефоне не умеет играть такую запись. Открой чат на сайте.')}});voPaint()}
+/* последние записи скачиваем заранее, чтобы играли сразу по нажатию */
+const voPre=()=>[...document.querySelectorAll('.vo')].slice(-6).forEach(b=>voGet(b.dataset.vo,b.dataset.vom).catch(()=>{}));
+document.addEventListener('click',e=>{const b=e.target.closest('.vo');if(!b)return;if(e.target.closest('[data-vop]')){hap();return voPlay(b)}const w=e.target.closest('[data-vos]');if(w){const r=w.getBoundingClientRect();voPlay(b,Math.max(0,Math.min(.98,(e.clientX-r.left)/r.width)))}});
 function drawMsgs(first){
  const box=$('#ms');if(!box)return;const atBottom=first||box.scrollHeight-box.scrollTop-box.clientHeight<80,me=ME&&ME.login;let h='',pd='',pb='',pt=0;
  if(!TH.msgs.length)h=`<div class="empty"><b>Сообщений пока нет</b>${TH.k!=='d'?'Напиши всем первым.':'Поздоровайся первым.'}</div>`;
  for(const m of TH.msgs){const d=new Date(m.at).toDateString();if(d!==pd){h+=`<div class="day">${dayL(m.at)}</div>`;pd=d;pb=''}
   if(m.sys){h+=`<div class="day">${esc(m.text)}</div>`;pb='';continue}
-  const mine=m.by===me,cont=pb===m.by&&m.at-pt<300000,att=(m.att||[]).map(a=>/^image\//.test(a.m)?`<img class="at" src="${esc(API+a.u)}" alt="${esc(a.n)}" loading="lazy" data-img="${esc(API+a.u)}">`:`<a class="f" href="${esc(API+a.u)}" data-ext>${I.file}<span>${esc(a.n)}</span></a>`).join('');
-  h+=`<div class="m${mine?' me':''}${cont?' cont':''}${m.tmp?' pend':''}">${!mine&&TH.k!=='d'&&!cont?`<div class="n" style="color:${clr(nameOf(m.by))}">${esc(nameOf(m.by))}</div>`:''}${m.re?`<div class="re"><b>${esc(nameOf(m.re.by))}</b>${esc(m.re.t||'Вложение')}</div>`:''}${att}${m.text?link(m.text):''}<span class="tm">${m.tmp?'…':hm(m.at)}</span></div>`;pb=m.by;pt=m.at}
- box.innerHTML=h;if(atBottom)box.scrollTop=box.scrollHeight;
+  const mine=m.by===me,cont=pb===m.by&&m.at-pt<300000,att=(m.att||[]).map(attH).join(''),sk=m.sk&&stI(m.sk);
+  h+=`<div class="m${mine?' me':''}${cont?' cont':''}${m.tmp?' pend':''}${sk?' stk':''}">${!mine&&TH.k!=='d'&&!cont?`<div class="n" style="color:${clr(nameOf(m.by))}">${esc(nameOf(m.by))}</div>`:''}${m.re?`<div class="re"><b>${esc(nameOf(m.re.by))}</b>${esc(m.re.t||'Вложение')}</div>`:''}${m.fw?`<div class="fw">Переслано от: <b>${esc(m.fw)}</b></div>`:''}${att}${m.poll?plH(m):sk?skH(m):m.text?link(m.text):''}<span class="tm">${m.tmp?'…':hm(m.at)}</span>${rxH(m)}</div>`;pb=m.by;pt=m.at}
+ /* видео на экране не перерисовываем, если ничего не поменялось: иначе оно сбивалось бы */if(box._h===h){if(first)box.scrollTop=box.scrollHeight;return}box._h=h;box.innerHTML=h;voPaint();voPre();if(atBottom)box.scrollTop=box.scrollHeight;
  box.querySelectorAll('[data-img]').forEach(i=>{i.onclick=()=>openExt(i.dataset.img);i.onload=()=>{if(atBottom)box.scrollTop=box.scrollHeight}});
 }
 function wireCmp(){const f=$('#cf'),tx=$('#tx'),sb=$('#sb');if(!f||f.dataset.w)return;f.dataset.w=1;
