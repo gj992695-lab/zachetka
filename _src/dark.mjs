@@ -34,12 +34,15 @@ export function dark(parts,hand){let out='';const css=parts.join('');const ast=c
    if(n.type==='Function'&&n.name==='var'){const a=n.children.first;if(col.has(a.name))a.name+='--'+r}
    if(n.type==='Url'&&n.value.startsWith('data:'))n.value=n.value.replace(/%237A5A48/gi,'%23D9B8A2').replace(/%23313135/gi,'%23EDE6E1')}});return ct.generate(c)};
  const sel=s=>{const x=ct.generate(s);if(/^html(?![\w-])/.test(x))return x.replace(/^html/,'html[data-dark]');if(/^:root/.test(x))return x.replace(/^:root/,':root[data-dark]');return '[data-dark] '+x};
+ /* золотая плашка и подобные: переход через насыщенный цвет с тёмным текстом оставляем как есть целиком */
+ const plate=B=>{let mid=0,ink=0;for(const d of B){if(/^background(-image)?$/.test(d.property)&&/gradient/.test(ct.generate(d.value)))ct.walk(d.value,n=>{const p=parse(n);if(p&&p[1]>.6){const l=lch(p[0]);if(l[0]>.55&&l[0]<.8&&l[1]>.07)mid=1}});if(d.property==='color')ct.walk(d.value,n=>{const p=parse(n);if(p&&lch(p[0])[0]<.45)ink=1})}return mid&&ink};
  function block(rule){const D=[];let bg=null,B=rule.block.children.toArray().filter(d=>d.type==='Declaration');
+  const was=SAME;if(plate(B))SAME=1;
   for(const d of B)if(/^background(-color)?$/.test(d.property))ct.walk(d.value,n=>{const p=parse(n);if(p&&!bg&&p[1]>.6)bg=p[0]});
   /* цветная плашка остаётся цветной, значит и тёмный текст на ней тоже */const kept=bg&&(l=>l[0]<=.8&&l[0]>.6&&l[1]>=.05)(lch(bg));
   /* всплывающие окна и меню чуть светлее страницы, иначе их края не видно */const has=(k,x)=>B.some(d=>d.property===k&&x.test(ct.generate(d.value))),pop=!SAME&&has('box-shadow',/\d{2}px/)&&has('position',/absolute|fixed/),up=(p,v)=>pop&&/^background(-color)?$/.test(p)&&/^(#27211f|var\(--card--b\))$/i.test(v)?'#342A25':v;
   for(const d of B){const p=d.property,imp=d.important?'!important':'';if(p.startsWith('--')){if(col.has(p)){for(const r of 'tbl')D.push(`${p}--${r}:${conv(d.value,r)}`);D.push(`${p}:${conv(d.value,main(p))}`)}else if(p==='--chev')D.push(`${p}:${conv(d.value,'t')}`);continue}
    const r=ROLE(p);if(r)D.push(`${p}:${up(p,conv(d.value,r,kept&&r==='t',p==='box-shadow'))}${imp}`)}
-  return D.length?`${rule.prelude.children.toArray().map(sel).join(',')}{${D.join(';')}}`:''}
+  SAME=was;return D.length?`${rule.prelude.children.toArray().map(sel).join(',')}{${D.join(';')}}`:''}
  const go=L=>{let o='';L.forEach(n=>{if(n.type==='Rule'){SAME=/\.(pz-|vz-|vh-c)/.test(ct.generate(n.prelude));o+=block(n);SAME=0}else if(n.type==='Atrule'&&n.block){if(/keyframes$/.test(n.name)){const c=ct.clone(n);let y=0;ct.walk(c,d=>{if(d.type!=='Declaration')return;const r=ROLE(d.property);if(!r)return;y=1;d.value={type:'Raw',value:conv(d.value,r,0,d.property==='box-shadow')}});if(y)o+=ct.generate(c);return}if(/^(font-face|page|property)$/.test(n.name))return;const q=n.prelude?ct.generate(n.prelude):'';if(n.name==='media'&&/^print$/.test(q))return;const x=go(n.block.children);if(x)o+=`@${n.name} ${q}{${x}}`}});return o};
  for(const p of parts){out+=go(ct.parse(p,{parseCustomProperty:true}).children)}return out+hand}
