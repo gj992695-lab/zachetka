@@ -147,7 +147,7 @@ document.addEventListener('paste',e=>{if(!mpOnPage())return;const t=e.target;if(
  const z=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('[data-mpzone]');if(z)return mpPut(f,z.dataset.mpzone);
  const bg=document.createElement('div');bg.className='nbs-bg';bg.innerHTML='<div class="nbs" role="dialog" aria-modal="true" aria-label="Куда поставить картинку"><h2>Куда поставить картинку?</h2><div class="row" style="gap:8px"><button type="button" class="btn btn-o" data-k="av">Аватар</button><button type="button" class="btn btn-o" data-k="ban">Обложка</button><button type="button" class="btn btn-oo" data-k="">Отмена</button></div></div>';document.body.append(bg);$('button',bg).focus();
  bg.addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(ev.target!==bg&&!b)return;bg.remove();if(b&&b.dataset.k)mpPut(f,b.dataset.k)})});
-function mpRedraw(){if(/^\/account\/?\?tab=prof/.test(LOC.hash)){const pv=$('#mpPrev');if(pv)pv.innerHTML=mpCard();const f=$('#mpF');if(f)mpSync(f)}else rerender()}
+function mpRedraw(){if(/^\/account\/?\?tab=prof/.test(LOC.hash)){const pv=$('#mpPrev');if(pv)pv.innerHTML=mpCard();/* форма: аватар, украшения и обложка тоже берут новую картинку, текст в полях не трогаем */const f=$('#mpF');if(f){const t=document.createElement('template');t.innerHTML=mpForm();const N=$$('.mp-s',t.content);$$('.mp-s',f).slice(0,2).forEach((x,i)=>x.replaceWith(N[i]));mpSync(f)}}else rerender()}
 
 /* ---------- левая панель: дерево разделов ---------- */
 function owTree(cur){const mc=myCut(),fav=mc.cur,dlN=owDl().filter(x=>x.d>=T0).length,un=typeof DM==='object'&&DM.unread||0,pr=myProj();
