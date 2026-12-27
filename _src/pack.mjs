@@ -49,6 +49,12 @@ for(const p of pages){let h=rd(p);const two=p==='404.html'||p==='vuc/index.html'
  h=h.replace(/<link rel="preconnect" href="https:\/\/api\.latisha\.ru"[\s\S]*?<\/head>/,()=>head);
  const cut=h.indexOf('</head>');h=h.slice(0,cut)+h.slice(cut).replace(/\n?<script src="\/app[^"]*"[^>]*><\/script>/g,'');
  if(h!==rd(p))fs.writeFileSync(p,h)}
+/* ---------- запрет чужого кода ----------
+   Браузер выполняет только наши файлы, telegram.org и встроенные скрипты из этой сборки (по отпечаткам). Код, который кто-то подсунул в текст страницы, не запустится.
+   'unsafe-eval' нужен отложенной загрузке (00-lazy.js); обработчики вида onerror="…" он не разрешает. */
+const INL=h=>[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]),SH=t=>`'sha256-${createHash('sha256').update(t).digest('base64')}'`;
+for(const p of [...pages,'tg/index.html'].filter(f=>fs.existsSync(f))){let h=rd(p).replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/g,'');const k=[...new Set([...INL(h),...INL(LATE)])].map(SH).join(' '),m=`<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' https://telegram.org ${k}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">\n`;
+ const i=h.search(/<meta charset[^>]*>/i);if(i<0)throw new Error('нет charset: '+p);const e=h.indexOf('>',i)+1;h=h.slice(0,e)+'\n'+m.trimEnd()+h.slice(e);if(h!==rd(p))fs.writeFileSync(p,h)}
 /* ---------- кэш и версия ---------- */
 const APP_M=+rd('_src/js/33-core-updates-merge.js').match(/APP_M=(\d+)/)[1];
 const sw=rd('_src/sw.js').replace('__V__',V).replace('__FULL__',JSON.stringify([...A,...C,...P])).replace('__LITE__',JSON.stringify([...L,FONT]));fs.writeFileSync('sw.js',sw);
