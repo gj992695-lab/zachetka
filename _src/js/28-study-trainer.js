@@ -36,7 +36,7 @@ document.addEventListener('click',e=>{let b;
 });
 /* ---------- прохождение ---------- */
 const TR={};
-function trPrep(q){const t=tqT(q);if(t==='one'||t==='multi'){const o=q.opts.map((x,k)=>[x,k]).filter(x=>x[0]),sh=shuf(o),A=t==='multi'?q.a:[+q.a];return{t,q:q.q,opts:sh.map(x=>x[0]),a:sh.map((x,i)=>A.includes(x[1])?i:-1).filter(i=>i>=0),why:q.why||'',H:q.H,cx:q.cx}}
+function trPrep(q){const t=tqT(q);if(t==='one'||t==='multi'){const o=q.opts.map((x,k)=>[x,k]).filter(x=>x[0]),sh=q.ns?o:shuf(o),A=t==='multi'?q.a:[+q.a];return{t,q:q.q,opts:sh.map(x=>x[0]),a:sh.map((x,i)=>A.includes(x[1])?i:-1).filter(i=>i>=0),why:q.why||'',H:q.H,cx:q.cx}}
  if(t==='fill')return{...q};if(t==='match'){const P=q.pairs.filter(p=>p[0]&&p[1]);return{t,q:q.q||'Соотнеси',L:P.map(p=>p[0]),R:shuf(P.map((p,i)=>[p[1],i]))}}
  return{t,q:q.q,back:q.back}}
 function trStart(id,raw,done,title){const make=src=>shuf(src).map(trPrep);TR[id]={raw,make,qs:make(raw),i:0,ok:0,wrong:[],st:{},done,title};return trHtml(id)}

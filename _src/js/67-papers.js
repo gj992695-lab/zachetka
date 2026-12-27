@@ -26,7 +26,9 @@ const ppIt=(x,P)=>{const A=ppL(P),h=ppBl(x,j=>`<span class="pp-gap" style="width
 const ppAn=(x,P)=>{const A=ppL(P),pl=ppPl(String(x.q.q||'').split(/<table/i)[0].replace(/\[\[[^\]]*\]\]/g,'…')),q=x.t==='b'?ppBl(x,j=>`<b class="pp-yes">${esc(x.b[j][0])}</b>`):`<span class="pp-ab">${esc(pl.length>150?pl.slice(0,pl.lastIndexOf(' ',150))+'…':pl)}</span>`;
  return `<section class="pp-q" data-k="${x.k}">${ppNo(x,q,'')}${x.o?`<div class="pp-yo">${x.a.map(j=>`<div><i>${A[j]||j+1})</i><b class="pp-yes">${ppF(wClean(x.o[j]))}</b></div>`).join('')}</div>`:''}${x.q.s?`<div class="pp-s">${ppF(ppH(x.q.s))}</div>`:''}</section>`};
 /* ---------- тест: вопросы с вариантами и пропусками уходят в обычный тренажёр (H — в тексте разметка, cx — условие части) ---------- */
-const ppTr=P=>ppQ(P).filter(x=>x.t!=='x').map(x=>{const pt=P.p[x.pi],cx=pt.d?ppF(ppH(pt.d)):'';return x.o?{t:x.a.length>1?'multi':'one',q:x.q.q,opts:x.o,a:x.a.length>1?x.a:x.a[0],why:x.q.s||'',H:1,cx}:{t:'fill',q:x.q.q,b:x.b,why:x.q.s||'',H:1,cx}});
+/* варианты ссылаются на буквы или на «всё перечисленное» — порядок как в работе, с буквами (ns) */
+const ppNs=x=>/\([a-hа-е]\)|(^|\s)[a-hа-е]\)|все (перечисл|вариант|ответ|выше)|вс[её] (из )?(выше|перечисл)|нет верного/i.test([...x.o,x.q.s||''].join(' ; '));
+const ppTr=P=>ppQ(P).filter(x=>x.t!=='x').map(x=>{const pt=P.p[x.pi],cx=pt.d?ppF(ppH(pt.d)):'',ns=x.o&&ppNs(x),A=ppL(P);return x.o?{t:x.a.length>1?'multi':'one',ns,q:x.q.q,opts:ns?x.o.map((o,j)=>(A[j]||j+1)+') '+o):x.o,a:x.a.length>1?x.a:x.a[0],why:x.q.s||'',H:1,cx}:{t:'fill',q:x.q.q,b:x.b,why:x.q.s||'',H:1,cx}});
 const ppBest=(sid,m)=>(S.quiz[sid]||{})['pp_'+m.id];
 function ppRun(sid,m,box){const raw=ppTr(m.paper),id='pp_'+m.id;box.innerHTML=trStart('w_'+sid+'_'+id,raw,z=>{if(z.qs.length!==raw.length)return;const Q=S.quiz[sid]||(S.quiz[sid]={});Q[id]={best:Math.max((Q[id]||{}).best||0,z.ok),n:raw.length,last:z.ok,at:T0};saveK('quiz')},m.title);const f=box.querySelector('.tr-b,.tr-fi');f&&f.focus({preventScroll:true})}
 /* список тестов прошлых лет во вкладке «Тренажёр» */
