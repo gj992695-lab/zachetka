@@ -2,7 +2,7 @@
    Правит то же поле m.paper, что показывает 67-papers.js. Сохраняется обычной правкой страницы: студенту — на проверку, админу — сразу. */
 const PE={};/* ov, sid, id, m, P, sel ('h' | 'p.0' | 'q.0.3'), base, orig, hist, md, dirty */
 const PE_K=[['Контрольная','Контрольная'],['Экзамен','Экзамен'],['Зачёт','Зачёт'],['Билеты','Билеты'],['Сборник','Сборник задач']],PE_O={'Контрольная':'КОНТРОЛЬНАЯ РАБОТА по курсу','Экзамен':'ЭКЗАМЕНАЦИОННАЯ РАБОТА по курсу','Зачёт':'ЗАЧЁТНАЯ РАБОТА по курсу','Билеты':'БИЛЕТЫ по курсу','Сборник':'СБОРНИК ЗАДАЧ по курсу'};
-/* пока редактор пробует только админ; true — открыть всем студентам */const PE_ON=false,peCan=()=>wCanEdit()&&(PE_ON||S.adminSess);
+/* true — редактор открыт всем вошедшим, false — только админу */const PE_ON=true,peCan=()=>wCanEdit()&&(PE_ON||S.adminSess);
 const peNew=s=>peCan()?`<p class="pe-new"><button type="button" class="btn btn-oo btn-sm" data-pe="new">+ Добавить работу</button><button type="button" class="link" data-pe="set">Новый сборник задач</button></p>`:'';
 const peAt=()=>{const [k,a,b]=String(PE.sel).split('.');return{k,pi:+a,qi:+b,pt:PE.P.p[+a],q:k==='q'?PE.P.p[+a].q[+b]:null}},peT=q=>q.o?'o':q.t==='b'||/\[\[/.test(q.q||'')?'b':'x';
 const peKey=()=>'ppd:'+PE.sid+':'+PE.id,peHas=h=>!!(wText(h)||/<img|<table/i.test(h||''));
