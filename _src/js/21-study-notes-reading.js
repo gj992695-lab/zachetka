@@ -12,7 +12,7 @@ const _topicView10=topicView;topicView=function(s,t,i,canNotes,canTr){let h=_top
 function ntCut(t){return t.length<=40?t:t.slice(0,39).replace(/[\s,:;.]+\S*$/,'')+'…'}
 async function noteData(s){const key='subject:'+s.id;if(WPG[key]&&WPG[key].data)return WPG[key].data;try{await wLoad(key);if(WPG[key]&&WPG[key].data)return WPG[key].data}catch{}if(s.vuc){await vucNotes();return{topics:VNOTES&&VNOTES[s.vid]||[]}}return subjDefault(s)}
 R.note=(p,id)=>{const s=sById(id);if(!s)return R.notfound(p);const tid=p.t||'';
- const draw=async()=>{const box=$('#noteBox');if(!box)return;const d=await noteData(s),tops=d.topics||[],i=tops.findIndex(x=>String(x.id)===String(tid)),t=tops[i];
+ const draw=async()=>{const box=$('#noteBox');if(!box)return;const d=await noteData(s),all=d.topics||[],rdT=tpRead(d),tops=rdT.some(x=>String(x.id)===String(tid))?rdT:all,i=tops.findIndex(x=>String(x.id)===String(tid)),t=tops[i];
   const cn=s.vuc||has('notes');if(!t){box.innerHTML='<div class="card pad"><p class="muted">Такой темы нет: возможно, её переименовали. Вернись к списку тем.</p></div>';return}
   const pr=tops[i-1],nx=tops[i+1],rd=(S.read[s.id]||{})[t.id];document.title=`${t.title} — ${s.wTitle||s.name}`;$('#noteH').textContent=t.title;$('#noteN').textContent=`Тема ${i+1} из ${tops.length}${cn&&t.body?` · читать ${plural(Math.max(1,Math.round(wText(t.body).length/1100)),'минуту','минуты','минут')}`:''}`;
   box.innerHTML=`<div class="note-g"><aside class="note-toc" hidden></aside><article class="card pad note-full">${cn?(t.body?wShow(t.body):'<p class="muted">Конспект темы пока пустой.</p>'):lockNote('notes','Текст конспектов')}</article></div>
