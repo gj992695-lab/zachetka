@@ -65,3 +65,6 @@
 .xs-d summary em{margin-left:auto;font-style:normal;font-size:15px;color:var(--ink-2)}.xs-d [open] summary em{display:none}.xs-a>*{display:inline-flex;align-items:center;min-height:36px;padding:0!important}
 /* страница PDF ещё догружается */
 canvas.ml-pg.ld{background:linear-gradient(100deg,#F3ECE7 40%,#FBF7F4 50%,#F3ECE7 60%) 0 0/300% 100%;animation:mlLd 1.4s linear infinite}@keyframes mlLd{from{background-position:100% 0}to{background-position:-50% 0}}@media(prefers-reduced-motion:reduce){canvas.ml-pg.ld{animation:none}}
+
+/* место на сервере */
+.sp-bar{height:10px;border-radius:6px;background:var(--line,#eee6e0);overflow:hidden;margin:8px 0 14px}.sp-bar i{display:block;height:100%;background:var(--o,#D9601F)}#spBox .btn{margin-top:10px}

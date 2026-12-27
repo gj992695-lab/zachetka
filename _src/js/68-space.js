@@ -1,0 +1,10 @@
+/* ===== админка, «Сводка»: место на сервере и корзина лишних файлов ===== */
+const spB=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' ГБ':b>=1e6?Math.round(b/1e6)+' МБ':Math.max(b?1:0,Math.round(b/1e3))+' КБ';
+function spHtml(d){const L=[['Файлы на сайте',d.files.b,plural(d.files.n,'файл','файла','файлов')],['из них лишние',d.extra.b,plural(d.extra.n,'файл','файла','файлов')],['Корзина',d.trash.b,plural(d.trash.n,'файл','файла','файлов')],['База',d.base,`история правок ${spB(d.revs)}`],['Копии базы на сервере',d.copies,'за 14 дней']];
+ return `<div class="pg-h"><h2>Место на сервере</h2></div>${d.disk?`<p>Свободно <b>${spB(d.disk.free)}</b> из ${spB(d.disk.all)}</p><div class="sp-bar" role="img" aria-label="Занято ${Math.round((1-d.disk.free/d.disk.all)*100)}%"><i style="width:${(1-d.disk.free/d.disk.all)*100}%"></i></div>`:''}
+ ${L.map(([a,b,c])=>`<div class="hb dl-u"><span>${a} <small class="muted">${c}</small></span><b>${spB(b)}</b></div>`).join('')}
+ <p class="small muted">Лишние: старые копии, которых нет ни на страницах, ни в истории правок, ни в чатах, ни в заметках. Из корзины они удаляются через 14 дней. Если такой файл кто-то откроет раньше, он вернётся сам.</p>
+ ${d.extra.n?`<button type="button" class="btn btn-o btn-sm" data-spclean>Убрать лишние в корзину: ${spB(d.extra.b)}</button>`:'<p class="muted">Лишних файлов нет.</p>'}`}
+async function spLoad(){const box=$('#dashL');if(!box||API_H.space!==1||$('#spBox'))return;const s=document.createElement('section');s.id='spBox';s.className='card pad';s.style.marginTop='16px';box.append(s);try{s.innerHTML=spHtml(await api('/api/admin/space'))}catch{s.remove()}}
+const _dashLoad=dashLoad;dashLoad=async function(){await _dashLoad();await spLoad()};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-spclean]');if(!b)return;b.disabled=true;try{const d=await api('/api/admin/space',{});$('#spBox').innerHTML=spHtml(d);toast(`В корзине: ${plural(d.moved,'файл','файла','файлов')}`)}catch(x){b.disabled=false;toast(x.message)}});
