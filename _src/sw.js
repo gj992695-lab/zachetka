@@ -8,9 +8,9 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.
  await put(await caches.open(PG),SHELL,{cache:'reload'});await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==ST&&k!==PG&&k!=='lt-off')await caches.delete(k);
  const p=await caches.open(PG);for(const r of await p.keys())if(new URL(r.url).pathname!==SHELL)await p.delete(r);
- const c=await caches.open(ST);for(const r of await c.keys()){const u=new URL(r.url).pathname;if(/^\/(app\d?|vl)\.[0-9a-f]+\.(js|css)$/.test(u)&&!FULL.includes(u)&&!LITE.includes(u)||/^\/fonts\/jost-\d/.test(u))await c.delete(r)}
+ const c=await caches.open(ST);for(const r of await c.keys()){const u=new URL(r.url).pathname;if(/^\/(app\d?|vl|dark)\.[0-9a-f]+\.(js|css)$/.test(u)&&!FULL.includes(u)&&!LITE.includes(u)&&u!=='__DARK__'||/^\/fonts\/jost-\d/.test(u))await c.delete(r)}
  await self.clients.claim()})())});
-const HASHED=/^\/((app\d?|vl|games)\.[0-9a-f]+\.(js|css)|img\/.+\.[0-9a-f]{6}\.\w+|img\/(vuc|ooe|bzd)\/.+|fonts\/.+|data\/.+\.[0-9a-f]{6}\.json|media\/.+\.webp)$/;
+const HASHED=/^\/((app\d?|vl|games|dark)\.[0-9a-f]+\.(js|css)|img\/.+\.[0-9a-f]{6}\.\w+|img\/(vuc|ooe|bzd)\/.+|fonts\/.+|data\/.+\.[0-9a-f]{6}\.json|media\/.+\.webp)$/;
 const VUC=/^\/(vuc\/?$|(subject|note)\/vuc-)/;
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin||/^\/(tg|live)(\/|$)/.test(u.pathname))return;
  if(r.mode==='navigate'){e.respondWith((async()=>{const shell=await(await caches.open(PG)).match(SHELL);if(shell&&VUC.test(u.pathname))return shell;

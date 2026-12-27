@@ -1,3 +1,5 @@
+/* цвет на холсте: светлая тема, тёмная тема */
+const GD=(l,d)=>thOn()?d:l;
 /* ===== что говорят коты. {n} — число. Не обращаемся к игроку в мужском или женском роде. ===== */
 const EMO=['smile','laugh','victory','wink','love','thinking','surprise','nervous','angry','skeptical','sad','cry','indifferent','side_eye','disappointed','sigh','dejected','silent_tears'];
 const SAY={

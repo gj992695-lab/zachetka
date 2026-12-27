@@ -101,7 +101,7 @@ const _RAcc7=R.account;R.account=p=>{p=p||{};if(!S.auth)return R.register({});co
  body=body.replace('<div class="phead cb-h">',cabNav(tab,'')+'<div class="phead cb-h">').replace('</h1>',`</h1>${bd}`);if(tab==='over')body=body.replace('data-out>Выйти</button></div></div>','data-out>Выйти</button></div></div>'+cabGrid());
  if(tab!=='over'){const i=body.indexOf('<div class="cb-g">');body=body.slice(0,i);const fines=body.indexOf('<section class="sec"><div class="sec-head"><h2 class="sec-t">Штрафы');}
  const extra=tab==='subj'?`<section class="sec" style="margin-top:0">${mySubjHtml()}</section>`
-  :tab==='set'?`${login}<section class="sec">${API_ON&&apiTok()?ntfBox():tgBox()}</section><section class="sec"><button type="button" class="btn btn-oo" data-out>Выйти из аккаунта</button></section>`
+  :tab==='set'?`${login}${thBox()}<section class="sec">${API_ON&&apiTok()?ntfBox():tgBox()}</section><section class="sec"><button type="button" class="btn btn-oo" data-out>Выйти из аккаунта</button></section>`
   :'';
  if(tab==='over'){/* плитки и блок входа уходят во вкладки */}
  v.html=body+extra+'</div>';const af=v.after;v.after=()=>{af&&af();cabCounts();if(tab==='subj'&&typeof wireCards==='function')wireCards()};return v};

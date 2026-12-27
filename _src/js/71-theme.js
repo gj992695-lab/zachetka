@@ -1,0 +1,14 @@
+/* ===================== тёмная тема =====================
+   Выбор хранится на устройстве: '' — светлая, 'dark', 'auto' — как на устройстве. До первой отрисовки тему ставит скрипт в шапке (_src/pack.mjs),
+   цвета лежат в отдельном файле window.__D, он собирается из всех стилей (_src/dark.mjs). */
+const thGet=()=>store.get('theme',''),thOn=()=>'dark' in document.documentElement.dataset,thMq=matchMedia('(prefers-color-scheme:dark)');
+const TH_I=on=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${on?'<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>':'<path d="M20 14.500A8.500 8.500 0 019.500 4 8.500 8.500 0 1020 14.500z"/>'}</svg>`;
+function thApply(){const t=thGet(),on=t==='dark'||t==='auto'&&thMq.matches,r=document.documentElement,L=()=>$('#dkCss');if(on===thOn()){thPaint();return}
+ const flip=()=>{if(on)r.dataset.dark='';else delete r.dataset.dark;thPaint();if(/^\/games\/?$/.test(location.pathname))route()};
+ if(on&&!L()){const l=document.createElement('link');l.rel='stylesheet';l.id='dkCss';l.href=window.__D;l.onload=flip;l.onerror=()=>{l.remove();toast('Тёмная тема не загрузилась. Проверь интернет')};document.head.append(l)}else{if(L())L().disabled=!on;flip()}}
+function thPaint(){const on=thOn();$$('[data-thq]').forEach(b=>{b.innerHTML=TH_I(on)+(on?'Светлая тема':'Тёмная тема')});$$('[data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===thGet()));let m=$('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}m.content=on?'#18161A':'#F9F0EB'}
+const thBox=()=>`<section class="sec th-s"><h2>Оформление</h2><div class="seg th-g" role="group" aria-label="Тема сайта">${[['','Светлая'],['dark','Тёмная'],['auto','Как на устройстве']].map(([k,l])=>`<button type="button" data-thm="${k}" aria-pressed="${thGet()===k}">${l}</button>`).join('')}</div></section>`;
+document.addEventListener('click',e=>{const m=e.target.closest('[data-thm]'),q=e.target.closest('[data-thq]');if(m)store.set('theme',m.dataset.thm);else if(q)store.set('theme',thOn()?'':'dark');else return;thApply()});
+thMq.addEventListener('change',()=>{if(thGet()==='auto')thApply()});window.addEventListener('storage',e=>{if(e.key==='latisha_theme')thApply()});
+/* быстрый переключатель: меню телефона, меню кабинета и подвал */
+{const _h=hdr;hdr=function(){const r=_h.apply(this,arguments),b='<button type="button" class="th-q" data-thq></button>',mf=$('#menu .mm-f'),cm=$('#hdr .cab-m'),f=$('#ftr .top>div:last-child');if(mf)mf.insertAdjacentHTML('beforebegin',b);if(cm)$('[data-out]',cm).insertAdjacentHTML('beforebegin',b);if(f)f.insertAdjacentHTML('beforeend',b);thPaint();return r}}

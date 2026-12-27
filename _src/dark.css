@@ -1,0 +1,22 @@
+/* Тёмная тема: исключения к автоматическому пересчёту цветов (_src/dark.mjs). Идёт последним. */
+:root[data-dark]{color-scheme:dark;--peach:#171312;--peach--b:#171312;--peach--l:#171312}
+[data-dark] body.th-vuc{--peach:#12160E;--peach--b:#12160E;--peach--l:#12160E;--card:#1E2418;--card--b:#1E2418;--tag-bg:#2C3522;--tag-bg--b:#2C3522;--line:#38432B;--line--l:#38432B;--line--b:#38432B}
+[data-dark] body.th-vuc.vk-vks{--peach:#0F161B;--peach--b:#0F161B;--peach--l:#0F161B;--card:#1A242C;--card--b:#1A242C;--tag-bg:#24333F;--tag-bg--b:#24333F;--line:#2F4252;--line--l:#2F4252;--line--b:#2F4252}
+/* шапка: ярко-оранжевая полоса в темноте слепит */
+[data-dark] body:not(.th-vuc) .hdr{background:#241D1A;box-shadow:0 1px 0 #3D312B}
+[data-dark] body:not(.th-vuc) .hdr .logo{color:#FF9A63}
+[data-dark] body:not(.th-vuc) .hdr .bal-chip{background:#38291F;color:#FFC9A8}
+/* нажатая кнопка в переключателе должна быть видна */
+[data-dark] .seg button[aria-pressed=true]{background:#B84E1A;color:#fff}
+/* цвета, записанные прямо в разметке */
+[data-dark] [style*="color:#A81E1E"]{color:#FF9C90!important}
+[data-dark] .gc-p{filter:brightness(1.9) saturate(.85)}
+/* фото, сканы и картинки в конспектах чуть приглушаем */
+[data-dark] .wtx img{filter:brightness(.9)}
+[data-dark] :is(.ntf-i,.ntf-all,.mg-sw) input::after{background:#fff}
+[data-dark] body:not(.th-vuc) .hdr .nav a[aria-current=page]{box-shadow:inset 0 -2px 0 #EF7E44}
+[data-dark] body:not(.th-vuc) .hdr .cab-b{background:#3B2A21;color:#FFD9C2}
+[data-dark] .gc.lv0{--k:#5A504A!important}
+[data-dark] body.guest .hdr .btn-w{background:#B84E1A;color:#fff}
+/* выбранная кнопка в переключателях светлее дорожки, как и в светлой теме */
+[data-dark] :is(.sc2-mode a[aria-current],.sc2-vw button.on,.ct-sw [aria-current],.te-seg .te-b.on,.nb-seg [aria-pressed=true],.dls-v [aria-pressed=true],.cat-sg2 [aria-pressed=true],.gmt-w .on,.kc-m [aria-pressed=true]){background:#5C4A40;color:#fff}

@@ -1,0 +1,3 @@
+.th-q{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;font:inherit;color:inherit;cursor:pointer;text-align:left}.th-q svg{width:20px;height:20px;flex:none}
+.cab-m .th-q{justify-content:flex-start}#menu .th-q{padding:10px 6px;margin-top:12px;font-weight:500}#menu .th-q+.mm-f{margin-top:4px}.ftr .th-q{width:auto;margin-top:8px}
+.th-g{max-width:560px}.th-g button{padding:0 10px}

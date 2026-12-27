@@ -8,7 +8,8 @@ export function mountGraph(box, o) {
   const cv = box.querySelector('canvas'), g = cv.getContext('2d'), tip = box.querySelector('.gr-tip'), q = box.querySelector('.gr-q input'), foot = box.querySelector('.gr-foot');
   let showTags = false, showOrph = true, N = [], E = [], byId = {}, cam = { x: 0, y: 0, k: 1 }, hover = null, drag = null, alpha = 1, raf = 0, dpr = 1, W = 0, H = 0, filt = '';
   const css = getComputedStyle(document.documentElement);
-  const C = { note: '#EF7E44', map: '#7C5CC4', tag: '#3BA55C', cur: '#B84E1A', line: 'rgba(49,49,53,.16)', lineHi: 'rgba(184,78,26,.65)', text: '#313135' };
+  const dk = 'dark' in document.documentElement.dataset;
+  const C = { note: '#EF7E44', map: '#7C5CC4', tag: '#3BA55C', cur: dk ? '#FFB48A' : '#B84E1A', line: dk ? 'rgba(255,240,230,.2)' : 'rgba(49,49,53,.16)', lineHi: 'rgba(184,78,26,.65)', text: dk ? '#EDE6E1' : '#313135' };
   function build() {
     const old = byId; N = []; E = []; byId = {};
     const deg = {};
