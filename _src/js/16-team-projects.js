@@ -143,7 +143,7 @@ document.addEventListener('submit',async e=>{const f=e.target;
  if(f.id==='wsMF'){e.preventDefault();const name=f.name.value.trim();if(name.length<2){toast('Название слишком короткое');return}const idea=teGet('wsi');wsSaveDlg(f,'meta',{name,deadline:dtms(f.dl.value),idea,base:{name:WS.p.name,deadline:WS.p.deadline,idea:WS.p.idea||''}})}
  if(f.id==='wsMatF'){e.preventDefault();const url=f.url.value.trim();if(!/^https:\/\//.test(url)){toast('Ссылка должна начинаться с https://');f.url.focus();return}wsOp('mat_add',{name:f.name.value.trim(),url})}
  if(f.id==='wsMemF'){e.preventDefault();const l=f.login.value.trim();if(!l){f.login.focus();return}tnAdd(l)}});
-document.addEventListener('change',async e=>{if(e.target.id!=='wsMatFile'||!e.target.files.length)return;if(WS.demo){wsOp();return}for(const f of e.target.files){try{toast(`Загружаю «${f.name}»…`);const r=await WB.upload(f);await wsOp('mat_add',{name:r.name||f.name,url:r.url.replace(API,''),size:r.size||f.size})}catch(x){toast(x.message)}}});
+document.addEventListener('change',async e=>{if(e.target.id!=='wsMatFile'||!e.target.files.length)return;if(WS.demo){wsOp();return}for(const f of e.target.files){try{const r=await WB.upload(f);await wsOp('mat_add',{name:r.name||f.name,url:r.url.replace(API,''),size:r.size||f.size})}catch(x){toast(x.message)}}});
 /* перетаскивание карточек */
 document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.ws-c');if(c){WS.drag=c.dataset.wst;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',WS.drag)}catch{}c.classList.add('drag')}});
 document.addEventListener('dragend',()=>{WS.drag=null;$$('.ws-c.drag').forEach(c=>c.classList.remove('drag'));$$('.ws-col.over').forEach(c=>c.classList.remove('over'))});

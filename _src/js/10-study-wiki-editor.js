@@ -74,7 +74,7 @@ document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.datas
 document.addEventListener('click',e=>{const sp=e.target.closest('.wtx .spoiler');if(sp)sp.classList.toggle('open')});
 const fmtSize=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' МБ':Math.max(1,Math.round(b/1024))+' КБ';
 async function teUpload(files,ed){for(const f of files){if(f.size>10*1048576){toast(`«${f.name}» больше 10 МБ`);continue}
- try{toast(`Загружаю «${f.name}»…`);const r=await WB.upload(f);ed.focus();
+ try{const r=await WB.upload(f);ed.focus();
   const html=r.mime.startsWith('image/')?`<img loading="lazy" decoding="async" src="${r.url}" alt="${esc(r.name)}"><br>`:`<a class="att" href="${r.url}">${esc(r.name)} · ${fmtSize(r.size)}</a>&nbsp;`;
   document.execCommand('insertHTML',false,html)}catch(x){toast(x.message||'Не удалось загрузить файл')}}}
 

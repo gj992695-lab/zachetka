@@ -18,12 +18,10 @@ function chPvHtml(k){return CHA[k].map((x,i)=>`<div class="ch-pi ${x.err?'err':'
 function chPvDraw(k){$$(`form[data-chk="${k}"] .ch-pv`).forEach(p=>{p.innerHTML=chPvHtml(k);p.hidden=!CHA[k].length});chBtn(k)}
 function chBtn(k){const f=$(`form[data-chk="${k}"]`);if(!f)return;const t=f.querySelector('textarea'),b=f.querySelector('.ch-send'),busy=!!CHQ[k]&&CHA[k].some(x=>!x.url&&!x.err);b.classList.toggle('on',!!(t.value.trim()||CHA[k].some(x=>!x.err)));b.classList.toggle('busy',busy)}
 /* фото перед отправкой уменьшаем, как Telegram: быстрее грузится и меньше места */
-async function chShrink(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type))return {f};try{const bm=await createImageBitmap(f),M=1920,s=Math.min(1,M/Math.max(bm.width,bm.height));if(s===1&&f.size<1.5e6)return {f,w:bm.width,h:bm.height};
+async function chShrink(f){if(flHeic(f))f=await flFix(f);if(!/^image\/(jpeg|png|webp)$/.test(f.type))return {f};try{const bm=await createImageBitmap(f),M=1920,s=Math.min(1,M/Math.max(bm.width,bm.height));if(s===1&&f.size<1.5e6)return {f,w:bm.width,h:bm.height};
  const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));if(!b||b.size>=f.size)return {f,w:bm.width,h:bm.height};
  return {f:new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}),w:c.width,h:c.height}}catch{return {f}}}
-const chUp=(f,x,k)=>new Promise((ok,bad)=>{const r=new XMLHttpRequest();r.open('POST',API+'/api/files');r.setRequestHeader('content-type',f.type||'application/octet-stream');r.setRequestHeader('x-name',encodeURIComponent(f.name));xhrAuth(r);
- r.upload.onprogress=e=>{if(e.lengthComputable){x.pct=Math.round(e.loaded/e.total*100);const g=$$(`form[data-chk="${k}"] .ch-pi`)[CHA[k].indexOf(x)];const i=g&&g.querySelector('.ch-pg');if(i)i.style.setProperty('--p',x.pct)}};
- r.onload=()=>{let j={};try{j=JSON.parse(r.responseText)}catch{}r.status<300?ok(j):bad(new Error(j.error||'Не удалось загрузить'))};r.onerror=()=>bad(new Error('Нет связи с сервером'));r.send(f)});
+const chUp=(f,x,k)=>upGo(f,v=>{x.pct=v;const g=CHA[k]&&$$(`form[data-chk="${k}"] .ch-pi`)[CHA[k].indexOf(x)],i=g&&g.querySelector('.ch-pg');if(i)i.style.setProperty('--p',v)});
 async function chAdd(k,files){files=[...files];if(!files.length)return;if(!apiTok()){toast('Вложения работают, когда ты вошёл на сайт');return}
  const room=10-CHA[k].length;if(files.length>room){toast('Не больше 10 вложений в одном сообщении');files=files.slice(0,Math.max(0,room))}
  for(const f0 of files){const x={name:f0.name,size:f0.size,mime:f0.type,pct:0,vid:/^video\//.test(f0.type)};if(/^image\//.test(f0.type))x.prev=URL.createObjectURL(f0);if(f0.size>CH_MAX&&!/^image\/(jpeg|png|webp)$/.test(f0.type))x.err=`Больше 50 МБ (${fmtSize(f0.size)})`;CHA[k].push(x)}
