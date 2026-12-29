@@ -62,7 +62,7 @@
 @media(max-width:760px){
  .hdr{transition:transform .26s var(--ease)}body.hd-up .hdr{transform:translateY(-101%)}
  /* сообщения на весь экран */
- body.mg-pg .hdr,body.mg-pg .ftr,body.mg-pg .topbar,body.mg-pg .cabnav,body.mg-on .hdr,body.mg-on .ftr,body.mg-on .bbar{display:none!important}body.mg-pg{background:#fff}body.mg-on{overflow:hidden}
+ body.mg-pg .hdr,body.mg-pg .ftr,body.mg-pg .topbar,body.mg-pg .cabnav,body.mg-on .hdr,body.mg-on .ftr,body.mg-on .bbar{display:none!important}body.mg-pg{background:#fff}
  .mg-w{padding:0!important;max-width:none}.mg{display:block;height:auto;min-height:0;border-radius:0;box-shadow:none;overflow:visible;margin:0!important}
  .mg-l{border:0;display:block}.mg-top{position:sticky;top:0;z-index:20;background:#fff;padding:calc(6px + env(safe-area-inset-top)) 6px 2px 18px}.mg-top h1{font-size:25px}.mg-q{height:44px;margin:4px 14px 8px}.mg-fl{padding:0 14px 6px}.mg-ls{overflow:visible;padding:0 6px 90px}.mg-r1{padding:9px 12px}.mg-av{width:54px;height:54px}
  .mg:not(.open) .mg-rt0{display:none}.mg.open .mg-rt0,.mg-emb{position:fixed;left:0;right:0;top:var(--vvt,0);height:var(--vvh,100dvh);min-height:0;z-index:300;border-radius:0;box-shadow:none;animation:msGo .3s var(--ease)}@keyframes msGo{from{transform:translateX(100%)}}

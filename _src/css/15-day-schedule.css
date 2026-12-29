@@ -56,7 +56,7 @@ body.sc2-dragging{user-select:none;cursor:grabbing}
 .sc2-hid{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
 .sc2-elc{margin:0 0 14px}
 .sc2-ov{position:fixed;inset:0;z-index:300;background:rgba(30,20,15,.42);display:grid;place-items:center;padding:16px;overflow-y:auto}
-body.sc2-lock{overflow:hidden}
+
 .sc2-dlg{width:min(560px,100%);display:grid;gap:12px;padding:20px 22px!important;max-height:calc(100vh - 32px);overflow-y:auto;animation:sc2in .16s ease-out}
 @keyframes sc2in{from{transform:translateY(10px);opacity:0}}
 .sc2-dh2{display:flex;align-items:center;justify-content:space-between;gap:10px}.sc2-dh2 h2{font-size:21px;margin:0}
