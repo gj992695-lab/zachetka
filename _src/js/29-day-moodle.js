@@ -344,4 +344,6 @@ function scElectives(){const g=myGrp(),d=g&&gsGet(g.id);if(!d||!d.items)return [
 var SC_COLORS=['#EF7E44','#E05A5A','#D6487E','#8E5CC2','#4F7FD9','#3FA2C4','#3C9D6B','#8AA33B','#D9A33A','#8A7F76'];
 function scHash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 const scColor=x=>x.color||(schedVuc(x)?'#5E6B3A':SC_COLORS[scHash(x.title)%(SC_COLORS.length-1)]);
-const SC_KINDS=['Лекция','Семинар','Практика','Английский','Курс по выбору','Консультация','Контрольная','Экзамен','Зачёт','Собрание','Другое'];
+/* что считается сдачей: экзамен, зачёт, контрольная, тест, пересдача */
+const SX_R=/^(экзамен|зач[её]т|контрольн|тест|пересдач)/i;
+const SC_KINDS=['Лекция','Семинар','Практика','Английский','Курс по выбору','Консультация','Контрольная','Тест','Экзамен','Зачёт','Пересдача','Собрание','Другое'];

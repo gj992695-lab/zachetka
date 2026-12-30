@@ -4,8 +4,10 @@ const DLV={f:'',done:false};
 const DL_SRC={md:['Moodle','#C96A2B'],own:['Свои','#A84D55'],pj:['Проекты','#B58A1F'],ex:['Экзамены','#7C6AAA'],vuc:['Военка','#5E6B3A']};
 const dlSave=()=>{saveK('dl');dlDraw();const s=$('#owSoon');if(s)s.outerHTML=owSoon()};
 /* экзамены, зачёты и контрольные, которые староста поставил в расписание */
-function dlExams(){const o=[];for(let i=0;i<=120;i++){const ds=addD(T0,i);for(const x of scItems(ds))if(/экзамен|зач[её]т|контрольн/i.test(x.kind||''))o.push({src:'ex',t:x.kind,d:ds,tm:x.time,s:{id:scSid(x)||null,name:x.title},note:x.room?'ауд. '+x.room:'',href:'/account?tab=sched&d='+ds})}return o}
-const dlList=()=>[...owDl(1).map(x=>({...x,src:x.md?'md':x.vuc?'vuc':'own'})),...pjDl(),...dlExams()].map(x=>({...x,ts:x.at||Date.parse(`${x.d}T${x.tm||'23:59'}:00+03:00`)})).sort((a,b)=>a.ts-b.ts);
+function dlExams(){const g=myGrp(),d=g&&gsGet(g.id),o=[],D=new Set([...(d&&d.items||[]),...(S.sched||[])].filter(x=>x.date&&x.date>=T0&&SX_R.test(x.kind||'')).map(x=>x.date));Object.values(store.get('schOv',{})).forEach(x=>x&&x.date>=T0&&D.add(x.date));for(const ds of [...D].sort())for(const x of scItems(ds))if(SX_R.test(x.kind||''))o.push({src:'ex',t:x.kind,d:ds,tm:x.time,grp:x.grp,s:{id:scSid(x)||null,name:x.title},note:x.room?'ауд. '+x.room:'',href:'/account?tab=sched&d='+ds});return o}
+const dlList=()=>{const E=dlExams(),ek=new Set(E.map(x=>x.s.id+'|'+x.d)),O=owDl(1).map(x=>({...x,src:x.md?'md':x.vuc?'vuc':'own'})).filter(x=>!(x.src==='own'&&SX_R.test(x.t)&&ek.has(x.sid+'|'+x.d)));O.forEach(x=>x.src==='own'&&SX_R.test(x.t)&&ek.add(x.sid+'|'+x.d));return [...O,...pjDl().filter(x=>!(x.xs&&ek.has(x.xs+'|'+x.d))),...E].map(x=>({...x,ts:x.at||Date.parse(`${x.d}T${x.tm||'23:59'}:00+03:00`)})).sort((a,b)=>a.ts-b.ts);};
+/* «Экзамен» сам по себе ни о чём не говорит: добавляем предмет */
+function dlT(x){return SX_O.test(x.t)&&x.s&&x.s.name?`${x.t}: ${x.s.name}`:x.t}
 const dlLeft=x=>{const n=dDiff(T0,x.d),m=Math.round((x.ts-Date.now())/6e4);if(m<0)return n?`${plural(-n,'день','дня','дней')} назад`:'время вышло';if(x.tm&&(n===0||m<720))return m<60?`через ${m} мин`:`через ${Math.floor(m/60)} ч`;if(n===0)return 'сегодня';return dlWhen(x.d)};
 function dlGroup(x,sun){if(x.ts<Date.now())return 'Время вышло';const n=dDiff(T0,x.d);if(n===0)return 'Сегодня';if(n===1)return 'Завтра';if(x.d<=sun)return 'На этой неделе';if(x.d<=addD(sun,7))return 'На следующей неделе';const d=parseD(x.d);return new Date(d.getFullYear(),d.getMonth(),1).toLocaleDateString('ru-RU',{month:'long',...(d.getFullYear()!==parseD(T0).getFullYear()?{year:'numeric'}:{})}).replace(/ г\.$/,'').replace(/^./,c=>c.toUpperCase())}
 function dlRow(x){const d=parseD(x.d),hot=!x.dn&&x.ts>Date.now()&&dDiff(T0,x.d)<=2,own=x.src==='own',ext=/^https?:/.test(x.href||''),can=own||x.src==='md',nm=x.s&&x.s.name||'';
@@ -64,7 +66,7 @@ async function calOpen(){CALX.o=CALX.o||{p:1,d:1,v:1,j:1};wsOv('<div id="calX" c
  if(calOn())try{CALX.r=await api('/api/cal',{on:1,br:vucBr()});CALX.o=CALX.r.o;calDraw()}catch(x){toast(x.message)}}
 /* события для файла: полгода вперёд хватает на семестр */
 function calEvents(){const o=CALX.o,out=[];for(let i=0;i<=150;i++){const ds=addD(T0,i);
-  if(o.p)for(const x of scItems(ds)){const ex=/экзамен|зач[её]т|контрольн/i.test(x.kind||'');out.push({id:x.id,d:ds,tm:x.time,end:schedEnd(x),t:ex?`${x.kind}: ${x.title}`:x.title,loc:x.room?'ауд. '+x.room:'',text:[ex?'':x.kind,x.sg,x.who,x.note].filter(Boolean).join('\n'),pair:1})}
+  if(o.p)for(const x of scItems(ds)){const ex=SX_R.test(x.kind||'');out.push({id:x.id,d:ds,tm:x.time,end:schedEnd(x),t:ex?`${x.kind}: ${x.title}`:x.title,loc:x.room?'ауд. '+x.room:'',text:[ex?'':x.kind,x.sg,x.who,x.note].filter(Boolean).join('\n'),pair:1})}
   if(o.v&&vucOn()&&parseD(ds).getDay()===5){const m=+ds.slice(5,7),v=vucFri(ds)[0],tp=(vsRows()||[]).some(r=>r[0]===ds);if(v&&(tp||m>=9||m>=3&&m<=5||m===2&&+ds.slice(8)>=8))out.push({id:'vuc',d:ds,tm:v.time,end:v.end,t:v.title,text:v.kind,pair:1})}}
  if(o.d)owDl().filter(x=>x.d>=T0&&!x.vuc).forEach(x=>out.push({d:x.d,tm:x.tm,at:x.at,t:x.t,s:x.s&&x.s.id?x.s.name:'',due:1}));if(o.j)pjDl().filter(x=>x.d>=T0).forEach(x=>out.push({d:x.d,tm:x.tm,at:x.at,t:`${x.t} («${x.s.name}»)`,due:1}));return out}
 document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b;

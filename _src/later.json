@@ -1120,5 +1120,11 @@
  "ymlOn",
  "ymlOpen",
  "ymlRng",
- "ymlRow"
+ "ymlRow",
+ "sxRow",
+ "sxPut",
+ "sxDate",
+ "sxPlan",
+ "sxWhy",
+ "sxGroup"
 ]

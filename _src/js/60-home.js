@@ -68,7 +68,7 @@ function hmTier(){const pl=hmPlan(),T=D.tiers,sb=S.sub,all=k=>SUBJECTS.reduce((a
 
 /* коты в герое говорят по делу */
 function hmSay(){const pl=hmPlan(),now=schedNowMin(),n=scItems(T0).find(x=>tMin(x.time)>now),d=dayDls()[0],sb=S.sub,cut=(t,k)=>t.length>k?t.slice(0,k-1).trim()+'…':t,u=sb&&sb.until?` до ${subD(sb.until).replace(/ \d{4}$/,'')}`:'';
- return[n?`В ${n.time} ${cut(n.title,34)}`:d&&dDiff(T0,d.d)<=3?`${dlWhen(d.d).replace(/^./,c=>c.toUpperCase())} сдавать: ${cut(d.t,30)}`:'Помогу со всем, кроме денег',
+ return[n?`В ${n.time} ${cut(n.title,34)}`:d&&dDiff(T0,d.d)<=3?`${dlWhen(d.d).replace(/^./,c=>c.toUpperCase())} сдавать: ${cut(dlT(d),40)}`:'Помогу со всем, кроме денег',
   pl==='free'?`Деньги ко мне: тарифы от ${rub(MINP)}`:pl==='adm'?'Казна под присмотром. Правки сами себя не примут':pl==='base'?`«Базовый»${u}. Конспекты твои`:pl==='sess'?`«Сессия»${u}. Билеты открыты`:`«Максимум»${u}. Казна довольна`]}
 /* староста без опубликованного расписания: группа не видит пар */
 function hmStar(){const g=myGrp();if(!S.star||!g||String(S.star).toUpperCase()!==g.id||!GS[g.id]||(GS[g.id].items||[]).length)return'';return `<section class="card hm-sr"><div><b>Группа ${esc(g.id)} не видит расписания</b><small>${S.sched.length?`У тебя уже внесено: ${plural(S.sched.length,'пара','пары','пар')}. Их можно взять за основу.`:'Заполни его один раз, и пары появятся у всех.'}</small></div><a class="btn btn-o btn-sm" href="/account?tab=sched&ed=${esc(g.id)}">Заполнить</a></section>`}
