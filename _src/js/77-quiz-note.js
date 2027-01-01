@@ -1,7 +1,7 @@
 /* ---------- квиз по конспекту: слева тема, справа редактор ----------
    Выделил слова или нажал на абзац, затем выбрал, куда их положить. На телефоне конспект и квиз переключаются. */
-/* кому показывать: пока пробует администратор, всем — вернуть true */
-const qnOn1=()=>!!(S.admin&&S.adminSess);
+/* открыт всем, у кого есть аккаунт */
+const qnOn1=()=>!!S.auth;
 const QN={sid:'',tid:'',s:'',el:null,v:'note',y:{},d:null};
 const QN_B='p,li,h2,h3,h4,td,th,blockquote,dt,dd',qnTx=e=>{const c=e.cloneNode(true);$$('ul,ol,table',c).forEach(x=>x.remove());$$('br',c).forEach(x=>x.replaceWith(' '));return c.textContent.replace(/\s+/g,' ').trim()};
 const qnCut=(t,n)=>{t=t.replace(/\s+/g,' ').trim();return t.length<=n?t:t.slice(0,n-1).replace(/\s+\S*$/,'').replace(/[\s,;:.]+$/,'')+'…'};
