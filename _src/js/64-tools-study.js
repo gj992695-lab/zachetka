@@ -24,6 +24,7 @@ function tnDraw(){const b=$('#tnP');if(b)b.innerHTML=tnHtml()}
 const TN_GAP=[1,3,7,16,35,60],tnKey=(sid,q)=>srId('tq:'+sid,q);
 async function tnPool(){const out=[],spare=[],H=store.get('tenh',{})||{},ok=q=>q&&(tqT(q)==='one'||tqT(q)==='multi')&&(q.opts||[]).filter(Boolean).length>1,hasQ=r=>sxQ(r.s)>0,A=sxAim(),up=A.filter(r=>r.n!=null&&hasQ(r)),L=(up.length?up:shuf(A.filter(hasQ))).slice(0,3),plan=new Map();
  exNow().forEach(t=>{if(t.p.s)plan.set(t.p.s,[...(plan.get(t.p.s)||[]),norm(t.t.replace(/^Повторить: /,''))])});
+ spLive().forEach(({sid,p})=>plan.set(sid,[...(plan.get(sid)||[]),...new Set((p.day.L||[]).flatMap(x=>x.t).map(id=>norm(spT(p,id))))]));
  const N=L.length<2?[5]:L.length===2?[3,2]:L[0].n!=null&&L[0].n<=7?[3,1,1]:[2,2,1];
  if(has('trainer'))for(const [i,r] of L.entries())try{const d=await noteData(r.s),rd=S.read[r.s.id]||{},pl=plan.get(r.s.id)||[],Z=[];
   (d.topics||[]).forEach(t=>(t.questions||[]).filter(ok).forEach(q=>{const k=tnKey(r.s.id,q.q),h=H[k],gone=h?dDiff(h[1],T0):0,w=h?!h[0]?gone>0?0:6:gone>=TN_GAP[Math.min(5,h[0])]?3:9:pl.includes(norm(t.title))?1:rd[t.id]?1.6:2.4;Z.push({q,k,t:t.id,w:w+Math.random()*.7})}));
