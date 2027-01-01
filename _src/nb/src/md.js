@@ -96,6 +96,7 @@ export function mdToHtml(md, opts = {}) {
   src = out.join('\n');
   LINK = opts.link || (() => null);
   let html = mk().parse(src);
+  html = html.replace(/<li>(\s*)\[([ xX]?)\]\s*<\/li>/g, (_, s, x) => `<li><input type="checkbox"${/x/i.test(x) ? ' checked' : ''}><p></p></li>`);
   // чек-листы: <li><input type=checkbox> → TipTap taskList
   html = html.replace(/<ul>\s*(<li>\s*<input[^>]*type="checkbox"[\s\S]*?)<\/ul>/g, (all, inner) => '<ul data-type="taskList">' + inner.replace(/<li>\s*<input([^>]*)>\s*/g, (_, a) => `<li data-type="taskItem" data-checked="${/checked/.test(a)}">`) + '</ul>');
   return html;

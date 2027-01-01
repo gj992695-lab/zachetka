@@ -21,7 +21,7 @@ export function mountGraph(box, o) {
     foot.textContent = `${o.notes.length} ${o.notes.length % 10 === 1 && o.notes.length % 100 !== 11 ? 'заметка' : 'заметок'} · ${E.filter(e => !e.tag).length} связей. Связь появляется, когда в заметке есть ссылка [[на другую]].`;
     alpha = 1; kick();
   }
-  function resize() { dpr = window.devicePixelRatio || 1; W = box.clientWidth; H = Math.max(320, box.clientHeight - 90); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; draw(); }
+  function resize() { dpr = window.devicePixelRatio || 1; const cs = getComputedStyle(box), pv = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), ex = (box.querySelector('.gr-bar')?.offsetHeight || 40) + 8 + (foot ? foot.offsetHeight + 18 : 0); W = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); H = Math.max(300, box.clientHeight - pv - ex); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; draw(); }
   function step() {
     const k = alpha;
     for (let i = 0; i < N.length; i++) { const a = N[i]; for (let j = i + 1; j < N.length; j++) { const b = N[j]; let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy || 0.01; if (d2 > 160000) continue; const f = 900 / d2 * k; const d = Math.sqrt(d2); dx /= d; dy /= d; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; } }

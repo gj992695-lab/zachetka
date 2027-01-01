@@ -18,6 +18,7 @@ import { esc, num, fmtNum, plural, HL, CALLOUTS, shrink, download, safeName } fr
 import { px } from './px.js';
 const FMT = (t, c) => `<span class="nb-fmt nb-fmt-${c}">${t}</span>`;
 
+const CH = '<svg class="nbi nb-chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
 const ICON = { b: '<b>Ж</b>', i: '<i>К</i>', u: '<u>Ч</u>', s: '<s>З</s>', code: '<span class="mono">&lt;/&gt;</span>', sp: '<span class="nb-spi">▒</span>', link: px('link'), q: px('quote') };
 const ACTIVE = { b: 'bold', i: 'italic', u: 'underline', s: 'strike', code: 'code', sp: 'spoiler', hl: 'highlight', link: 'link', q: 'blockquote', quote: 'blockquote', ul: 'bulletList', ol: 'orderedList', task: 'taskList', det: 'details', cb: 'codeBlock', tbl: 'table' };
 
@@ -27,18 +28,21 @@ export function mount(box, o = {}) {
   box.classList.add('nb-root');
   box.innerHTML = `
   <div class="nb-tools" role="toolbar" aria-label="Форматирование">
-    <span class="nb-dd"><button type="button" data-dd="ins" class="nb-insb" title="Вставить блок (или набери / в тексте)" aria-haspopup="true" aria-expanded="false">＋ Вставить</button><span class="nb-ddm nb-insm" data-ddm="ins" hidden></span></span>
+    <span class="nb-dd"><button type="button" data-dd="ins" class="nb-insb" title="Вставить блок (или набери / в тексте)" aria-haspopup="true" aria-expanded="false">${px('plus')}<span>Вставить</span></button><span class="nb-ddm nb-insm" data-ddm="ins" hidden></span></span>
     <span class="nb-sep"></span>
-    <button type="button" data-c="h1" title="Заголовок 1 (# пробел)">H1</button><button type="button" data-c="h2" title="Заголовок 2 (## пробел)">H2</button><button type="button" data-c="h3" class="nb-dsk" title="Заголовок 3">H3</button>
+    <span class="nb-dd nb-hdd"><button type="button" data-dd="hd" title="Обычный текст или заголовок" aria-haspopup="true" aria-expanded="false"><span data-hdl>Текст</span>${CH}</button><span class="nb-ddm nb-hdm" data-ddm="hd" hidden><button type="button" data-c="h0">Обычный текст</button><button type="button" data-c="h1" class="nb-hd1">Заголовок 1<kbd>#</kbd></button><button type="button" data-c="h2" class="nb-hd2">Заголовок 2<kbd>##</kbd></button><button type="button" data-c="h3" class="nb-hd3">Заголовок 3<kbd>###</kbd></button></span></span>
     <span class="nb-sep"></span>
-    <button type="button" data-c="ul" title="Список (- пробел)" aria-label="Список">${px('list')}</button><button type="button" data-c="ol" title="Нумерованный список (1. пробел)" aria-label="Нумерованный список">${px('olist')}</button><button type="button" data-c="task" title="Чек-лист ([ ] пробел)" aria-label="Чек-лист">${px('check')}</button><button type="button" data-c="quote" class="nb-dsk" title="Цитата (> пробел)" aria-label="Цитата">${px('quote')}</button>
-    <span class="nb-dd nb-dsk"><button type="button" data-dd="co" title="Плашка: определение, важно, пример, вопрос" aria-haspopup="true" aria-expanded="false">Плашка ▾</button><span class="nb-ddm" data-ddm="co" hidden>${Object.entries(CALLOUTS).map(([k, [ic, t]]) => `<button type="button" data-c="co:${k}"><span>${px(ic)}</span>${t}</button>`).join('')}</span></span>
+    <button type="button" data-c="b" title="Жирный (Ctrl+B)" aria-label="Жирный">${ICON.b}</button><button type="button" data-c="i" title="Курсив (Ctrl+I)" aria-label="Курсив">${ICON.i}</button><button type="button" data-c="hl:${HL[0][0]}" class="nb-hl1" title="Выделить маркером" aria-label="Выделить маркером"><mark style="background:${HL[0][0]}">А</mark></button><button type="button" data-c="link" title="Ссылка (Ctrl+K)" aria-label="Ссылка">${px('link')}</button>
+    <span class="nb-sep"></span>
+    <button type="button" data-c="ul" title="Список (- и пробел)" aria-label="Список">${px('list')}</button><button type="button" data-c="ol" title="Нумерованный список (1. и пробел)" aria-label="Нумерованный список">${px('olist')}</button><button type="button" data-c="task" title="Чек-лист ([ ] и пробел)" aria-label="Чек-лист">${px('check')}</button><button type="button" data-c="quote" class="nb-dsk" title="Цитата (> и пробел)" aria-label="Цитата">${px('quote')}</button>
+    <span class="nb-sep"></span>
+    <span class="nb-dd nb-dsk nb-codd"><button type="button" data-dd="co" title="Плашка: определение, важно, пример, вопрос" aria-haspopup="true" aria-expanded="false">${px('bulb')}<span>Плашка</span>${CH}</button><span class="nb-ddm" data-ddm="co" hidden>${Object.entries(CALLOUTS).map(([k, [ic, t]]) => `<button type="button" data-c="co:${k}"><span>${px(ic)}</span>${t}</button>`).join('')}</span></span>
     <span class="nb-sp-x"></span>
     <span class="nb-who" hidden></span>
-    <span class="nb-dd"><button type="button" data-dd="more" title="Скачать: PDF, Word, Markdown" aria-haspopup="true" aria-expanded="false">⤓ <span class="nb-dsk">Скачать</span></button><span class="nb-ddm nb-ddr" data-ddm="more" hidden>
+    <span class="nb-dd"><button type="button" data-dd="more" title="Скачать: PDF, Word, Markdown" aria-haspopup="true" aria-expanded="false">${px('down')}<span class="nb-dsk">Скачать</span></button><span class="nb-ddm nb-ddr" data-ddm="more" hidden>
       <button type="button" data-c="pdf">${FMT('PDF', 'pdf')}PDF</button><button type="button" data-c="docx">${FMT('DOC', 'doc')}Word (.docx)</button><button type="button" data-c="md">${FMT('MD', 'md')}Markdown (.md) — для Obsidian и ИИ</button><button type="button" data-c="mdcopy"><span>${px('dup')}</span>Скопировать как Markdown</button><button type="button" data-c="print"><span>${px('print')}</span>Печать</button>${o.importMd ? '<hr><button type="button" data-c="mdin"><span>⤒</span>Вставить из .md файла</button>' : ''}
     </span></span>
-    <button type="button" data-c="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить">↶</button><button type="button" data-c="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить">↷</button>
+    <button type="button" data-c="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить">${px('undo')}</button><button type="button" data-c="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить">${px('redo')}</button>
   </div>
   <div class="nb-ttools" role="toolbar" aria-label="Таблица" hidden>
     <span class="small">Таблица:</span><button type="button" data-c="row+">+ строка</button><button type="button" data-c="col+">+ столбец</button><button type="button" data-c="row-">− строка</button><button type="button" data-c="col-">− столбец</button><button type="button" data-c="sum">Σ Итог</button><button type="button" data-c="chart">${px('chart')} Диаграмма</button><button type="button" data-c="tbl-" class="nb-del">Удалить таблицу</button>
@@ -308,6 +312,7 @@ export function mount(box, o = {}) {
 
   // ---------- состояние кнопок ----------
   function sync() {
+    const hl = $('[data-hdl]'); if (hl) { const l = [1, 2, 3].find(x => ed.isActive('heading', { level: x })); hl.textContent = l ? 'Заголовок ' + l : 'Текст'; }
     const tt = $('.nb-ttools'); if (tt) tt.hidden = readOnly || !ed.isActive('table');
     box.querySelectorAll('button[data-c]').forEach(b => {
       const c = b.dataset.c; let on = false;

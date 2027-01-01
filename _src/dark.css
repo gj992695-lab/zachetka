@@ -20,3 +20,4 @@
 [data-dark] body.guest .hdr .btn-w{background:#B84E1A;color:#fff}
 /* выбранная кнопка в переключателях светлее дорожки, как и в светлой теме */
 [data-dark] :is(.sc2-mode a[aria-current],.sc2-vw button.on,.ct-sw [aria-current],.te-seg .te-b.on,.nb-seg [aria-pressed=true],.dls-v [aria-pressed=true],.cat-sg2 [aria-pressed=true],.gmt-w .on,.kc-m [aria-pressed=true]){background:#5C4A40;color:#fff}
+[data-dark] .nb-tools button mark{background:#FFE08A;color:#2A211C}
