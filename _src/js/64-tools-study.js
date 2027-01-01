@@ -13,7 +13,8 @@ function stAfter(p){{const a=$('#main .st .mo-tabs [aria-current]'),n=a&&a.paren
 /* ---------- «10 минут на сегодня»: пять карточек, пять вопросов, ближайшее ---------- */
 const TN={ex:[]};
 function tnSt(){const t=store.get('ten',null)||{},on=t.d===T0;return{on,s:on||t.d===addD(T0,-1)?t.s||0:0}}
-function tnHtml(){const st=tnSt(),A=sxAim(),up=A.filter(r=>r.n!=null),r=up[0],c=Math.min(5,srCount()),ex=exNow().length;
+function tnHtml(){return spCard()+tnHtml0()}
+function tnHtml0(){const st=tnSt(),A=sxAim(),up=A.filter(r=>r.n!=null),r=up[0],c=Math.min(5,srCount()),ex=exNow().length;
  const what=r?`${r.s.name}: ${sxKind(r.near.k)} ${sxIn(r.n)}${up.length>1?`, и ещё ${plural(up.length-1,'предмет','предмета','предметов')}`:''}.`:A.length?'Вопросы по твоим предметам. Отметь даты экзаменов, и начнём с ближайшего.':'';
  const P=[has('trainer')&&A.some(r=>sxQ(r.s))||srLive().length>3?'5 вопросов':'',c?plural(c,'карточка','карточки','карточек'):'',ex?plural(ex,'тема из плана','темы из плана','тем из плана'):''].filter(Boolean).join(', ');
  return `<section class="card dq ${st.on?'ok':''}">${spr(st.on?'lat_heart':'lat_read','')}<div><h2>${st.on?'Сегодня сделано':'10 минут на сегодня'}</h2><p>${st.on?st.s>1?`${plural(st.s,'день','дня','дней')} подряд. Завтра продолжим.`:'Первый день есть. Завтра продолжим.':`${what?esc(what)+' ':''}${P||'Отметь, что сдаёшь, или собери свои карточки'}${st.s?`. Уже ${plural(st.s,'день','дня','дней')} подряд`:''}.`}</p><button type="button" class="link sx-why" data-sxwhy>${up.length?'Из чего собрано':'Отметить экзамены и зачёты'}</button></div><button type="button" class="btn ${st.on?'btn-oo':'btn-o'}" data-tngo>${st.on?'Ещё круг':'Начать'}</button></section>`}

@@ -35,7 +35,7 @@ const API_READY=(async()=>{await BOOT;const down=Date.now()-apiDownAt()<60000,tm
  else try{const c=new AbortController(),tt=setTimeout(()=>{timedOut=true;c.abort()},tmo);const r=await fetch(API+'/api/health',{signal:c.signal});clearTimeout(tt);API_ON=r.ok;try{window.API_H=await r.json()}catch{}}catch{API_ON=false}
  try{API_ON?(sessionStorage.removeItem('apiDown'),sessionStorage.removeItem('apiLate')):timedOut?0:sessionStorage.setItem('apiDown',Date.now())}catch{}
  if(!API_ON)return false;
- {const sp=new URLSearchParams(location.search),qk=sp.get('k');if(qk){sp.delete('k');const pth=location.pathname,go=/account/.test(pth)?'/account':'/';history.replaceState(null,'',pth+(sp.toString()?'?'+sp:''));LOC.cur=location.pathname+location.search;
+ {const sp=new URLSearchParams(location.search),qk=sp.get('k');if(qk&&qk.length>8){sp.delete('k');const pth=location.pathname,go=/account/.test(pth)?'/account':'/';history.replaceState(null,'',pth+(sp.toString()?'?'+sp:''));LOC.cur=location.pathname+location.search;
   if(/^[0-9a-f]{20,64}$/.test(qk)){try{const r=await api('/api/magic',{k:qk});apiApply(r.token,r.user,go);return API_ON}catch(e){if(!apiTok())setTimeout(()=>toast(e.message||'Ссылка для входа не сработала'),500)}}}}
  if(!apiTok()&&ckGet())store.set('apiTok',ckGet());
  /* старый токен из браузера → переводим в HttpOnly-cookie и стираем отовсюду */
