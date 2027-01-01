@@ -44,3 +44,8 @@
 @supports(grid-template-rows:subgrid){#frows .tdeck,#frows.tdeck{row-gap:7px}#frows .tc.real{grid-row:span 5;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);margin-bottom:12px}#frows .tc.real .tc-in{grid-row:1/-1;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
 #frows .tc.real.adm .tc-in,#frows .tc.real.tagged .tc-in,#frows .tc.real.resp .tc-in{padding-top:9px}#frows .tc.real.adm .tc-top,#frows .tc.real.tagged .tc-top,#frows .tc.real.resp .tc-top{padding-top:20px}#frows .tc-art{align-self:start}}
 @media(max-width:760px){#frows .tc.real{margin-bottom:3px}}
+
+/* «Преподаватели»: группы по званию и золотая карточка уважаемого */
+.tc-gr{grid-column:1/-1;margin:14px 0 2px;font-size:24px;line-height:1.2}.tc-gr:first-child{margin-top:0}@media(max-width:760px){.tc-gr{font-size:20px;margin:10px 0 0}}
+.tc-rs{display:flex;align-items:flex-start;gap:12px;margin:14px 0 6px;padding:14px 16px;border:1.5px solid #E3C77A;border-radius:14px;background:#FBF5E6;cursor:pointer}.tc-rs[hidden]{display:none}.tc-rs input{width:22px;height:22px;margin:1px 0 0;accent-color:#9C7020;flex:none}.tc-rs span{display:grid;gap:2px;font-size:16px;line-height:1.35}.tc-rs b{font-weight:600;font-size:17px}
+.tc-rb[aria-pressed=true]{background:linear-gradient(180deg,#F1D78C 0%,#D9B04F 60%,#C99A3A 100%)!important;border-color:#F1D78C!important;color:#3E2A06!important}

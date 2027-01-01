@@ -79,6 +79,20 @@ const TADM='Администрация';
 const isTadm=x=>String(x||'').trim().toLowerCase()===TADM.toLowerCase();
 const pgAdm=p=>!!p&&(p.dept==='a'||isTadm(p.tag));
 const tAdm=id=>pgAdm(WCAT.pages['teacher:'+id]);
+/* «Уважаемый преподаватель»: золотая карточка. Ставит админ на странице человека, хранится на сервере. Плашка «Уважаемый» тоже даёт золото */
+const TRESP='Уважаемый';
+const isTresp=x=>/^уважаем/i.test(String(x||'').trim());
+const pgResp=p=>!!p&&!pgAdm(p)&&(!!p.resp||isTresp(p.tag));
+/* Порядок на странице «Преподаватели»: по месту в школе, берём из должности. [группа, место внутри группы] */
+const TRANK=[TADM,'Руководство кафедр','Профессора','Доценты','Старшие преподаватели','Преподаватели','Ассистенты','Эксперты и практики'];
+const tRank=t=>{const r=String(t.role||'').toLowerCase(),zam=/заместител|(^|[ ,])зам\.?[ ]/.test(r);
+ if(tAdm(t.id))return[0,/декан/.test(r)?zam?1:0:2];
+ if(/декан/.test(r))return[1,zam?1:0];
+ if(/кафедр/.test(r)&&/заведующ|(^|[ ,])зав\.?[ ]/.test(r))return[1,zam?3:2];
+ if(/профессор/.test(r))return[2,0];if(/доцент/.test(r))return[3,0];if(/старш\S* преподавател/.test(r))return[4,0];
+ if(/ассистент/.test(r))return[6,0];if(/преподавател/.test(r))return[5,0];return[7,0]};
+const tSort=a=>{const own={m:0,e:0,l:0,u:1},K=new Map(a.map(t=>{const r=String(t.role||'').toLowerCase();return[t,[...tRank(t),own[t.dept]??2,/(^|[ ,])д\.\S*н\./.test(r)?0:/(^|[ ,])к\. ?\S/.test(r)?1:2]]}));
+ return a.sort((x,y)=>{const p=K.get(x),q=K.get(y);for(let i=0;i<4;i++)if(p[i]!==q[i])return p[i]-q[i];return x.name.localeCompare(y.name,'ru')})};
 /* Убрано с сайта: страница цела, отзывы и история на месте, но в списках, поиске и расчётах её нет. Админ может вернуть */
 const tGone=id=>!!(WCAT.pages['teacher:'+id]||{}).gone;
 /* Пустые предметы, которые убрали с сайта, а их страницы на сервере остались: в каталог их не возвращаем */
