@@ -1,7 +1,7 @@
 /* latisha.ru: кэш для быстрой загрузки. Исходник — _src/sw.js, версию и списки файлов подставляет сборка.
    Файлы с хэшем в имени не меняются, их берём из памяти сразу; после обновления сайта качаются только изменившиеся.
    Страница: военка открывается из памяти сразу; остальные — из сети, а если она молчит 0,9 с, то из памяти. */
-const V='acdedb',ST='lt-static',PG='lt-pages',FULL=["/app1.3b69da.js","/app2.a7cb6c.js","/app3.5806be.js","/app1.80775a.css","/app2.a24d74.css","/app3.0f80e3.css","/app5.8de449.js","/app6.103392.js","/app7.85a6e2.js"],LITE=["/vl.4f13c4.js","/vl.506fe9.css","/fonts/jost.55a001.woff2"],SHELL='/404.html';
+const V='5beb96',ST='lt-static',PG='lt-pages',FULL=["/app1.3b69da.js","/app2.a7cb6c.js","/app3.5806be.js","/app1.80775a.css","/app2.a24d74.css","/app3.d60ac3.css","/app5.8de449.js","/app6.103392.js","/app7.258c9f.js"],LITE=["/vl.4f13c4.js","/vl.506fe9.css","/fonts/jost.55a001.woff2"],SHELL='/404.html';
 const slow=()=>{const c=navigator.connection||{};return !!(c.saveData||/2g|3g/.test(c.effectiveType||''))};
 const put=async(c,u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(u);await c.put(u,r)};
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(ST);for(const u of slow()?LITE:[...LITE,...FULL])if(!await c.match(u))await put(c,u);
