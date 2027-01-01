@@ -5,3 +5,5 @@
 .rg-q{text-align:center;font-size:19px;font-weight:600;text-wrap:balance}.rg-n{text-align:center}.rg-qr{display:flex;align-items:center;justify-content:center;gap:16px}.rg-qr svg{width:112px;height:112px;flex:none;margin:0}
 .rg-dz{display:grid;justify-items:center;align-content:center;gap:4px;min-height:148px;padding:18px;text-align:center;border:2px dashed #D9B9A2;border-radius:16px;background:#FFF9F5;cursor:pointer}.rg-dz:hover,.rg-dz:focus-within{border-color:var(--orange-btn);background:#FFF3EA}.rg-dz b{font-size:18px}.rg-dz small{color:var(--ink-2)}.rg-dz.up{pointer-events:none;opacity:.8}
 @media(max-width:699px){.rg-sp li{font-size:12.5px}.rg-sp{gap:2px}.rg-c{padding:20px 16px}.rg-qr{display:none}}
+.rg-sp.s3{grid-template-columns:repeat(3,1fr)}
+.ap.ap-0{grid-template-columns:minmax(0,1fr)}

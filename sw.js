@@ -1,14 +1,14 @@
 /* latisha.ru: кэш для быстрой загрузки. Исходник — _src/sw.js, версию и списки файлов подставляет сборка.
    Файлы с хэшем в имени не меняются, их берём из памяти сразу; после обновления сайта качаются только изменившиеся.
    Страница: военка открывается из памяти сразу; остальные — из сети, а если она молчит 0,9 с, то из памяти. */
-const V='5beb96',ST='lt-static',PG='lt-pages',FULL=["/app1.3b69da.js","/app2.a7cb6c.js","/app3.5806be.js","/app1.80775a.css","/app2.a24d74.css","/app3.d60ac3.css","/app5.8de449.js","/app6.103392.js","/app7.258c9f.js"],LITE=["/vl.4f13c4.js","/vl.506fe9.css","/fonts/jost.55a001.woff2"],SHELL='/404.html';
+const V='9b638c',ST='lt-static',PG='lt-pages',FULL=["/app1.e474eb.js","/app2.e9e76d.js","/app3.d8cab8.js","/app1.80775a.css","/app2.a24d74.css","/app3.c166dc.css","/app5.4e607e.js","/app6.103392.js","/app7.b37487.js"],LITE=["/vl.4f13c4.js","/vl.506fe9.css","/fonts/jost.55a001.woff2"],SHELL='/404.html';
 const slow=()=>{const c=navigator.connection||{};return !!(c.saveData||/2g|3g/.test(c.effectiveType||''))};
 const put=async(c,u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(u);await c.put(u,r)};
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(ST);for(const u of slow()?LITE:[...LITE,...FULL])if(!await c.match(u))await put(c,u);
  await put(await caches.open(PG),SHELL,{cache:'reload'});await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==ST&&k!==PG&&k!=='lt-off')await caches.delete(k);
  const p=await caches.open(PG);for(const r of await p.keys())if(new URL(r.url).pathname!==SHELL)await p.delete(r);
- const c=await caches.open(ST);for(const r of await c.keys()){const u=new URL(r.url).pathname;if(/^\/(app\d?|vl|dark)\.[0-9a-f]+\.(js|css)$/.test(u)&&!FULL.includes(u)&&!LITE.includes(u)&&u!=='/dark.054c47.css'||/^\/fonts\/jost-\d/.test(u))await c.delete(r)}
+ const c=await caches.open(ST);for(const r of await c.keys()){const u=new URL(r.url).pathname;if(/^\/(app\d?|vl|dark)\.[0-9a-f]+\.(js|css)$/.test(u)&&!FULL.includes(u)&&!LITE.includes(u)&&u!=='/dark.e9828a.css'||/^\/fonts\/jost-\d/.test(u))await c.delete(r)}
  await self.clients.claim()})())});
 const HASHED=/^\/((app\d?|vl|games|dark)\.[0-9a-f]+\.(js|css)|img\/.+\.[0-9a-f]{6}\.\w+|img\/(vuc|ooe|bzd)\/.+|fonts\/.+|data\/.+\.[0-9a-f]{6}\.json|media\/.+\.webp)$/;
 const VUC=/^\/(vuc\/?$|(subject|note)\/vuc-)/;
