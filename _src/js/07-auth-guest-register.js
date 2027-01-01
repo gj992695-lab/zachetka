@@ -37,9 +37,9 @@ function tierCard(){const lv=S.admin?D.tiers[2].level:S.tier||0,T3=D.tiers;
  const box=(sp,kick,title,body,href,more,cls='')=>`<a class="card tcard ${cls}" href="${href}"><span class="tc-row"><span><span class="w">${kick}</span><h3>${title}</h3></span>${spr(sp,SN,'tc-ste')}</span>${body}<span class="more">${more}</span></a>`;
  const list=t=>`<ul class="tc-l">${t.items.slice(1).map(x=>`<li>${x}</li>`).join('')}</ul>`;
  if(lv>=T3[2].level)return box('ste_t3','Твоя подписка','Самая жирная','<p>Спасибо за такую покупку! У тебя открыто всё, что есть на сайте, а Степан счастлив как никогда.</p>','/pricing','Мой тариф','top');
- if(lv>=T3[1].level)return box('ste_t2',`Ещё ${rub(T3[2].level-T3[1].level)} в месяц`,`«${T3[2].name}» за ${rub(T3[2].level)}`,`<p>Степан уже заинтересовался. Откроется:</p>${list(T3[2])}`,`/checkout?plan=${T3[2].id}`,'Перейти на «'+T3[2].name+'»');
- if(lv>=T3[0].level)return box('ste_t1',`Ещё ${rub(T3[1].level-T3[0].level)} в месяц`,`Подписка за ${rub(T3[1].level)}`,`<p>Степан оглянулся. С подпиской «${T3[1].name}» откроется:</p>${list(T3[1])}`,`/checkout?plan=${T3[1].id}`,'Оформить подписку');
- return box('ste_t0','Сколько стоит',`От ${rub(MINP)} ${D.period}`,`<p>Степан пока отвернулся. Подключи тариф, и он обернётся: откроются ${T3[0].items.map(x=>x.toLowerCase()).join(' и ')}.</p>`,'/pricing','Выбрать тариф');}
+ if(lv>=T3[1].level)return box('ste_t2',prc(`Ещё ${rub(T3[2].level-T3[1].level)} в месяц`,'Следующий тариф'),`«${T3[2].name}»${prc(` за ${rub(T3[2].level)}`)}`,`<p>Степан уже заинтересовался. Откроется:</p>${list(T3[2])}`,`/checkout?plan=${T3[2].id}`,'Перейти на «'+T3[2].name+'»');
+ if(lv>=T3[0].level)return box('ste_t1',prc(`Ещё ${rub(T3[1].level-T3[0].level)} в месяц`,'Следующий тариф'),prc(`Подписка за ${rub(T3[1].level)}`,`«${T3[1].name}»`),`<p>Степан оглянулся. С подпиской «${T3[1].name}» откроется:</p>${list(T3[1])}`,`/checkout?plan=${T3[1].id}`,'Оформить подписку');
+ return box('ste_t0',prc('Сколько стоит','Что откроет тариф'),prc(`От ${rub(MINP)} ${D.period}`,'Тарифы'),`<p>Степан пока отвернулся. Подключи тариф, и он обернётся: откроются конспекты, преподаватели и свой проект.</p>`,'/pricing','Выбрать тариф');}
 topAccess();
 const _RHome=R.home;R.home=(...a)=>{const v=_RHome(...a);if(!S.auth&&v)v.title='latisha.ru: конспекты, контрольные и проекты для студентов ВШБ МГУ';return v};
 

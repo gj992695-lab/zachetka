@@ -57,7 +57,7 @@ function hmProj(){const L=myProj().filter(x=>!x.done);if(!L.length)return HM.st.
 
 /* ---------- блок тарифа: что открыто и чем пользоваться сейчас ---------- */
 const hmRows=(L,k,tab,w)=>L.length?L.map(s=>`<a class="hm-w" href="/subject/${s.id}?tab=${tab}"><span>${hmNm(s)}</span><b>${plural(hmPg(s)[k],...w)}</b></a>`).join(''):'<p class="muted">Материалы появятся, как только их добавят.</p>';
-function hmTier(){const pl=hmPlan(),T=D.tiers,sb=S.sub,all=k=>SUBJECTS.reduce((a,s)=>a+(hmPg(s)[k]||0),0),up=(t,h,p)=>`<a class="card pad hm-up" href="/pricing">${spr('ste_rich','')}<b>${h}</b><p>${p}</p><span class="more">${esc(t.name)}, ${rub(t.level)} в месяц</span></a>`;
+function hmTier(){const pl=hmPlan(),T=D.tiers,sb=S.sub,all=k=>SUBJECTS.reduce((a,s)=>a+(hmPg(s)[k]||0),0),up=(t,h,p)=>`<a class="card pad hm-up" href="/pricing">${spr('ste_rich','')}<b>${h}</b><p>${p}</p><span class="more">${prc(`${esc(t.name)}, ${rub(t.level)} в месяц`,`Тариф «${esc(t.name)}»`)}</span></a>`;
  if(pl==='free')return HM.st.tar;
  const tests=hmBox('Контрольные прошлых лет','',hmRows(hmTop('mats'),'mats','mat',['работа','работы','работ'])),tr=hmBox('Тренажёры',srCount()?['/account?tab=study',`Повторить: ${srCount()}`]:'',hmRows(hmTop('q'),'q','tr',['задание','задания','заданий']));let b;
  if(pl==='base'){const f=myNow().filter(s=>(hmPg(s).topics||[]).length).slice(0,4),R=f.length?f:SUBJECTS.filter(s=>(hmPg(s).topics||[]).length).sort((a,b)=>hmPg(b).topics.length-hmPg(a).topics.length).slice(0,4);
@@ -69,7 +69,7 @@ function hmTier(){const pl=hmPlan(),T=D.tiers,sb=S.sub,all=k=>SUBJECTS.reduce((a
 /* коты в герое говорят по делу */
 function hmSay(){const pl=hmPlan(),now=schedNowMin(),n=scItems(T0).find(x=>tMin(x.time)>now),d=dayDls()[0],sb=S.sub,cut=(t,k)=>t.length>k?t.slice(0,k-1).trim()+'…':t,u=sb&&sb.until?` до ${subD(sb.until).replace(/ \d{4}$/,'')}`:'';
  return[n?`В ${n.time} ${cut(n.title,34)}`:d&&dDiff(T0,d.d)<=3?`${dlWhen(d.d).replace(/^./,c=>c.toUpperCase())} сдавать: ${cut(dlT(d),40)}`:'Помогу со всем, кроме денег',
-  pl==='free'?`Деньги ко мне: тарифы от ${rub(MINP)}`:pl==='adm'?'Казна под присмотром. Правки сами себя не примут':pl==='base'?`«Базовый»${u}. Конспекты твои`:pl==='sess'?`«Сессия»${u}. Билеты открыты`:`«Максимум»${u}. Казна довольна`]}
+  pl==='free'?prc(`Деньги ко мне: тарифы от ${rub(MINP)}`,'За тарифы отвечаю я'):pl==='adm'?'Казна под присмотром. Правки сами себя не примут':pl==='base'?`«Базовый»${u}. Конспекты твои`:pl==='sess'?`«Сессия»${u}. Билеты открыты`:`«Максимум»${u}. Казна довольна`]}
 /* староста без опубликованного расписания: группа не видит пар */
 function hmStar(){const g=myGrp();if(!S.star||!g||String(S.star).toUpperCase()!==g.id||!GS[g.id]||(GS[g.id].items||[]).length)return'';return `<section class="card hm-sr"><div><b>Группа ${esc(g.id)} не видит расписания</b><small>${S.sched.length?`У тебя уже внесено: ${plural(S.sched.length,'пара','пары','пар')}. Их можно взять за основу.`:'Заполни его один раз, и пары появятся у всех.'}</small></div><a class="btn btn-o btn-sm" href="/account?tab=sched&ed=${esc(g.id)}">Заполнить</a></section>`}
 const hmTopH=()=>`${hmStar()}<div class="aud">${hmCards().join('')}</div>${tnHtml()}${hmSetup()}${HM.st.tip}${hmDay()}${hmSubj()}${hmProj()}${hmTier()}`;
