@@ -10,7 +10,7 @@ function askDlg(msg,o={}){return new Promise(done=>{const t=String(msg),q=t.inde
  addEventListener('keydown',kd,true);['pointerdown','mousedown','click'].forEach(t=>ov.addEventListener(t,e=>{e.stopPropagation();if(t==='click'&&(e.target===ov||e.target.closest('[data-no]')))end(null)}));ov.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();end(i?i.value:true)})})}
 const ask=async m=>!!(await askDlg(m));
 function askReplay(msg,o){const ev=window.event,t=ev&&ev.target;if(ASK_R&&ASK_R.m===msg){const v=ASK_R.v;ASK_R=null;return v}
- if(!ev||!t)return null;askDlg(msg,o).then(v=>{if(v===null||!t.isConnected)return;ASK_R={m:msg,v};let e;try{e=new ev.constructor(ev.type,ev)}catch{e=new MouseEvent(ev.type,{bubbles:true,cancelable:true})}t.dispatchEvent(e);setTimeout(()=>{ASK_R=null},0)});return null}
+ if(!ev||!t)return null;askDlg(msg,o).then(v=>{if(v===null)return;/* меню или список, откуда нажали, мог уже закрыться: на миг возвращаем кнопку на страницу, иначе ответ потеряется */let box=null;if(!t.isConnected){let top=t;while(top.parentNode)top=top.parentNode;box=document.createElement('div');box.hidden=true;box.append(top);document.body.append(box)}ASK_R={m:msg,v};let e;try{e=new ev.constructor(ev.type,ev)}catch{e=new MouseEvent(ev.type,{bubbles:true,cancelable:true})}t.dispatchEvent(e);if(box)box.remove();setTimeout(()=>{ASK_R=null},0)});return null}
 function yes(m){return askReplay(m)===true}
 function askIn(m,d){return askReplay(m,{input:d||''})}
 window.latPrompt=askIn;

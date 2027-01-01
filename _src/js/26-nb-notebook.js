@@ -181,7 +181,7 @@ async function nbMount(n){const box=$('#nbBox');if(!box)return;nbUnmount();
  if(typeof n.doc==='string'&&!n.sid){/* старый формат (HTML) переводим в документ редактора */}
  const shared=!!n.sid&&nbDocsOn();
  if(n.sid&&!nbDocsOn())nbSt('Общая заметка: сервер не отвечает, показываем сохранённую копию','warn');
- let conn=null;if(shared){conn=nbConnect(n.sid,'',{error:(e,code)=>{if(code===404||code===403){toast(e);}},meta:m=>{if(m&&m.title&&m.title!==n.title){}},role:r=>{if(NB.api&&NB.api.setReadOnly)NB.api.setReadOnly(r==='view');if(NB.mm)NB.mm.setReadOnly(r==='view')}});NB.prov=conn.prov;NB.ydoc=conn.ydoc}
+ let conn=null;if(shared){conn=nbConnect(n.sid,'',{error:(e,code)=>{if(code===404)nbDead(n);else if(code===403)toast(e)},meta:m=>{if(m&&m.title&&m.title!==n.title){}},role:r=>{if(NB.api&&NB.api.setReadOnly)NB.api.setReadOnly(r==='view');if(NB.mm)NB.mm.setReadOnly(r==='view')}});NB.prov=conn.prov;NB.ydoc=conn.ydoc}
  const saveLocal=()=>{clearTimeout(NB.t);NB.le=Date.now();NB.t=setTimeout(()=>{NB.t=0;nbSave();if(!shared)nbSt('✓ Сохранено')},500);if(!shared)nbSt('Сохраняем…')};
  const pushMeta=()=>{if(!shared)return;clearTimeout(NB.metaT);NB.metaT=setTimeout(()=>{api('/api/docs/'+n.sid+'/meta',{title:n.title||'',txt:(n.txt||'').slice(0,400),links:nbLinksOf(n),tags:nbTagsOf(n)}).catch(()=>{})},2500)};
  if(nbKind(n)==='canvas'){
@@ -306,12 +306,21 @@ async function wsDocsLoad(){if(WS.demo||!WS.p)return;if(!nbDocsOn()){const l=$('
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-wsdocnew]');if(!b||!WS.p)return;e.preventDefault();if(!nbDocsOn()){toast('Сервер сайта сейчас не отвечает');return}b.disabled=true;
  try{const tpl=b.dataset.tpl||'';const r=await api('/api/docs',{title:tpl==='kanban'?'Доска идей':'',kind:b.dataset.wsdocnew,pid:WS.p.id});if(tpl)try{sessionStorage.setItem('latisha_cvtpl_'+r.doc.id,tpl)}catch{}WS.docs=null;LOC.hash='/doc/'+r.doc.id}catch(x){toast(x.message);b.disabled=false}});
 
+/* удаление заметки: один вопрос и, если документ общий, сервер. Подтверждение ждём здесь же: меню, из которого нажали, к этому моменту уже закрыто.
+   Общий документ, которого на сервере уже нет (404), удалению из блокнота не мешает */
+async function nbRemove(n){const sh=n.sid&&nbDocsOn(),own=nbOwns(n),nm=nbName(n);
+ if(!await ask(sh&&own?`Удалить «${nm}» для всех? Заметка общая: по ссылке она больше не откроется.`:sh?`Убрать «${nm}» из блокнота? У автора заметка останется.`:`Удалить «${nm}»?`))return;
+ if(sh)try{await api('/api/docs/'+n.sid+(own?'/delete':'/leave'),{})}catch(x){if(x.code!==404&&x.status!==404&&!/удал[её]н|не найден/i.test(x.message)){toast(x.message);return}}
+ if(NB.cur===n.id)nbUnmount();clearTimeout(NB.t);NB.t=0;NB.list=NB.list.filter(x=>x.id!==n.id);NB.shared=(NB.shared||[]).filter(d=>d.id!==n.sid);nbSave();if(!NB.list.length)nbNew();toast(sh&&!own?'Заметка убрана из блокнота':'Заметка удалена');
+ if(NB.cur!==n.id){nbTreeRedraw();if(isMob()&&!NB.view)rerender();return}LOC.hash=isMob()?'/account?tab=nb':'/account?tab=nb&n='+NB.list[0].id}
+/* общий документ удалён на сервере. Сначала забираем свои правки с других устройств (может, заметку удалили там), иначе оставляем её обычной личной */
+async function nbDead(n){await new Promise(r=>setTimeout(r,2500));try{await wPollPersonal()}catch{}const m=NB.list.find(x=>x.id===n.id&&x.sid===n.sid);if(!m){if(NB.cur===n.id)LOC.hash='/account?tab=nb';return}
+ delete m.sid;delete m.so;delete m.shareInit;if(nbBlank(m)&&NB.list.length>1){NB.list=NB.list.filter(x=>x!==m);nbSave();if(NB.cur===m.id)LOC.hash='/account?tab=nb&n='+NB.list[0].id;else nbTreeRedraw();return}
+ nbSave();toast('Общий документ удалён. Копия осталась у тебя как личная заметка');if(NB.cur===m.id)rerender();else nbTreeRedraw()}
 document.addEventListener('click',e=>{let b;
  if(b=e.target.closest('[data-nbnew]')){e.preventDefault();if(!nbOpen())return;const n=nbFresh(b.dataset.nbnew||'');LOC.hash='/account?tab=nb&n='+n.id;return}
  if(b=e.target.closest('[data-nbgo]')){NB.api&&NB.api.focusPos(+b.dataset.nbgo);return}
- if(b=e.target.closest('[data-nbdel]')){const n=NB.list.find(x=>x.id===b.dataset.nbdel);if(!n)return;if(!b.dataset.arm){b.dataset.arm=1;b.lastChild.textContent=n.sid&&nbOwns(n)?'Удалить для всех?':'Точно удалить?';return}
-  if(n.sid&&nbDocsOn()){if(nbOwns(n)){if(!yes('Это общая заметка. Удалить её для всех, кому ты давал ссылку?'))return;api('/api/docs/'+n.sid+'/delete',{}).catch(x=>toast(x.message))}else api('/api/docs/'+n.sid+'/leave',{}).catch(()=>{})}
-  NB.list=NB.list.filter(x=>x.id!==n.id);nbSave();if(!NB.list.length)nbNew();if(isMob()&&NB.cur!==n.id){nbTreeRedraw();toast('Заметка удалена');return}LOC.hash=isMob()?'/account?tab=nb':'/account?tab=nb&n='+NB.list[0].id;return}
+ if(b=e.target.closest('[data-nbdel]')){const n=NB.list.find(x=>x.id===b.dataset.nbdel);if(n)nbRemove(n);return}
  if(b=e.target.closest('[data-nbtake]')){e.preventDefault();nbTake(b)}});
 document.addEventListener('change',async e=>{if(e.target.id!=='nbF')return;const n=NB.list.find(x=>x.id===NB.cur);if(!n)return;if(e.target.value==='__new'){const d=await nbDirNew();if(!d){e.target.value=n.f||'';return}n.f=d.id;nbSave();rerender();toast('Папка «'+d.name+'» создана, заметка в ней');return}n.f=e.target.value;nbSave();$$('#nbQ').forEach(i=>{const k=i.closest('.ow-kids, .nb-mk');if(k)k.innerHTML=nbTreeKids()});toast('Заметка перенесена: '+nbFName(n.f))});
 document.addEventListener('input',e=>{if(e.target.id!=='nbQ')return;NB.q=e.target.value;const pos=e.target.selectionStart;$$('#nbQ').forEach(i=>{const k=i.closest('.ow-kids, .nb-mk');if(k){k.innerHTML=nbTreeKids()}});const ni=$$('#nbQ').find(i=>i.closest('.ow-l'))||$('#nbQ');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos)}catch{}}});
@@ -349,7 +358,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NBS)nbsClose()});
 /* свои папки блокнота */
 async function nbDirNew(par=''){const name=((await askDlg(par?'Название папки внутри «'+nbFName(par)+'»':'Название папки',{input:''}))||'').trim().slice(0,40);if(!name)return null;const d={id:'d-'+wUid(),name};if(par&&nbDir(par))d.p=par;NB.dirs.push(d);nbDirSave();return d}
 /* вид списка и действия с заметкой из списка: правая кнопка или удержание */
-function nbRowMenu(a,x,y){const n=NB.list.find(z=>z.id===a.dataset.nid);if(!n)return;const pin=nbPins().includes(n.id);ctxMenu(`<button type="button" data-a="pin">${msI('pin')}${pin?'Открепить':'Закрепить наверху'}</button><button type="button" data-nbmv="n:${n.id}">${pxi('nb_folder')}В папку…</button>${nbDocsOn()&&!isMob()?`<button type="button" data-nbshare="${n.id}">${pxi('nb_people')}${n.sid?'Доступ':'Поделиться'}</button>`:''}<button type="button" class="bad" data-nbdel="${n.id}">${pxi('nb_trash')}${n.sid&&!nbOwns(n)?'Убрать из блокнота':'Удалить'}</button>`,x,y,(b,shut)=>{if(b.dataset.a==='pin'){store.set('nbpin',pin?nbPins().filter(z=>z!==n.id):[n.id,...nbPins()].slice(0,20));nbTreeRedraw();return}if(b.dataset.nbdel){setTimeout(()=>{if(!NB.list.includes(n))shut()},60);return true}},`<div class="mg-if sm"><b>${esc(nbName(n))}</b></div>`)}
+function nbRowMenu(a,x,y){const n=NB.list.find(z=>z.id===a.dataset.nid);if(!n)return;const pin=nbPins().includes(n.id);ctxMenu(`<button type="button" data-a="pin">${msI('pin')}${pin?'Открепить':'Закрепить наверху'}</button><button type="button" data-nbmv="n:${n.id}">${pxi('nb_folder')}В папку…</button>${nbDocsOn()&&!isMob()?`<button type="button" data-nbshare="${n.id}">${pxi('nb_people')}${n.sid?'Доступ':'Поделиться'}</button>`:''}<button type="button" class="bad" data-nbdel="${n.id}">${pxi('nb_trash')}${n.sid&&!nbOwns(n)?'Убрать из блокнота':'Удалить'}</button>`,x,y,(b,shut)=>{if(b.dataset.a==='pin'){store.set('nbpin',pin?nbPins().filter(z=>z!==n.id):[n.id,...nbPins()].slice(0,20));nbTreeRedraw();return}},`<div class="mg-if sm"><b>${esc(nbName(n))}</b></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nbvw]');if(b){store.set('nbView',b.dataset.nbvw);nbTreeRedraw()}});
 const nbHold=()=>holdMenu(document.body,'.nb-tree a[data-nid]',nbRowMenu);
 const nbTreeRedraw=()=>$$('#nbQ').forEach(i=>{const k=i.closest('.ow-kids, .nb-mk');if(k)k.innerHTML=nbTreeKids()});
