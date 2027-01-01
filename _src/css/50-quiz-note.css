@@ -13,3 +13,4 @@
 .qn-f[hidden]{display:none}.qn-b .wtx .qn-u:not(.qn-s){border-radius:0}.ts-pg.qn .ts-rq,.ts-pg.qn .ts-r{scroll-margin:140px 0 110px}
 @media(max-width:999px){.qn-a{display:flex}.qn-a button{flex:1 1 auto;padding:4px 9px}.qn-c .q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 @media(max-width:999px){body:has(#qnP) #toast{bottom:calc(220px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100% - 32px)}}
+@media(min-width:1000px) and (max-width:1080px){.qn-p{height:calc(100vh - 170px)}}
