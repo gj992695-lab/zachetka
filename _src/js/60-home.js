@@ -8,7 +8,7 @@ const hmMl=()=>mlOn()?store.get('mlLink',null):null;
 const hmPg=s=>WCAT.pages['subject:'+s.id]||{};
 const hmNm=s=>esc(s.wTitle||s.name);
 /* следующая тема там, где уже начато */
-const hmNext=()=>myNow().filter(s=>!s.vuc).map(s=>{const T=hmPg(s).topics||[],o=S.read[s.id],r=o&&!Array.isArray(o)?Object.keys(o).length:0;return{s,T,r}}).filter(x=>x.r<x.T.length).sort((a,b)=>(b.r>0)-(a.r>0)||b.r/b.T.length-a.r/a.T.length)[0];
+const hmNext=()=>myNow().filter(s=>!s.vuc).map(s=>{const T=hmPg(s).topics||[],o=S.read[s.id],r=o&&!Array.isArray(o)?Math.min(T.length,Object.keys(o).length):0,w=WPG['subject:'+s.id],L=w&&w.data&&w.data.topics||[],u=r&&L.length===T.length?L.findIndex(t=>!o[t.id]):-1;return{s,T,r,i:u<0?r:u}}).filter(x=>x.r<x.T.length).sort((a,b)=>(b.r>0)-(a.r>0)||b.r/b.T.length-a.r/a.T.length)[0];
 const hmCard=(h,w,t,p,m)=>`<a class="card" href="${esc(h)}"><span class="w">${w}</span><h3>${t}</h3><p>${p}</p><span class="more">${m}</span></a>`;
 const hmNotes=()=>NB.list.filter(n=>n.title||n.kind==='canvas').sort((a,b)=>(b.at||0)-(a.at||0));
 const hmNoteN=n=>esc(n.title||'Холст без названия');
@@ -22,7 +22,7 @@ function hmCards(){const G=HM.st.aud,pl=hmPlan(),dl=dayDls(),nx=hmNext(),pj=myPr
  if(pl==='adm'){const n=HM.cnt?HM.cnt.apps+HM.cnt.props+HM.cnt.mod:0;own=hmCard(HM.cnt&&!HM.cnt.props&&HM.cnt.apps?'/admin?tab=apps':HM.cnt&&!HM.cnt.props&&HM.cnt.mod?'/account?tab=study&v=sets':'/admin','Модерация',!HM.cnt?'Правки и заявки':n?`Ждут решения: ${n}`:'Всё разобрано',HM.cnt&&n?[HM.cnt.props?`Правок: ${HM.cnt.props}`:'',HM.cnt.apps?`заявок: ${HM.cnt.apps}`:'',HM.cnt.mod?`наборов и ответов: ${HM.cnt.mod}`:''].filter(Boolean).join(', ')+'.':'Новых правок и заявок на вход нет.','Открыть')}
  else if(pl==='max'){const n=hmNotes()[0];own=n?hmCard('/account?tab=nb&n='+n.id,'Блокнот',hmNoteN(n),`Последняя правка: ${nbWhen(n.at)}. Всего ${plural(hmNotes().length,'заметка','заметки','заметок')}.`,'Продолжить'):hmCard('/account?tab=nb','Блокнот','Первая заметка','Папки, фото, таблицы и холсты. Конспект сайта добавляется в один клик.','Создать')}
  else if(pl==='sess'){const r=srCount(),s=hmTop('q')[0];own=r?hmCard('/account?tab=study','Повторение',`${plural(r,'карточка ждёт','карточки ждут','карточек ждут')}`,'Пять минут, и трудное не забудется.','Повторить'):s?hmCard(`/subject/${s.id}?tab=tr`,'Тренажёр',`Проверь себя: ${hmNm(s)}`,`${plural(hmPg(s).q,'задание','задания','заданий')} с разбором ошибок.`,'Начать'):''}
- const next=nx?hmCard(`/note/${nx.s.id}?n=${nx.r+1}`,nx.r?'Продолжить':'Начать читать',esc(nx.T[nx.r]),`${hmNm(nx.s)}: прочитано ${nx.r} из ${nx.T.length}.`,'Читать'):'';
+ const next=nx?hmCard(`/note/${nx.s.id}?n=${nx.i+1}`,nx.r?'Продолжить':'Начать читать',esc(nx.T[nx.i]),`${hmNm(nx.s)}: прочитано ${nx.r} из ${nx.T.length}.`,'Читать'):'';
  if(pl==='base')own=next||hmCard('/subjects','Конспекты','Все конспекты открыты','Выбери предмет и отмечай прочитанное.','К предметам');
  if(hmMl())L.push(hmCard('/mail','Почта',MLS.un?`Новых писем: ${MLS.un}`:'Новых писем нет',HM.mail&&HM.mail.find(x=>!x.seen)?esc((HM.mail.find(x=>!x.seen).subj||'Без темы').slice(0,70)):'Ящик подключён, отвечать можно прямо отсюда.','Открыть'));
  if(typeof DM==='object'&&DM.unread)L.push(hmCard('/chats','Сообщения',`Новых: ${DM.unread}`,'Личная переписка, группы и чаты проектов.','Открыть'));

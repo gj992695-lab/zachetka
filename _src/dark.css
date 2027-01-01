@@ -21,3 +21,5 @@
 /* выбранная кнопка в переключателях светлее дорожки, как и в светлой теме */
 [data-dark] :is(.sc2-mode a[aria-current],.sc2-vw button.on,.ct-sw [aria-current],.te-seg .te-b.on,.nb-seg [aria-pressed=true],.dls-v [aria-pressed=true],.cat-sg2 [aria-pressed=true],.gmt-w .on,.kc-m [aria-pressed=true]){background:#5C4A40;color:#fff}
 [data-dark] .nb-tools button mark{background:#FFE08A;color:#2A211C}
+/* цвет задан прямо у элемента (пары, предметы, занятия): тёмные варианты считаем из него */
+[data-dark] [style*="--c:"]{--c--b:var(--c);--c--l:var(--c);--c--t:color-mix(in srgb,var(--c) 65%,#fff)}
