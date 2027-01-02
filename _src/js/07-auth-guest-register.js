@@ -105,7 +105,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fgF')re
  const err=t=>{er.hidden=false;er.textContent=t;f.u.focus()};if(!u)return err('Введи логин или ник в Telegram');
  const a=S.accs[u]||Object.values(S.accs).find(x=>(x.tg||'').toLowerCase()==='@'+u);
  if(!a){const ap=appByLogin(u);return err(ap&&ap.status==='pending'?'Заявка ещё на проверке: пароль пока не нужен.':'Аккаунт не найден. Проверь логин или зарегистрируйся через Telegram.')}
- if(!a.tg)return err('К аккаунту не привязан Telegram. Напиши на почту поддержки.');
+ if(!a.tg)return err('К аккаунту не привязан Telegram. Напиши в поддержку: ссылка ниже.');
  const al='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(10));const pw=[...r].map(x=>al[x%al.length]).join('');
  const lg=a.login||Object.keys(S.accs).find(k=>S.accs[k]===a);a.h=await sha256(`${D.brand}|${lg}|${pw}`);saveAcc();fgMsg={tg:a.tg,pw,login:lg};goal('password_reset');rerender()});
 
