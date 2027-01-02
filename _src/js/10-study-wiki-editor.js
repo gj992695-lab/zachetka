@@ -13,7 +13,7 @@ function wClean(html){const tpl=document.createElement('template');tpl.innerHTML
   if(t==='span'){if(!c.classList.contains('spoiler')){walk(c,out);continue}e.className='spoiler'}
   if(t!=='br'&&t!=='img')walk(c,e);out.append(e)}};
  const box=document.createElement('div');walk(tpl.content,box);return box.innerHTML.replace(/(<br>\s*){3,}/g,'<br><br>').trim()}
-const fxShow=h=>fxPut(h);
+const fxShow=h=>fxPut(fxAuto(h));
 const wText=html=>{const d=document.createElement('div');d.innerHTML=html||'';return d.textContent.replace(/\s+/g,' ').trim()};
 const wShow=html=>html?`<div class="wtx">${wTab(wEmo(fxShow(wClean(html))))}</div>`:'';
 /* таблицы при показе: на всю ширину, подписи колонок для телефона, сетки по центру. Сам текст страницы не меняется */
