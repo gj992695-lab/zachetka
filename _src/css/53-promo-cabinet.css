@@ -2,3 +2,6 @@
 .pmc{display:flex;align-items:center;gap:20px;margin-bottom:20px}.pmc>img{width:92px;height:auto;flex:none}.pmc-ok>img{width:110px;height:auto}.pmc>div{flex:1;min-width:0}.pmc h2{margin:0 0 4px}.pmc p{margin:0}.pmc .pmc-f{margin-top:12px;max-width:560px}.pmc-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.pmc-f input{width:100%;min-width:0;min-height:48px;font-size:18px;text-transform:uppercase}.pmc-f input::placeholder{text-transform:none}.pmc-e{grid-column:1/-1;color:#A81E1E;font-weight:600}
 .pmc-sh{display:grid;gap:14px}.pmc-sh h2,.pmc-sh p{margin:0}.pmc-ok{justify-items:center;text-align:center}.pmc-ok>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 @media(max-width:640px){.pmc{align-items:flex-start;gap:12px}.pmc-f{grid-template-columns:minmax(0,1fr)}.pmc>img{display:none}}
+.pmc.pmc-a .pmc-ab{flex:none;display:flex;flex-wrap:wrap;gap:10px}.pmc-sh .pmc{margin:0}
+@media(max-width:640px){.pmc.pmc-a{flex-direction:column;align-items:stretch}}
+.cb .pmc{margin-top:20px}
