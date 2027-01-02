@@ -34,7 +34,7 @@ function fxText(src){const s=String(src||'').replace(/[\u00a0\u2009\u202f]/g,' '
  const fac=()=>{sp();const c=s[i];if(c===undefined)return[];if(c==='('||c==='['){i++;const k=ex(c==='('?')':']');i++;return suf([fxNode('g',[fxRow(k)])])}if(c==='√'){i++;return[fxNode('s',[fxRow(un(fac()))])]}if(c==='|'){i++;const k=ex('|');i++;return suf([fxNode('a',[fxRow(k)])])}
   if(c==='Σ'||c==='∑'){i++;const o=fxNode('o',[fxRow(),fxRow()],{o:'∑'});return /^ ?[(\[√|A-Za-zА-Яа-яЁёα-ω0-9]/.test(s.slice(i))?[o,...fac()]:[o]}
   const n=s.slice(i).match(/^(\d{1,3}( \d{3})+(?!\d)|\d+)([.,]\d+)?/);if(n){i+=n[0].length;const k=[...n[0]];if(/^ ?[%$€₽]/.test(s.slice(i))){if(s[i]===' '){i++;if(s[i]!=='%')k.push(' ')}k.push(s[i++])}return suf(k)}
-  if(L.test(c)){const m=s.slice(i).match(/^[A-Za-zА-Яа-яЁёΑ-ω.]*[A-Za-zА-Яа-яЁёΑ-ω](?: (?=[а-яё]{2})[а-яё]+)*/);i+=m[0].length;const k=[...m[0]];if(s[i]==='\u0304'||s[i]==='\u0305'){i++;k.push(fxNode('h',[fxRow([k.pop()])]))}return suf(k)}
+  if(L.test(c)){const m=s.slice(i).match(/^[A-Za-zА-Яа-яЁёΑ-ω.]*[A-Za-zА-Яа-яЁёΑ-ω](?: (?=[а-яё]{2})[а-яё]+)*/);i+=m[0].length;const k=[...m[0]];if(s[i]==='\u0304'||s[i]==='\u0305'){i++;k.push(fxNode('h',[fxRow([k.pop()])]))}suf(k);/* σ(x), cov(x,y): скобка вплотную к букве относится к ней */if(s[i]==='(')k.push(...fac());return k}
   i++;return[c==='-'||c==='–'?'−':c==='*'?'×':c]};
  const ex=end=>{const k=[];while(i<s.length){sp();if(i>=s.length||s[i]===end)break;if(s[i]==='/'){i++;let j=k.length;while(j>0&&!(typeof k[j-1]==='string'&&/[=+−,;<>≤≥≈≠±:]/.test(k[j-1])&&!(k[j-1]===','&&/\d/.test(k[j]||''))))j--;const num=k.splice(j),d=fac();k.push(fxNode('f',[fxRow(un(num)),fxRow(un(d))]));continue}const f=fac();if(!f.length)break;k.push(...f)}return k};
  return fxRow(ex('\u0000'))}
