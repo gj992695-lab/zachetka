@@ -3,7 +3,7 @@
 /* открыт всем, у кого есть аккаунт */
 const qnOn1=()=>!!S.auth;
 const QN={sid:'',tid:'',s:'',el:null,v:'note',y:{},d:null};
-const QN_B='p,li,h2,h3,h4,td,th,blockquote,dt,dd',qnTx=e=>{const c=e.cloneNode(true);$$('ul,ol,table',c).forEach(x=>x.remove());$$('br',c).forEach(x=>x.replaceWith(' '));return c.textContent.replace(/\s+/g,' ').trim()};
+const QN_B='p,li,h2,h3,h4,td,th,blockquote,dt,dd',qnTx=e=>{const c=e.cloneNode(true);$$('ul,ol,table',c).forEach(x=>x.remove());$$('br',c).forEach(x=>x.replaceWith(' '));$$('.fx',c).forEach(x=>x.replaceWith(x.getAttribute('aria-label')||''));return c.textContent.replace(/\s+/g,' ').trim()};
 const qnCut=(t,n)=>{t=t.replace(/\s+/g,' ').trim();return t.length<=n?t:t.slice(0,n-1).replace(/\s+\S*$/,'').replace(/[\s,;:.]+$/,'')+'…'};
 /* «Термин — определение», «Термин это …», «Термин: …», жирный термин с точкой; дата с тире — вопрос о событии */
 const QN_NO=/^(пример|например|вопрос|ответ|важно|вывод|итог|почему|задача|шаг|решение|запомни|совет|плюсы|минусы|источник|тема|где|рис|табл)/i;
@@ -41,7 +41,8 @@ function qnAdd(k){const t=QN.s,el=QN.el;if(!t||!$('#tsF'))return;let r=qnRow(),m
 const qnMob=()=>innerWidth<1000;
 function qnView(v){const w=$('.ts-pg.qn');if(!w||QN.v===v)return;QN.y[QN.v]=scrollY;QN.v=v;w.dataset.v=v;$$('[data-qnv]',w).forEach(b=>b.setAttribute('aria-pressed',b.dataset.qnv===v));if(v==='ed')tsGrow($('#tsE'));const r=v==='ed'&&$('#tsR .on');if(r)r.scrollIntoView({block:'start'});else scrollTo(0,QN.y[v]||0)}
 /* выделение мышью или пальцем; снятие ждём немного, иначе на айфоне нажатие на кнопку теряет текст */
-let qnT=0;document.addEventListener('selectionchange',()=>{if(!$('#qnB'))return;clearTimeout(qnT);qnT=setTimeout(()=>{const b=$('#qnB'),s=getSelection();if(!b||!s)return;if(s.isCollapsed||!s.rangeCount){if(QN.s&&!QN.el)qnPick('');return}if(!b.contains(s.getRangeAt(0).commonAncestorContainer))return;const t=s.toString().replace(/\s+/g,' ').trim();if(t.length>1)qnPick(t)},s0()?120:500)});
+let qnT=0;document.addEventListener('selectionchange',()=>{if(!$('#qnB'))return;clearTimeout(qnT);qnT=setTimeout(()=>{const b=$('#qnB'),s=getSelection();if(!b||!s)return;if(s.isCollapsed||!s.rangeCount){if(QN.s&&!QN.el)qnPick('');return}if(!b.contains(s.getRangeAt(0).commonAncestorContainer))return;const t=qnSel(s).replace(/\s+/g,' ').trim();if(t.length>1)qnPick(t)},s0()?120:500)});
+/* формула в выделении — одной строкой, а не по символам */const qnSel=s=>{const d=s.getRangeAt(0).cloneContents(),F=d.querySelectorAll('.fx');if(!F.length)return s.toString();F.forEach(x=>x.replaceWith(x.getAttribute('aria-label')||''));return [...d.childNodes].map(x=>x.textContent).join(' ')};
 const s0=()=>{const s=getSelection();return !!s&&!s.isCollapsed};
 document.addEventListener('mousedown',e=>{if(e.target.closest('.qn-f'))e.preventDefault()});
 document.addEventListener('focusin',e=>{const r=e.target.closest&&e.target.closest('#tsR .ts-rq,#tsR .ts-r');if(r&&$('#qnP')&&!r.classList.contains('on')){qnOn(r);qnBar()}});

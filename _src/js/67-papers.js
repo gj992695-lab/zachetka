@@ -10,7 +10,7 @@ const ppF=h=>{let p;do{p=h;h=h.replace(/\\f\{([^{}]*)\}\{([^{}]*)\}/g,'<span cla
 const ppB=q=>[...String(q.q||'').matchAll(/\[\[([^\]]*)\]\]/g)].map(m=>m[1].split('|').map(x=>x.trim()));
 const ppN=t=>String(t).toLowerCase().replace(/ё/g,'е').replace(/[’`]/g,"'").replace(/\s+/g,' ').replace(/^[\s.,;:!?]+|[\s.,;:!?]+$/g,''),ppNn=t=>ppN(t).replace(/\s/g,'').replace(',','.');
 const ppHit=(v,A)=>!!ppN(v)&&A.some(a=>ppN(a)===ppN(v)||/^[-−+]?[\d\s.,]+$/.test(a)&&ppNn(a)===ppNn(v));
-const ppH=h=>wClean(h).replace(/<table/g,'<div class="pp-tb"><table').replace(/<\/table>/g,'</table></div>');
+const ppH=h=>fxPut(wClean(h)).replace(/<table/g,'<div class="pp-tb"><table').replace(/<\/table>/g,'</table></div>');
 /* все задания листа подряд, с номерами и видом: o — варианты, b — пропуски, x — открытое */
 function ppQ(P){const Q=[];let n=0;(P.p||[]).forEach((pt,pi)=>{if(pt.r)n=0;(pt.q||[]).forEach((q,qi)=>{const b=ppB(q),o=(q.o||[]).length?q.o:null;if(!q.n)n++;Q.push({q,pi,k:pi+'.'+qi,no:q.n||n+'.',b,o,a:o?[].concat(q.a!=null?q.a:[]).map(Number).filter(j=>j>=0&&j<o.length):null,t:o?'o':b.length?'b':'x',p:q.p})})});return Q}
 const ppR=n=>String(Math.round(n*100)/100).replace('.',','),ppL=P=>P.h&&P.h.ru?'абвгдежз':'abcdefgh',ppPl=h=>wText(String(h).replace(/<\/(p|li|div|td|th)>|<br\s*\/?>/g,'$& ').replace(/\\[frs]\{([^{}]*)\}(?:\{([^{}]*)\})?/g,(m,x,y)=>y!==undefined?`(${x})/(${y})`:/^\\r/.test(m)?`√(${x})`:`${x}`));

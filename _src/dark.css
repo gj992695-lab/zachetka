@@ -8,6 +8,7 @@
 [data-dark] body:not(.th-vuc) .hdr .bal-chip{background:#38291F;color:#FFC9A8}
 /* нажатая кнопка в переключателе должна быть видна */
 [data-dark] .seg button[aria-pressed=true]{background:#B84E1A;color:#fff}
+[data-dark] .fxe-tb [aria-pressed=true]{background:#B84E1A;color:#fff}
 /* цвета, записанные прямо в разметке */
 [data-dark] [style*="color:#A81E1E"]{color:#FF9C90!important}
 [data-dark] .gc-p{filter:brightness(1.9) saturate(.85)}
